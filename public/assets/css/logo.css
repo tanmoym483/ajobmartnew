@@ -94,3 +94,34 @@ html {
 #aj-discount-50-section {
     scroll-margin-top: 100px;
 }
+
+/* =====================================
+   REMOVE TOP AND BOTTOM GAP
+===================================== */
+
+#aj-brand-strip {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+#aj-brand-strip .aj-brand-strip {
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+/* =====================================
+   TALLER LOGOS - SAME HEIGHT
+===================================== */
+
+#aj-brand-strip .aj-brand-strip {
+    aspect-ratio: 7 / 1;
+}
+
+/* Mobile: a bit taller */
+@media (max-width: 576px) {
+    #aj-brand-strip .aj-brand-strip {
+        aspect-ratio: 5.5 / 1;
+    }
+}
