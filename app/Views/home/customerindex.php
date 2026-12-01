@@ -136,7 +136,6 @@
                 <i class="bi bi-lightning-fill"></i>
             </h2>
 
-            <p>Explore our best offers.</p>
         </div>
 
         <a href="<?= site_url('products/') ?>"
