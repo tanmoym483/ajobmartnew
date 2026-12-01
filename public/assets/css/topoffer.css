@@ -1,0 +1,976 @@
+
+/* =========================================
+   AJOBMART TOP OFFERS
+   PREMIUM PURPLE & GOLD DESIGN
+========================================= */
+
+/* Main section */
+#aj-top-offer-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    width: 100%;
+    padding: 22px;
+    margin: 25px 0;
+
+    border-radius: 20px;
+    background: linear-gradient(
+        135deg,
+        #fffaff 0%,
+        #f8edff 48%,
+        #fff8e9 100%
+    );
+}
+
+/* =========================================
+   PROMOTIONAL BANNER
+========================================= */
+
+#aj-top-offer-section .aj-top-offer-banner {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+
+    margin-bottom: 25px;
+    border-radius: 16px;
+
+    background: #f5eaff;
+    box-shadow: 0 5px 20px rgba(83, 0, 125, 0.14);
+}
+
+#aj-top-offer-section .aj-top-offer-banner img {
+    display: block;
+
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+
+    object-fit: contain;
+    object-position: center;
+}
+
+/* =========================================
+   SECTION HEADING
+========================================= */
+
+#aj-top-offer-section .aj-deals-heading {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#aj-top-offer-section .aj-deals-heading h2 {
+    margin: 0;
+
+    color: #570b91;
+    font-size: 29px;
+    font-weight: 900;
+
+    text-shadow: 0 2px 5px rgba(255,255,255,0.8);
+}
+
+#aj-top-offer-section .aj-deals-heading h2 i {
+    color: #f5a400;
+}
+
+#aj-top-offer-section .aj-deals-heading p {
+    margin: 5px 0 0;
+
+    color: #624078;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#aj-top-offer-section .aj-deals-view-all {
+    color: #650da0;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+#aj-top-offer-section .aj-deals-view-all:hover {
+    color: #e00091;
+}
+
+/* =========================================
+   CAROUSEL
+========================================= */
+
+#aj-top-offer-section .aj-deals-showcase {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    overflow: hidden;
+}
+
+#aj-top-offer-section .aj-deals-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+
+    width: 100%;
+    gap: 16px;
+
+    padding: 8px 3px 16px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+#aj-top-offer-section .aj-deals-grid::-webkit-scrollbar {
+    display: none;
+}
+
+/* Desktop: 4 products */
+#aj-top-offer-section .aj-deals-page {
+    flex: 0 0 calc((100% - 48px) / 4);
+    min-width: 0;
+
+    display: flex;
+    justify-content: center;
+
+    scroll-snap-align: start;
+}
+
+/* =========================================
+   PRODUCT DESIGN
+   No white cards or card shadows
+========================================= */
+
+#aj-top-offer-section .aj-product-card {
+    width: 100%;
+    max-width: none;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* Product image area */
+#aj-top-offer-section .aj-product-image {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 190px;
+    min-height: 190px;
+
+    overflow: hidden;
+    border-radius: 12px;
+
+    background: linear-gradient(
+        145deg,
+        #ffffff,
+        #f8edff
+    );
+}
+
+/* Actual product image */
+#aj-top-offer-section .aj-product-image img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+
+    padding: 10px;
+
+    object-fit: contain;
+    background: transparent !important;
+}
+
+/* Product information */
+#aj-top-offer-section .aj-product-info {
+    padding: 10px 5px 5px;
+    background: transparent !important;
+}
+
+#aj-top-offer-section .aj-product-info h3,
+#aj-top-offer-section .aj-product-info h3 a {
+    color: #321044;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+#aj-top-offer-section .aj-product-price strong {
+    color: #690ca5;
+    font-size: 17px;
+    font-weight: 900;
+}
+
+/* Remove hover card effects */
+#aj-top-offer-section .aj-product-card:hover {
+    transform: none;
+    box-shadow: none !important;
+}
+
+/* =========================================
+   NAVIGATION BUTTONS
+========================================= */
+
+#aj-top-offer-section .aj-top-offer-prev,
+#aj-top-offer-section .aj-top-offer-next {
+    position: absolute;
+    z-index: 5;
+    top: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    transform: translateY(-50%);
+
+    border: 2px solid #e5b84d;
+    border-radius: 50%;
+
+    background: #650b96;
+    color: #ffffff;
+
+    box-shadow: 0 4px 12px rgba(62, 0, 93, 0.25);
+
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+#aj-top-offer-section .aj-top-offer-prev {
+    left: 5px;
+}
+
+#aj-top-offer-section .aj-top-offer-next {
+    right: 5px;
+}
+
+#aj-top-offer-section .aj-top-offer-prev:hover,
+#aj-top-offer-section .aj-top-offer-next:hover {
+    background: #e00091;
+    border-color: #ffffff;
+    transform: translateY(-50%) scale(1.08);
+}
+
+/* =========================================
+   TABLET
+   3 PRODUCTS
+========================================= */
+
+@media (max-width: 992px) {
+
+    #aj-top-offer-section .aj-deals-page {
+        flex: 0 0 calc((100% - 32px) / 3);
+    }
+
+    #aj-top-offer-section .aj-product-image {
+        height: 180px;
+        min-height: 180px;
+    }
+}
+
+/* =========================================
+   MOBILE
+   1 FULL-WIDTH PRODUCT
+========================================= */
+
+@media (max-width: 576px) {
+
+    #aj-top-offer-section {
+        padding: 12px;
+        margin: 18px 0;
+        border-radius: 14px;
+    }
+
+    #aj-top-offer-section .aj-top-offer-banner {
+        margin-bottom: 18px;
+        border-radius: 10px;
+    }
+
+    #aj-top-offer-section .aj-top-offer-banner img {
+        width: 100%;
+        height: auto;
+    }
+
+    #aj-top-offer-section .aj-deals-heading {
+        margin-bottom: 12px;
+    }
+
+    #aj-top-offer-section .aj-deals-heading h2 {
+        font-size: 23px;
+    }
+
+    #aj-top-offer-section .aj-deals-heading p {
+        font-size: 12px;
+    }
+
+    #aj-top-offer-section .aj-deals-grid {
+        gap: 10px;
+        padding: 5px 0 12px;
+    }
+
+    #aj-top-offer-section .aj-deals-page {
+        flex: 0 0 100%;
+        width: 100%;
+        min-width: 100%;
+    }
+
+    #aj-top-offer-section .aj-product-image {
+        width: 100%;
+        height: 190px;
+        min-height: 190px;
+        border-radius: 10px;
+    }
+
+    #aj-top-offer-section .aj-product-image img {
+        height: 190px;
+        padding: 8px;
+    }
+
+    #aj-top-offer-section .aj-product-info {
+        padding: 8px 5px;
+    }
+
+    #aj-top-offer-section .aj-top-offer-prev,
+    #aj-top-offer-section .aj-top-offer-next {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+
+
+/* =========================================
+   AJOBMART TOP OFFERS - COMPACT MOBILE
+========================================= */
+
+@media (max-width: 576px) {
+
+    /* Reduce overall section spacing */
+    #aj-top-offer-section {
+        padding: 8px 10px;
+        margin: 12px 0;
+        border-radius: 10px;
+    }
+
+    /* Reduce banner spacing */
+    #aj-top-offer-section .aj-top-offer-banner {
+        margin-bottom: 10px;
+        border-radius: 8px;
+    }
+
+    /* Keep banner image proportional */
+    #aj-top-offer-section .aj-top-offer-banner img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    /* Compact heading */
+    #aj-top-offer-section .aj-deals-heading {
+        margin-bottom: 8px;
+        gap: 5px;
+    }
+
+    #aj-top-offer-section .aj-deals-heading h2 {
+        font-size: 20px;
+        line-height: 1.2;
+    }
+
+    #aj-top-offer-section .aj-deals-heading p {
+        margin-top: 3px;
+        font-size: 11px;
+    }
+
+    /* Reduce carousel spacing */
+    #aj-top-offer-section .aj-deals-grid {
+        gap: 8px;
+        padding: 3px 0 6px;
+    }
+
+    /* Reduce product image height */
+    #aj-top-offer-section .aj-product-image {
+        height: 135px;
+        min-height: 135px;
+        border-radius: 8px;
+    }
+
+    #aj-top-offer-section .aj-product-image img {
+        height: 135px;
+        padding: 5px;
+    }
+
+    /* Reduce product information spacing */
+    #aj-top-offer-section .aj-product-info {
+        padding: 5px 3px 2px;
+    }
+
+    #aj-top-offer-section .aj-product-info h3,
+    #aj-top-offer-section .aj-product-info h3 a {
+        font-size: 12px;
+        line-height: 1.3;
+    }
+
+    #aj-top-offer-section .aj-product-price strong {
+        font-size: 15px;
+    }
+
+    /* Smaller carousel arrows */
+    #aj-top-offer-section .aj-top-offer-prev,
+    #aj-top-offer-section .aj-top-offer-next {
+        width: 28px;
+        height: 28px;
+    }
+}
+
+
+/* =========================================
+   TOP OFFERS - FIX EXCESSIVE IMAGE HEIGHT
+========================================= */
+
+@media (max-width: 576px) {
+
+    #aj-top-offer-section .aj-product-image {
+        height: 155px !important;
+        min-height: 155px !important;
+        max-height: 155px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        overflow: hidden;
+        border-radius: 8px;
+    }
+
+    #aj-top-offer-section .aj-product-image img {
+        width: 100% !important;
+        height: 145px !important;
+
+        max-height: 145px !important;
+        max-width: 100% !important;
+
+        padding: 3px !important;
+        margin: 0 !important;
+
+        object-fit: contain !important;
+        display: block;
+    }
+
+    #aj-top-offer-section .aj-product-card {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    #aj-top-offer-section .aj-product-info {
+        padding: 5px 3px 2px !important;
+        margin: 0 !important;
+    }
+}
+
+
+/* TOP OFFERS SECTION BACKGROUND */
+#aj-top-offer-section {
+    background-image: url('../images/aj-top-offers-bg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #f8eaff;
+}
+
+
+
+/* PRODUCT IMAGE BACKGROUND */
+#aj-top-offer-section .aj-product-image {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,0.96),
+            rgba(246,224,255,0.92),
+            rgba(255,240,248,0.96)
+        ) !important;
+
+    border: 1px solid rgba(111, 20, 155, 0.10);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* PRODUCT PHOTO */
+#aj-top-offer-section .aj-product-image img {
+    background: transparent !important;
+    object-fit: contain;
+}
+
+
+@media (max-width: 576px) {
+    #aj-top-offer-section {
+        background-position: center;
+        background-size: cover;
+        padding: 8px 10px;
+    }
+
+    #aj-top-offer-section .aj-product-image {
+        border-radius: 8px;
+    }
+}
+
+
+
+/* =========================================
+   TOP OFFERS - PREMIUM HEADING HIGHLIGHT
+========================================= */
+
+#aj-top-offer-section .aj-deals-heading h2 {
+    display: inline-block;
+
+    color: #6500a8 !important;
+    font-size: 30px;
+    font-weight: 1000;
+    letter-spacing: 0.5px;
+
+    text-shadow:
+        1px 1px 0 #ffffff,
+        0 2px 5px rgba(255,255,255,0.95),
+        0 4px 12px rgba(103, 0, 160, 0.25);
+
+    -webkit-text-stroke: 0.3px #ffffff;
+}
+
+#aj-top-offer-section .aj-deals-heading h2 i {
+    color: #ffad00 !important;
+
+    filter: drop-shadow(0 0 5px rgba(255,180,0,0.65));
+
+    animation: ajOfferLightning 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes ajOfferLightning {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.2);
+    }
+}
+
+/* Subtitle */
+#aj-top-offer-section .aj-deals-heading p {
+    color: #451064 !important;
+    font-weight: 800;
+    text-shadow: 0 1px 3px #ffffff;
+}
+
+
+/* =========================================
+   TOP OFFERS - PRICE HIGHLIGHT
+========================================= */
+
+#aj-top-offer-section .aj-product-price {
+    display: inline-block;
+
+    margin-top: 5px;
+    padding: 5px 11px;
+
+    background: linear-gradient(
+        135deg,
+        #6800a5,
+        #a000c8,
+        #7200a8
+    );
+
+    border: 1px solid #f5c451;
+    border-radius: 7px;
+
+    box-shadow:
+        0 3px 9px rgba(85, 0, 130, 0.25),
+        inset 0 1px 2px rgba(255,255,255,0.25);
+}
+
+#aj-top-offer-section .aj-product-price strong {
+    color: #ffffff !important;
+    font-size: 17px;
+    font-weight: 900;
+
+    text-shadow: 0 1px 3px rgba(0,0,0,0.25);
+}
+
+
+/* Product names */
+#aj-top-offer-section .aj-product-info h3,
+#aj-top-offer-section .aj-product-info h3 a {
+    color: #390653 !important;
+    font-weight: 800;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
+}
+
+/* Existing offer/discount badges, if present */
+#aj-top-offer-section .aj-product-badge,
+#aj-top-offer-section .aj-offer-badge,
+#aj-top-offer-section .aj-discount-badge {
+    background: linear-gradient(135deg, #ffb800, #ff7900) !important;
+    color: #ffffff !important;
+
+    font-weight: 900;
+    border: 1px solid #ffffff;
+
+    box-shadow: 0 3px 9px rgba(160, 75, 0, 0.25);
+}
+
+
+@media (max-width: 576px) {
+
+    #aj-top-offer-section .aj-deals-heading h2 {
+        font-size: 23px;
+    }
+
+    #aj-top-offer-section .aj-product-price {
+        padding: 4px 8px;
+        margin-top: 3px;
+    }
+
+    #aj-top-offer-section .aj-product-price strong {
+        font-size: 15px;
+    }
+}
+
+
+/* =========================================
+   AJOBMART TOP OFFERS
+   3D FLOATING PRODUCT IMAGE EFFECT
+========================================= */
+
+/* Product image container */
+#aj-top-offer-section .aj-product-image {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    perspective: 900px;
+    transform-style: preserve-3d;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 14px;
+
+    transition: transform 0.4s ease;
+}
+
+/* Purple and gold glowing light */
+#aj-top-offer-section .aj-product-image::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    width: 75%;
+    height: 75%;
+
+    left: 12%;
+    top: 12%;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle,
+        rgba(174, 67, 255, 0.28),
+        rgba(255, 190, 55, 0.12) 45%,
+        transparent 72%
+    );
+
+    filter: blur(18px);
+
+    animation: ajProductGlow 3s ease-in-out infinite alternate;
+}
+
+/* Product image itself */
+#aj-top-offer-section .aj-product-image img {
+    position: relative;
+    z-index: 2;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+
+    padding: 5px;
+    margin: 0;
+
+    object-fit: contain;
+
+    background: transparent !important;
+    border: none !important;
+
+    filter:
+        drop-shadow(0 12px 9px rgba(67, 0, 105, 0.22))
+        drop-shadow(0 3px 3px rgba(255, 185, 35, 0.22));
+
+    transform: translateZ(25px);
+
+    animation: ajProductFloat 3.5s ease-in-out infinite;
+
+    transition:
+        filter 0.4s ease,
+        transform 0.4s ease;
+}
+
+/* Floating 3D animation */
+@keyframes ajProductFloat {
+    0%, 100% {
+        transform: translateY(0) translateZ(25px) rotateY(-3deg);
+    }
+
+    50% {
+        transform: translateY(-9px) translateZ(40px) rotateY(3deg);
+    }
+}
+
+/* Glowing background animation */
+@keyframes ajProductGlow {
+    0% {
+        opacity: 0.55;
+        transform: scale(0.85);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+}
+
+/* Desktop hover 3D effect */
+@media (hover: hover) and (pointer: fine) {
+
+    #aj-top-offer-section .aj-product-image:hover {
+        transform: perspective(900px) rotateX(3deg) rotateY(-4deg) scale(1.025);
+    }
+
+    #aj-top-offer-section .aj-product-image:hover img {
+        animation-play-state: paused;
+
+        transform: translateY(-5px) translateZ(55px) scale(1.06);
+
+        filter:
+            drop-shadow(0 18px 15px rgba(76, 0, 120, 0.35))
+            drop-shadow(0 0 9px rgba(255, 190, 40, 0.55));
+    }
+}
+
+/* =========================================
+   MOBILE ADJUSTMENTS
+========================================= */
+
+@media (max-width: 576px) {
+
+    #aj-top-offer-section .aj-product-image {
+        perspective: 700px;
+        border-radius: 10px;
+    }
+
+    #aj-top-offer-section .aj-product-image img {
+        padding: 4px;
+
+        animation-duration: 4s;
+
+        filter:
+            drop-shadow(0 8px 6px rgba(67, 0, 105, 0.20));
+    }
+
+    #aj-top-offer-section .aj-product-image::before {
+        filter: blur(13px);
+    }
+}
+
+/* Accessibility: respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+    #aj-top-offer-section .aj-product-image img,
+    #aj-top-offer-section .aj-product-image::before {
+        animation: none !important;
+    }
+
+    #aj-top-offer-section .aj-product-image,
+    #aj-top-offer-section .aj-product-image img {
+        transition: none !important;
+    }
+}
+
+
+/* =========================================
+   AJOBMART - TOP OFFERS EYE-CATCHING HEADING
+========================================= */
+
+#aj-top-offer-section .aj-deals-heading h2 {
+    position: relative;
+    display: inline-block;
+
+    margin: 0;
+    padding: 5px 0;
+
+    font-size: 32px;
+    font-weight: 1000;
+    letter-spacing: 1px;
+    line-height: 1.25;
+
+    color: #7200b5 !important;
+
+    background: linear-gradient(
+        90deg,
+        #57008f,
+        #a000d4,
+        #ed168e,
+        #7900b8,
+        #57008f
+    );
+
+    background-size: 250% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    filter: drop-shadow(0 3px 3px rgba(95, 0, 145, 0.20));
+
+    animation:
+        ajTopOfferTextGlow 4s linear infinite,
+        ajTopOfferZoom 2.2s ease-in-out infinite;
+}
+
+/* Golden lightning icon */
+#aj-top-offer-section .aj-deals-heading h2 i {
+    display: inline-block;
+
+    margin-left: 5px;
+
+    color: #ffad00 !important;
+    -webkit-text-fill-color: #ffad00 !important;
+
+    filter:
+        drop-shadow(0 0 3px #ffbd32)
+        drop-shadow(0 0 8px rgba(255, 170, 0, 0.7));
+
+    animation: ajTopOfferBolt 0.9s ease-in-out infinite alternate;
+}
+
+/* Animated underline */
+#aj-top-offer-section .aj-deals-heading h2::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+
+    width: 100%;
+    height: 4px;
+
+    border-radius: 10px;
+
+    background: linear-gradient(
+        90deg,
+        #6500a5,
+        #ffb600,
+        #e00091,
+        #6500a5
+    );
+
+    background-size: 200% auto;
+
+    animation: ajTopOfferUnderline 3s linear infinite;
+}
+
+/* Heading glow */
+@keyframes ajTopOfferTextGlow {
+    0% {
+        background-position: 0% center;
+    }
+
+    100% {
+        background-position: 250% center;
+    }
+}
+
+/* Gentle zoom */
+@keyframes ajTopOfferZoom {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.045);
+    }
+}
+
+/* Lightning animation */
+@keyframes ajTopOfferBolt {
+    from {
+        transform: scale(1) rotate(-5deg);
+    }
+
+    to {
+        transform: scale(1.2) rotate(5deg);
+    }
+}
+
+/* Moving underline */
+@keyframes ajTopOfferUnderline {
+    from {
+        background-position: 0% center;
+    }
+
+    to {
+        background-position: 200% center;
+    }
+}
+
+/* Subtitle */
+#aj-top-offer-section .aj-deals-heading p {
+    color: #451064 !important;
+    font-weight: 800;
+    text-shadow: 0 1px 3px rgba(255,255,255,0.95);
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #aj-top-offer-section .aj-deals-heading h2 {
+        font-size: 24px;
+        letter-spacing: 0.5px;
+    }
+
+    #aj-top-offer-section .aj-deals-heading h2::after {
+        height: 3px;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    #aj-top-offer-section .aj-deals-heading h2,
+    #aj-top-offer-section .aj-deals-heading h2 i,
+    #aj-top-offer-section .aj-deals-heading h2::after {
+        animation: none !important;
+    }
+}

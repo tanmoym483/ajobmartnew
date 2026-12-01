@@ -139,6 +139,7 @@ $routes->group('home-products', static function ($routes) {
     $routes->get('discount-30', 'HomeProducts::discount30');
     $routes->get('discount-50', 'HomeProducts::discount50');
     $routes->get('more-products', 'HomeProducts::moreProducts');
+    $routes->get('top-offer', 'HomeProducts::topOffer');
 });
 $routes->get('home-products/category/(:num)', 'HomeProducts::byCategory/$1');
 

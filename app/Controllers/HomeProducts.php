@@ -39,6 +39,13 @@ class HomeProducts extends BaseController
         );
     }
 
+    public function topOffer()
+    {
+        return $this->jsonProducts(
+            $this->productModel->getTopOffers()
+        );
+    }
+
     public function bestDeals()
     {
         return $this->jsonProducts(

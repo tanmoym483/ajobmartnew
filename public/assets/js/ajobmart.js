@@ -343,8 +343,10 @@ if (categoryNav && categorySection && searchWrapper) {
 // Skip splash when opening the mobile Cart page
 document.addEventListener('click', function (event) {
     const cartLink = event.target.closest('#ajMobileCartLink');
+    const desktopLink = event.target.closest('#ajdesktopcart');
 
     if (!cartLink) return;
+    if (!desktopLink) return;
 
     // Ignore clicks that open a new tab
     if (
@@ -442,6 +444,10 @@ function fetchHomeSection(url, containerId, sectionType, silent = false) {
 
                 renderMegaDeals(response.products);
 
+            } else if (containerId === 'ajTopDeals') {
+
+                renderTopOffers(response.products);
+
             } else {
 
                 let html = '';
@@ -493,6 +499,33 @@ function renderMegaDeals(products) {
             </div>
         `;
     }
+
+    container.innerHTML = html;
+}
+
+
+/* =========================================
+   AJOBMART TOP OFFERS RENDERER
+   One product = One carousel slide
+========================================= */
+
+function renderTopOffers(products) {
+
+    const container = document.getElementById('ajTopDeals');
+
+    if (!container || !Array.isArray(products)) return;
+
+    let html = '';
+
+    products.forEach(function (product) {
+
+        html += `
+            <div class="aj-deals-page">
+                ${renderHomeProductCard(product, 'topoffer')}
+            </div>
+        `;
+
+    });
 
     container.innerHTML = html;
 }
@@ -1197,6 +1230,17 @@ function loadNewArrivals(silent = false) {
 }
 
 
+function loadTopOffer(silent = false) {
+
+    fetchHomeSection(
+        'home-products/top-offer',
+        'ajTopDeals',
+        'topoffer',
+        silent
+    );
+}
+
+
 /* =========================================
    3. BEST DEALS
 ========================================= */
@@ -1282,6 +1326,7 @@ function refreshAllHomeSections(silent = true) {
 
     loadPopularProducts(silent);
     loadNewArrivals(silent);
+    loadTopOffer(silent);
     loadBestDeals(silent);
     loadTrendingProducts(silent);
 
@@ -1806,6 +1851,125 @@ loadRecentlyViewedProducts();
     } else {
 
         saveCurrentProduct();
+
+    }
+
+})();
+
+
+/* =========================================
+   AJOBMART TOP OFFERS CAROUSEL
+   Dynamic AJAX Product Support
+========================================= */
+
+(function () {
+
+    'use strict';
+
+    function initTopOffersCarousel() {
+
+        const section = document.getElementById(
+            'aj-top-offer-section'
+        );
+
+        if (!section) return;
+
+        const track = section.querySelector('#ajTopDeals');
+
+        const prev = section.querySelector('.aj-top-offer-prev');
+        const next = section.querySelector('.aj-top-offer-next');
+
+        if (!track || !prev || !next) return;
+
+        // Prevent duplicate event listeners
+        if (track.dataset.carouselInitialized === '1') return;
+
+        track.dataset.carouselInitialized = '1';
+
+        function getScrollAmount() {
+
+            const slide = track.querySelector('.aj-deals-page');
+
+            if (!slide) return track.clientWidth;
+
+            const gap = parseFloat(
+                getComputedStyle(track).gap
+            ) || 0;
+
+            return slide.getBoundingClientRect().width + gap;
+        }
+
+        function updateArrows() {
+
+            const maxScroll = Math.max(
+                0,
+                track.scrollWidth - track.clientWidth
+            );
+
+            const hasOverflow = maxScroll > 2;
+
+            prev.style.display =
+                hasOverflow && track.scrollLeft > 2
+                    ? 'flex'
+                    : 'none';
+
+            next.style.display =
+                hasOverflow && track.scrollLeft < maxScroll - 2
+                    ? 'flex'
+                    : 'none';
+        }
+
+        next.addEventListener('click', function () {
+
+            track.scrollBy({
+                left: getScrollAmount(),
+                behavior: 'smooth'
+            });
+
+        });
+
+        prev.addEventListener('click', function () {
+
+            track.scrollBy({
+                left: -getScrollAmount(),
+                behavior: 'smooth'
+            });
+
+        });
+
+        track.addEventListener('scroll', updateArrows, {
+            passive: true
+        });
+
+        window.addEventListener('resize', updateArrows);
+
+        // Detect AJAX product loading and refreshing
+        const observer = new MutationObserver(function () {
+
+            requestAnimationFrame(updateArrows);
+
+        });
+
+        observer.observe(track, {
+            childList: true,
+            subtree: true
+        });
+
+        // Initial arrow state
+        updateArrows();
+
+    }
+
+    if (document.readyState === 'loading') {
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            initTopOffersCarousel
+        );
+
+    } else {
+
+        initTopOffersCarousel();
 
     }
 

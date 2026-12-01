@@ -84,6 +84,7 @@ if ($isCustomerLoggedIn) {
     <link rel="stylesheet" href="<?= base_url('public/assets/css/header-background.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/assets/css/recentlyview.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/assets/css/trendingview.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('public/assets/css/topoffer.css') ?>">
 
 
     <style>

@@ -45,8 +45,9 @@ class ProductModel extends Model
     private array $homeProductLimits = [
         'popular'    => 6,
         'new'        => 6,
-        'deals'      => 6,
+        'deals'      => 12,
         'trending'   => 6,
+        'topOffer'   => 6,
 
         'under99'    => 6,
         'under199'   => 6,
@@ -488,6 +489,28 @@ public function searchCustomerProducts(
         'products' => $products,
         'total'    => $total,
     ];
+}
+
+
+/**
+ * Get Top Offer products.
+ * Highest discount products appear first.
+ */
+public function getTopOffers(): array
+{
+    return $this->getHomeProducts()
+        ->where('p.mrp >', 0)
+        ->where('p.mrp > p.listing_price', null, false)
+        ->where('p.stock_quantity >', 0)
+        ->orderBy(
+            '((p.mrp - p.listing_price) / p.mrp)',
+            'DESC',
+            false
+        )
+        ->orderBy('p.id', 'DESC')
+        ->limit($this->getHomeProductLimit('topOffer'))
+        ->get()
+        ->getResultArray();
 }
 
 
