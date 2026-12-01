@@ -127,14 +127,14 @@
 <section class="aj-v3-section aj-home-section" id="aj-top-offer-section">
 
     <div class="aj-deals-heading">
-        <div>
-            <h2>
-                Top Offers
-                <i class="bi bi-lightning-fill"></i>
-            </h2>
-        </div>
-
+    <div>
+        <img
+            src="<?= base_url('public/assets/images/bestoffer_image.png') ?>"
+            alt="Ajobmart Top Offers"
+            class="aj-top-offer-logo"
+        >
     </div>
+</div>
 
     <!-- Top Offers category tabs -->
     <div class="aj-top-category-wrapper">

@@ -622,40 +622,43 @@
    TOP OFFERS - HIGHLIGHTED HEADING
 ========================================= */
 
-#aj-top-offer-section .aj-deals-heading h2 {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
+/* =========================================
+   TOP OFFERS IMAGE LOGO
+========================================= */
 
-    font-size: clamp(25px, 3vw, 36px);
-    font-weight: 1000;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+#aj-top-offer-section .aj-top-offer-logo {
+    display: block;
 
-    color: #ffffff;
-    background: linear-gradient(
-        120deg,
-        #4b087f,
-        #8b22c9,
-        #4b087f
-    );
+    width: 230px;
+    max-width: 100%;
+    height: auto;
 
-    padding: 9px 19px;
-    border: 2px solid #f5c542;
-    border-radius: 10px;
-
-    text-shadow:
-        0 2px 3px rgba(0,0,0,.35),
-        0 0 12px rgba(255,215,80,.65);
-
-    box-shadow:
-        0 5px 15px rgba(75,8,127,.30),
-        0 0 16px rgba(245,197,66,.35);
+    object-fit: contain;
+    object-position: center center;
 
     transform: scale(1.08);
     transform-origin: left center;
 
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, .22));
+
     animation: ajTopOfferZoom 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes ajTopOfferZoom {
+    from {
+        transform: scale(1.04);
+    }
+
+    to {
+        transform: scale(2.10);
+    }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #aj-top-offer-section .aj-top-offer-logo {
+        width: 175px;
+    }
 }
 
 #aj-top-offer-section .aj-deals-heading h2 i {
@@ -669,7 +672,7 @@
         transform: scale(1.04);
     }
     to {
-        transform: scale(1.13);
+        transform: scale(2.10);
     }
 }
 
@@ -899,4 +902,296 @@
     );
 
     border: 2px solid #f4cc63;
+}
+
+
+/* =========================================
+   TOP OFFERS - PREMIUM IMAGE HEADING
+========================================= */
+
+#aj-top-offer-section .aj-deals-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    margin: 0 0 22px;
+    padding: 12px 10px 17px;
+
+    position: relative;
+    text-align: center;
+}
+
+/* Decorative gold underline */
+#aj-top-offer-section .aj-deals-heading::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 110px;
+    height: 3px;
+    border-radius: 10px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #f5c451,
+        #ffffff,
+        #f5c451,
+        transparent
+    );
+
+    box-shadow: 0 0 10px rgba(245, 196, 81, .65);
+}
+
+/* Logo image */
+#aj-top-offer-section .aj-top-offer-logo {
+    display: block;
+
+    width: 260px;
+    max-width: 85%;
+    height: auto;
+
+    object-fit: contain;
+
+    margin: 0 auto;
+    padding: 8px 14px;
+
+    border-radius: 15px;
+
+    filter:
+        drop-shadow(0 5px 5px rgba(0, 0, 0, .30))
+        drop-shadow(0 0 9px rgba(255, 211, 91, .35));
+
+    transition: transform .3s ease, filter .3s ease;
+
+    animation: ajTopOfferLogoGlow 2s ease-in-out infinite alternate;
+}
+
+#aj-top-offer-section .aj-top-offer-logo:hover {
+    transform: scale(1.08);
+
+    filter:
+        drop-shadow(0 7px 8px rgba(0, 0, 0, .35))
+        drop-shadow(0 0 15px rgba(255, 211, 91, .65));
+}
+
+@keyframes ajTopOfferLogoGlow {
+    from {
+        transform: scale(1);
+        filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .25))
+                drop-shadow(0 0 5px rgba(255, 211, 91, .25));
+    }
+
+    to {
+        transform: scale(1.045);
+        filter: drop-shadow(0 6px 7px rgba(0, 0, 0, .30))
+                drop-shadow(0 0 13px rgba(255, 211, 91, .55));
+    }
+}
+
+/* Category spacing */
+#aj-top-offer-section .aj-top-category-wrapper {
+    margin-top: 5px;
+    margin-bottom: 17px;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+
+    #aj-top-offer-section .aj-deals-heading {
+        margin-bottom: 13px;
+        padding: 7px 5px 13px;
+    }
+
+    #aj-top-offer-section .aj-top-offer-logo {
+        width: 195px;
+        max-width: 90%;
+        padding: 5px 8px;
+    }
+
+    #aj-top-offer-section .aj-deals-heading::after {
+        width: 80px;
+        height: 2px;
+    }
+
+    #aj-top-offer-section .aj-top-category-wrapper {
+        margin-top: 3px;
+        margin-bottom: 10px;
+    }
+}
+
+/* Reduce gap between logo and categories */
+
+#aj-top-offer-section .aj-deals-heading {
+    margin: 0 0 4px;
+    padding: 5px 10px 8px;
+}
+
+/* Gold underline */
+#aj-top-offer-section .aj-deals-heading::after {
+    bottom: 0;
+}
+
+/* Category section */
+#aj-top-offer-section .aj-top-category-wrapper {
+    margin: 2px 0 12px;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #aj-top-offer-section .aj-deals-heading {
+        margin-bottom: 2px;
+        padding: 3px 5px 6px;
+    }
+
+    #aj-top-offer-section .aj-top-category-wrapper {
+        margin: 1px 0 8px;
+    }
+}
+
+/* White glow behind Top Offers logo */
+
+#aj-top-offer-section .aj-deals-heading {
+    position: relative;
+    isolation: isolate;
+}
+
+#aj-top-offer-section .aj-deals-heading::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    width: 280px;
+    height: 95px;
+
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    background: rgba(255, 255, 255, .75);
+
+    border-radius: 50%;
+    filter: blur(35px);
+
+    pointer-events: none;
+}
+
+/* Keep logo above the glow */
+#aj-top-offer-section .aj-top-offer-logo {
+    position: relative;
+    z-index: 1;
+
+    filter:
+        drop-shadow(0 4px 5px rgba(0, 0, 0, .25))
+        drop-shadow(0 0 12px rgba(255, 255, 255, .85));
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #aj-top-offer-section .aj-deals-heading::before {
+        width: 210px;
+        height: 70px;
+        filter: blur(27px);
+    }
+}
+
+
+/* Stronger Top Offers logo zoom */
+
+#aj-top-offer-section .aj-top-offer-logo {
+    animation: ajTopOfferLogoGlow 1.5s ease-in-out infinite alternate;
+    transform-origin: center center;
+}
+
+@keyframes ajTopOfferLogoGlow {
+    from {
+        transform: scale(1.05);
+        filter:
+            drop-shadow(0 5px 6px rgba(0, 0, 0, .25))
+            drop-shadow(0 0 8px rgba(255, 255, 255, .45));
+    }
+
+    to {
+        transform: scale(1.18);
+        filter:
+            drop-shadow(0 7px 9px rgba(0, 0, 0, .3))
+            drop-shadow(0 0 17px rgba(255, 255, 255, .9));
+    }
+}
+
+/* =========================================
+   TOP OFFERS - DROP, BOUNCE & ZOOM EFFECT
+========================================= */
+
+#aj-top-offer-section .aj-top-offer-logo {
+    display: block;
+    position: relative;
+    z-index: 2;
+
+    width: 260px;
+    max-width: 85%;
+    height: auto;
+
+    margin: 0 auto;
+    transform-origin: center center;
+
+    animation: ajTopOfferDropBounceZoom 2.8s ease-in-out infinite;
+
+    filter:
+        drop-shadow(0 5px 7px rgba(0, 0, 0, .25))
+        drop-shadow(0 0 12px rgba(255, 255, 255, .8));
+}
+
+@keyframes ajTopOfferDropBounceZoom {
+
+    /* Start above the heading */
+    0% {
+        transform: translateY(-100px) scale(.65);
+        opacity: 0;
+    }
+
+    /* Drop down */
+    35% {
+        transform: translateY(0) scale(1.05);
+        opacity: 1;
+    }
+
+    /* First bounce */
+    43% {
+        transform: translateY(-22px) scale(1.05);
+    }
+
+    /* Land */
+    51% {
+        transform: translateY(0) scale(1.05);
+    }
+
+    /* Small second bounce */
+    57% {
+        transform: translateY(-9px) scale(1.08);
+    }
+
+    /* Settle and zoom */
+    65% {
+        transform: translateY(0) scale(1.08);
+    }
+
+    82% {
+        transform: translateY(0) scale(1.18);
+    }
+
+    100% {
+        transform: translateY(0) scale(1.08);
+        opacity: 1;
+    }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #aj-top-offer-section .aj-top-offer-logo {
+        width: 195px;
+    }
 }
