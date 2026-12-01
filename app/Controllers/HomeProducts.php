@@ -41,9 +41,22 @@ class HomeProducts extends BaseController
 
     public function topOffer()
     {
-        return $this->jsonProducts(
-            $this->productModel->getTopOffers()
+        $categoryId = max(
+            0,
+            (int) $this->request->getGet('category_id')
         );
+
+        $products = $this->productModel->getTopOffers(
+            $categoryId > 0 ? $categoryId : null
+        );
+
+        return $this->response
+            ->setContentType('application/json')
+            ->setJSON([
+                'status'      => true,
+                'products'    => $products,
+                'category_id' => $categoryId
+            ]);
     }
 
     public function bestDeals()

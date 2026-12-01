@@ -691,6 +691,297 @@ function escapeHomeHtml(value) {
 }
 
 
+
+/* =========================================
+   AJOBMART TOP OFFERS CATEGORY FILTER
+========================================= */
+
+(function () {
+    const section = document.getElementById('aj-top-offer-section');
+
+    if (!section) return;
+
+    const categoryContainer = document.getElementById('ajTopOfferCategories');
+    const productTrack = document.getElementById('ajTopDeals');
+
+    if (!categoryContainer || !productTrack) return;
+
+    const apiUrl = site_url + 'home-products/top-offer';
+
+    let selectedCategoryId = 0;
+    let requestNumber = 0;
+
+    /* -----------------------------------------
+       CREATE CATEGORY TABS FROM MAIN NAVIGATION
+    ----------------------------------------- */
+
+    function renderTopOfferCategories() {
+
+    const existingCategories = document.querySelectorAll(
+        '#ajCategoryNav .aj-v3-nav-category[data-aj-nav="category"]'
+    );
+
+    categoryContainer.innerHTML = '';
+
+    // =====================================
+    // ALL OFFERS BUTTON
+    // =====================================
+    const allButton = document.createElement('button');
+
+    allButton.type = 'button';
+    allButton.className = 'aj-top-category-btn active';
+    allButton.dataset.categoryId = '0';
+
+    allButton.innerHTML = `
+        <i class="bi bi-lightning-charge-fill"></i>
+        <span>All Offers</span>
+    `;
+
+    categoryContainer.appendChild(allButton);
+
+
+    // =====================================
+    // CATEGORY ICON CARDS
+    // =====================================
+    existingCategories.forEach(item => {
+
+        const categoryId = item.dataset.categoryId;
+
+        const categoryName =
+            item.dataset.categoryName || item.textContent.trim();
+
+        if (!categoryId || !categoryName) return;
+
+        const button = document.createElement('button');
+
+        button.type = 'button';
+        button.className = 'aj-top-category-btn';
+        button.dataset.categoryId = categoryId;
+
+        button.innerHTML = `
+            <i class="bi ${getTopOfferCategoryIcon(categoryName)}"></i>
+            <span>${categoryName}</span>
+        `;
+
+        categoryContainer.appendChild(button);
+
+    });
+}
+
+
+
+
+    function getTopOfferCategoryIcon(name) {
+        const value = name.toLowerCase();
+
+        if (value.includes('grocery')) return 'bi-basket2-fill';
+        if (value.includes('fashion') || value.includes('cloth')) return 'bi-handbag-fill';
+        if (value.includes('electronic')) return 'bi-phone-fill';
+        if (value.includes('beauty')) return 'bi-stars';
+        if (value.includes('home')) return 'bi-house-door-fill';
+        if (value.includes('food')) return 'bi-cup-hot-fill';
+        if (value.includes('mobile')) return 'bi-phone';
+        if (value.includes('toy')) return 'bi-controller';
+        if (value.includes('footwear') || value.includes('shoe')) return 'bi-boot';
+        if (value.includes('book')) return 'bi-book-fill';
+
+        return 'bi-grid-fill';
+    }
+
+    /* -----------------------------------------
+       UPDATE ACTIVE CATEGORY
+    ----------------------------------------- */
+
+    function setActiveCategory(categoryId) {
+
+        categoryContainer
+            .querySelectorAll('.aj-top-category-btn')
+            .forEach(function (button) {
+
+                const isActive =
+                    Number(button.dataset.categoryId) === Number(categoryId);
+
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+
+        const activeButton = categoryContainer.querySelector(
+            '.aj-top-offer-category.active'
+        );
+
+        if (activeButton) {
+            activeButton.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest',
+                inline: 'center'
+            });
+        }
+    }
+
+    /* -----------------------------------------
+       LOAD TOP OFFER PRODUCTS
+    ----------------------------------------- */
+
+    async function loadTopOfferProducts(categoryId = 0, silent = false) {
+
+        const currentRequest = ++requestNumber;
+
+        selectedCategoryId = Number(categoryId) || 0;
+
+        setActiveCategory(selectedCategoryId);
+
+        const url = new URL(apiUrl, window.location.origin);
+
+        if (selectedCategoryId > 0) {
+            url.searchParams.set('category_id', selectedCategoryId);
+        }
+
+        if (!silent) {
+            productTrack.innerHTML = `
+                <div class="aj-top-offer-loading">
+                    <span class="spinner-border spinner-border-sm"></span>
+                    <span>Loading offers...</span>
+                </div>
+            `;
+        }
+
+        try {
+
+            const response = await fetch(url.toString(), {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Unable to load Top Offers.');
+            }
+
+            const data = await response.json();
+
+            // Ignore an older response if another category was selected.
+            if (currentRequest !== requestNumber) return;
+
+            if (!data.status || !Array.isArray(data.products)) {
+                throw new Error('Invalid Top Offers response.');
+            }
+
+            renderTopOffers(data.products);
+
+        } catch (error) {
+
+            if (currentRequest !== requestNumber) return;
+
+            console.error('Top Offers error:', error);
+
+            if (!silent) {
+                productTrack.innerHTML = `
+                    <div class="aj-top-offer-empty">
+                        Unable to load offers. Please try again.
+                    </div>
+                `;
+            }
+        }
+    }
+
+    /* -----------------------------------------
+       RENDER TOP OFFER PRODUCTS
+    ----------------------------------------- */
+
+    function renderTopOffers(products) {
+
+        if (!Array.isArray(products) || products.length === 0) {
+
+            productTrack.innerHTML = `
+                <div class="aj-top-offer-empty">
+                    <i class="bi bi-tags"></i>
+                    <p>No offers available in this category.</p>
+                </div>
+            `;
+
+            productTrack.scrollLeft = 0;
+
+            return;
+        }
+
+        productTrack.innerHTML = products.map(function (product) {
+
+            return `
+                <div class="aj-deals-page">
+                    ${renderHomeProductCard(product, 'topoffer')}
+                </div>
+            `;
+
+        }).join('');
+
+        // Start the product carousel from the first product.
+        productTrack.scrollLeft = 0;
+
+        // Notify existing carousel controls that the products changed.
+        productTrack.dispatchEvent(
+            new Event('aj:top-offers-updated')
+        );
+    }
+
+    /* -----------------------------------------
+       CATEGORY CLICK
+    ----------------------------------------- */
+
+    categoryContainer.addEventListener('click', function (event) {
+
+        const button = event.target.closest('.aj-top-category-btn');
+
+        if (!button) return;
+
+        const categoryId = Number(button.dataset.categoryId) || 0;
+
+        if (categoryId === selectedCategoryId) return;
+
+        loadTopOfferProducts(categoryId);
+    });
+
+    /* -----------------------------------------
+       INITIALIZE
+    ----------------------------------------- */
+
+    renderTopOfferCategories();
+
+    // All Offers selected by default.
+    loadTopOfferProducts(0);
+
+    /* -----------------------------------------
+       PUBLIC REFRESH FUNCTION
+    ----------------------------------------- */
+
+    window.loadTopOffer = function (silent = false) {
+        loadTopOfferProducts(selectedCategoryId, silent);
+    };
+
+    // Rebuild tabs if the main category navigation changes.
+    const mainCategoryNav = document.getElementById('ajCategoryNav');
+
+    if (mainCategoryNav) {
+
+        const observer = new MutationObserver(function () {
+
+            const previousCategory = selectedCategoryId;
+
+            renderTopOfferCategories();
+            setActiveCategory(previousCategory);
+
+        });
+
+        observer.observe(mainCategoryNav, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+    }
+
+})();
+
+
 /* =========================================
    AJOBMART - AJAX CATEGORY NAVIGATION
 ========================================= */

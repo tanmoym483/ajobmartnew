@@ -124,10 +124,7 @@
     <!-- ==============================
      COMPACT TOP OFFER
      =============================== -->
-
-<section class="aj-v3-section aj-home-section"
-         id="aj-top-offer-section">
-
+<section class="aj-v3-section aj-home-section" id="aj-top-offer-section">
 
     <div class="aj-deals-heading">
         <div>
@@ -135,16 +132,23 @@
                 Top Offers
                 <i class="bi bi-lightning-fill"></i>
             </h2>
-
         </div>
 
-        <a href="<?= site_url('products/') ?>"
-           class="aj-deals-view-all">
-            Explore All
-            <i class="bi bi-arrow-right"></i>
-        </a>
     </div>
 
+    <!-- Top Offers category tabs -->
+    <div class="aj-top-category-wrapper">
+        <div class="aj-top-category-list" id="ajTopOfferCategories">
+
+            <button class="aj-top-category-btn active"
+                    data-category-id="0">
+                All Offers
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Top Offers product carousel -->
     <div class="aj-deals-showcase">
 
         <button type="button"
@@ -162,7 +166,6 @@
         </button>
 
     </div>
-
 </section>
 
 

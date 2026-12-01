@@ -494,14 +494,24 @@ public function searchCustomerProducts(
 
 /**
  * Get Top Offer products.
- * Highest discount products appear first.
+ *
+ * Optional category filtering.
+ * Only active, approved and in-stock products
+ * with a genuine discount are displayed.
  */
-public function getTopOffers(): array
+public function getTopOffers(?int $categoryId = null): array
 {
-    return $this->getHomeProducts()
+    $builder = $this->getHomeProducts()
         ->where('p.mrp >', 0)
         ->where('p.mrp > p.listing_price', null, false)
-        ->where('p.stock_quantity >', 0)
+        ->where('p.stock_quantity >', 0);
+
+    // Apply category filter when a category is selected.
+    if ($categoryId !== null && $categoryId > 0) {
+        $builder->where('p.category_id', $categoryId);
+    }
+
+    return $builder
         ->orderBy(
             '((p.mrp - p.listing_price) / p.mrp)',
             'DESC',
