@@ -183,5 +183,101 @@ class HomeProducts extends BaseController
     }
     
 
+    /**
+ * Display the common product listing page.
+ */
+public function sectionListing(string $section)
+{
+    $sections = [
+        'mega-deals' => 'Mega Deals',
+        'top-offers' => 'Top Offers',
+        'trending'   => 'Trending Products',
+        'popular'    => 'Popular Products',
+        'under-99'   => 'Everything Under ₹99',
+        'under-199'  => 'Products Under ₹199',
+        'discount-30'=> '30% OFF & More',
+        'discount-50'=> '50% OFF & More',
+        'new-arrivals' => 'New Arrivals',
+    ];
+
+    if (!isset($sections[$section])) {
+        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+    }
+
+    return $this->view('products/section_listing', [
+        'title'   => $sections[$section],
+        'section' => $section,
+    ]);
+}
+
+
+/**
+ * Fetch paginated products for the selected homepage section.
+ */
+public function sectionProducts(string $section)
+{
+    $allowedSections = [
+        'mega-deals',
+        'top-offers',
+        'trending',
+        'popular',
+        'under-99',
+        'under-199',
+        'discount-30',
+        'discount-50',
+        'new-arrivals',
+    ];
+
+    if (!in_array($section, $allowedSections, true)) {
+        return $this->response
+            ->setStatusCode(404)
+            ->setJSON([
+                'status'  => false,
+                'message' => 'Invalid product section.',
+            ]);
+    }
+
+    $page = max(1, (int) $this->request->getGet('page'));
+
+    $sortOptions = [
+        'default',
+        'price-low',
+        'price-high',
+        'newest',
+        'discount',
+    ];
+
+    $sort = (string) $this->request->getGet('sort');
+
+    if (!in_array($sort, $sortOptions, true)) {
+        $sort = 'default';
+    }
+
+    $limit = 12;
+    $offset = ($page - 1) * $limit;
+
+    // Fetch one extra product to determine whether another page exists.
+    $products = $this->productModel->getProductsForSection(
+        $section,
+        $limit + 1,
+        $offset,
+        $sort
+    );
+
+    $hasMore = count($products) > $limit;
+
+    $products = array_slice($products, 0, $limit);
+
+    return $this->response
+        ->setContentType('application/json')
+        ->setJSON([
+            'status'   => true,
+            'section'  => $section,
+            'products' => $products,
+            'has_more' => $hasMore,
+            'page'     => $page,
+        ]);
+}
+
 
 }

@@ -82,6 +82,53 @@
 
     </section>
 
+
+    <!-- =====================================
+     AJOBMART BRAND LOGO STRIP
+====================================== -->
+
+<!-- =====================================
+     AJOBMART LOGO STRIP
+====================================== -->
+
+<section class="aj-brand-strip-section" id="aj-brand-strip">
+
+    <div class="aj-brand-strip">
+
+        <!-- WOW DEALS -->
+        <a href="#aj-wowdeals" class="aj-brand-logo aj-logo-wow">
+            <img src="<?= base_url('public/assets/images/logo/wowdeal.png') ?>"
+                 alt="WOW Deals" loading="lazy">
+        </a>
+
+        <!-- UNDER ₹99 -->
+        <a href="#aj-under-99-section" class="aj-brand-logo aj-logo-under99">
+            <img src="<?= base_url('public/assets/images/logo/undernintynine.png') ?>"
+                 alt="Under ₹99" loading="lazy">
+        </a>
+
+        <!-- UNDER ₹199 -->
+        <a href="#aj-under-199-section" class="aj-brand-logo aj-logo-under199">
+            <img src="<?= base_url('public/assets/images/logo/underonenintynine.png') ?>"
+                 alt="Under ₹199" loading="lazy">
+        </a>
+
+        <!-- 30% DISCOUNT -->
+        <a href="#aj-discount-30-section" class="aj-brand-logo aj-logo-discount30">
+            <img src="<?= base_url('public/assets/images/logo/discountthirty.png') ?>"
+                 alt="30% Discount" loading="lazy">
+        </a>
+
+        <!-- 50% DISCOUNT -->
+        <a href="#aj-discount-50-section" class="aj-brand-logo aj-logo-discount50">
+            <img src="<?= base_url('public/assets/images/logo/discountfifty.png') ?>"
+                 alt="50% Discount" loading="lazy">
+        </a>
+
+    </div>
+
+</section>
+
     <!-- =====================================
             2. MEGA DEALS
         ====================================== -->
@@ -104,7 +151,8 @@
             <!-- <p>Unmissable offers. Limited time.</p> -->
         </div>
 
-        <a href="#" class="aj-deals-view-all">
+        <a href="<?= site_url('products/section/mega-deals') ?>"
+        class="aj-deals-view-all">
             Explore All
             <i class="bi bi-arrow-right"></i>
         </a>
@@ -174,7 +222,7 @@
          3. COMPACT WOW OFFER
     ====================================== -->
 
-    <section class="aj-v3-wow-strip">
+    <section class="aj-v3-wow-strip" id = "aj-wowdeals">
 
         <div class="aj-v3-wow-left">
             <span class="aj-v3-wow-icon">
@@ -213,7 +261,8 @@
                     <p>See what everyone is shopping for.</p>
                 </div>
 
-                <a href="#" class="aj-v3-view-all">
+                <a href="<?= site_url('products/section/trending') ?>"
+                class="aj-v3-view-all">
                     View All <i class="bi bi-arrow-right"></i>
                 </a>
             </div>
@@ -240,7 +289,8 @@
                 <p>Discover products customers love.</p>
             </div>
 
-            <a href="#" class="aj-v3-view-all">
+            <a href="<?= site_url('products/section/popular') ?>"
+            class="aj-v3-view-all">
                 View All <i class="bi bi-arrow-right"></i>
             </a>
         </div>
@@ -278,7 +328,7 @@
                     <p>Small prices, smart shopping.</p>
                 </div>
 
-                <a href="<?= site_url('products/under-99') ?>"
+                <a href="<?= site_url('products/section/under-99') ?>"
                 class="aj-v3-view-all">View All →</a>
             </div>
 
@@ -302,7 +352,7 @@
                     <p>More products within your budget.</p>
                 </div>
 
-                <a href="<?= site_url('products/under-199') ?>"
+                <a href="<?= site_url('products/section/under-199') ?>"
                 class="aj-v3-view-all">View All →</a>
             </div>
 
@@ -326,7 +376,7 @@
                     <p>Discover products with bigger discounts.</p>
                 </div>
 
-                <a href="<?= site_url('offers/30-percent-off') ?>"
+                <a href="<?= site_url('products/section/discount-30') ?>"
                 class="aj-v3-view-all">View All →</a>
             </div>
 
@@ -350,7 +400,7 @@
                     <p>Grab amazing discounts on selected products.</p>
                 </div>
 
-                <a href="<?= site_url('offers/50-percent-off') ?>"
+                <a href="<?= site_url('products/section/discount-50') ?>"
                 class="aj-v3-view-all">View All →</a>
             </div>
 
@@ -399,7 +449,8 @@
                     <p>Discover what's new at Ajobmart.</p>
                 </div>
 
-                <a href="#" class="aj-v3-view-all">
+                <a href="<?= site_url('products/section/new-arrivals') ?>"
+                class="aj-v3-view-all">
                     Explore <i class="bi bi-arrow-right"></i>
                 </a>
             </div>

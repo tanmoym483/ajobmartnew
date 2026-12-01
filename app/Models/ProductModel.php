@@ -524,4 +524,156 @@ public function getTopOffers(?int $categoryId = null): array
 }
 
 
+/**
+ * Get products for a homepage section with pagination and sorting.
+ */
+public function getProductsForSection(
+    string $section,
+    int $limit = 13,
+    int $offset = 0,
+    string $sort = 'default'
+): array {
+
+    $builder = $this->getHomeProducts();
+
+    // Section-specific product conditions.
+    switch ($section) {
+
+        case 'mega-deals':
+            $builder
+                ->where('p.mrp > p.listing_price', null, false)
+                ->where('p.stock_quantity >', 0);
+            break;
+
+        case 'top-offers':
+            $builder
+                ->where('p.mrp >', 0)
+                ->where('p.mrp > p.listing_price', null, false)
+                ->where('p.stock_quantity >', 0);
+            break;
+
+        case 'trending':
+        case 'popular':
+            $builder->join(
+                'ajobmart_product_stats ps',
+                'ps.product_id = p.id',
+                'left'
+            );
+
+            $builder->select("
+                COALESCE(ps.view_count, 0) AS view_count,
+                COALESCE(ps.cart_add_count, 0) AS cart_add_count,
+                COALESCE(ps.wishlist_count, 0) AS wishlist_count,
+                COALESCE(ps.sold_quantity, 0) AS sold_quantity
+            ", false);
+
+            $builder->orderBy(
+                '(COALESCE(ps.sold_quantity, 0) * 10
+                + COALESCE(ps.cart_add_count, 0) * 3
+                + COALESCE(ps.wishlist_count, 0) * 2
+                + COALESCE(ps.view_count, 0))',
+                'DESC',
+                false
+            );
+            break;
+
+        case 'under-99':
+            $builder
+                ->where('p.listing_price <=', 99)
+                ->where('p.stock_quantity >', 0);
+            break;
+
+        case 'under-199':
+            $builder
+                ->where('p.listing_price <=', 199)
+                ->where('p.stock_quantity >', 0);
+            break;
+
+        case 'discount-30':
+            $builder
+                ->where('p.mrp >', 0)
+                ->where('p.mrp > p.listing_price', null, false)
+                ->where(
+                    '((p.mrp - p.listing_price) / p.mrp) * 100 >= 30',
+                    null,
+                    false
+                )
+                ->where('p.stock_quantity >', 0);
+            break;
+
+        case 'discount-50':
+            $builder
+                ->where('p.mrp >', 0)
+                ->where('p.mrp > p.listing_price', null, false)
+                ->where(
+                    '((p.mrp - p.listing_price) / p.mrp) * 100 >= 50',
+                    null,
+                    false
+                )
+                ->where('p.stock_quantity >', 0);
+            break;
+
+        case 'new-arrivals':
+            // Newest products are shown by default.
+            break;
+
+        default:
+            return [];
+    }
+
+    // Customer-selected sorting.
+    switch ($sort) {
+
+        case 'price-low':
+            $builder->orderBy('p.listing_price', 'ASC');
+            break;
+
+        case 'price-high':
+            $builder->orderBy('p.listing_price', 'DESC');
+            break;
+
+        case 'newest':
+            $builder->orderBy('p.created_at', 'DESC');
+            break;
+
+        case 'discount':
+            $builder->orderBy(
+                '((p.mrp - p.listing_price) / p.mrp)',
+                'DESC',
+                false
+            );
+            break;
+
+        default:
+
+            if ($section === 'under-99' || $section === 'under-199') {
+                $builder->orderBy('p.listing_price', 'ASC');
+            } elseif (
+                $section === 'mega-deals' ||
+                $section === 'top-offers' ||
+                $section === 'discount-30' ||
+                $section === 'discount-50'
+            ) {
+                $builder->orderBy(
+                    '((p.mrp - p.listing_price) / p.mrp)',
+                    'DESC',
+                    false
+                );
+            } elseif ($section === 'new-arrivals') {
+                $builder->orderBy('p.created_at', 'DESC');
+            } elseif ($section !== 'trending' && $section !== 'popular') {
+                $builder->orderBy('p.id', 'DESC');
+            }
+
+            break;
+    }
+
+    return $builder
+        ->orderBy('p.id', 'DESC')
+        ->limit($limit, $offset)
+        ->get()
+        ->getResultArray();
+}
+
+
 }

@@ -147,3 +147,14 @@ $routes->get('home-products/category/(:num)', 'HomeProducts::byCategory/$1');
 $routes->get('products/search', 'Product::searchResults');
 $routes->get('products/search-data', 'Product::searchData');
 $routes->get('products/search-suggestions', 'Product::searchSuggestions');
+
+// Homepage section-wise product listing
+$routes->get(
+    'products/section/(:segment)',
+    'HomeProducts::sectionListing/$1'
+);
+
+$routes->get(
+    'products/section-data/(:segment)',
+    'HomeProducts::sectionProducts/$1'
+);
