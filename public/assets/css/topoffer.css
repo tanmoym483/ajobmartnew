@@ -662,9 +662,9 @@
 }
 
 #aj-top-offer-section .aj-deals-heading h2 i {
-    color: #ffd54a;
+    color: #f8f7f6;
     font-size: 1.15em;
-    filter: drop-shadow(0 0 5px rgba(255,213,74,.8));
+    /* filter: drop-shadow(0 0 5px rgba(255,213,74,.8)); */
 }
 
 @keyframes ajTopOfferZoom {
@@ -904,40 +904,19 @@
 
 #aj-top-offer-section .aj-deals-heading {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    align-items: left;
+    justify-content: start;
 
     width: 100%;
     margin: 0 0 22px;
     padding: 12px 10px 17px;
 
     position: relative;
-    text-align: center;
+    text-align: left;
 }
 
 /* Decorative gold underline */
-#aj-top-offer-section .aj-deals-heading::after {
-    content: "";
-    position: absolute;
-    bottom: 3px;
-    left: 50%;
-    transform: translateX(-50%);
 
-    width: 110px;
-    height: 3px;
-    border-radius: 10px;
-
-    background: linear-gradient(
-        90deg,
-        transparent,
-        #f5c451,
-        #ffffff,
-        #f5c451,
-        transparent
-    );
-
-    box-shadow: 0 0 10px rgba(245, 196, 81, .65);
-}
 
 /* Logo image */
 #aj-top-offer-section .aj-top-offer-logo {
@@ -994,10 +973,10 @@
 /* Mobile */
 @media (max-width: 576px) {
 
-    #aj-top-offer-section .aj-deals-heading {
+    /* #aj-top-offer-section .aj-deals-heading {
         margin-bottom: 13px;
         padding: 7px 5px 13px;
-    }
+    } */
 
     #aj-top-offer-section .aj-top-offer-logo {
         width: 195px;
@@ -1064,10 +1043,10 @@
     left: 50%;
     transform: translate(-50%, -50%);
 
-    background: rgba(255, 255, 255, .75);
+    background: rgb(255, 255, 255);
 
     border-radius: 50%;
-    filter: blur(35px);
+    /* filter: blur(35px); */
 
     pointer-events: none;
 }
@@ -1187,4 +1166,246 @@
     #aj-top-offer-section .aj-top-offer-logo {
         width: 195px;
     }
+}
+
+/* =========================================
+   TOP OFFERS - SMOOTH ZOOM IN / OUT
+========================================= */
+
+#aj-top-offer-section .aj-top-offer-logo {
+    display: block;
+    position: relative;
+    z-index: 2;
+
+    width: 260px;
+    max-width: 85%;
+    height: auto;
+
+    margin: 0 auto;
+    transform-origin: center center;
+
+    animation: ajTopOfferSmoothZoom 2s ease-in-out infinite alternate;
+
+    filter:
+        drop-shadow(0 5px 7px rgba(0, 0, 0, .25))
+        drop-shadow(0 0 12px rgba(255, 255, 255, .8));
+}
+
+@keyframes ajTopOfferSmoothZoom {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.20);
+    }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #aj-top-offer-section .aj-top-offer-logo {
+        width: 195px;
+    }
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+    #aj-top-offer-section .aj-top-offer-logo {
+        animation: none;
+        transform: scale(1);
+    }
+}
+
+
+/* =========================================
+   TOP OFFERS - TOP LEFT LOGO
+========================================= */
+
+#aj-top-offer-section .aj-deals-heading {
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+
+    width: 100%;
+    margin: 0 0 4px;
+    padding: 5px 10px 8px;
+
+    text-align: left;
+}
+
+/* Logo */
+#aj-top-offer-section .aj-top-offer-logo {
+    display: block;
+    position: relative;
+    z-index: 2;
+
+    width: 260px;
+    max-width: 85%;
+    height: auto;
+
+    margin: 0;
+    padding: 5px;
+
+    transform-origin: left center;
+    animation: ajTopOfferSmoothZoom 2s ease-in-out infinite alternate;
+
+    filter:
+        drop-shadow(0 5px 7px rgba(0, 0, 0, .25))
+        drop-shadow(0 0 12px rgba(255, 255, 255, .8));
+}
+
+/* Zoom only - no bounce */
+@keyframes ajTopOfferSmoothZoom {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.20);
+    }
+}
+
+/* White glow behind logo */
+/* #aj-top-offer-section .aj-deals-heading::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    width: 280px;
+    height: 85px;
+
+    top: 50%;
+    left: 120px;
+    transform: translate(-50%, -50%);
+
+    background: rgba(255, 255, 255, .85);
+    border-radius: 50%;
+    filter: blur(30px);
+
+    pointer-events: none;
+} */
+
+/* Gold underline aligned left */
+/* #aj-top-offer-section .aj-deals-heading::after {
+    content: "";
+    position: absolute;
+
+    left: 30px;
+    bottom: 0;
+
+    width: 110px;
+    height: 3px;
+    border-radius: 10px;
+
+    background: linear-gradient(
+        90deg,
+        #f5c451,
+        #ffffff,
+        #f5c451
+    );
+
+    box-shadow: 0 0 10px rgba(245, 196, 81, .65);
+} */
+
+/* Category spacing */
+#aj-top-offer-section .aj-top-category-wrapper {
+    margin: 3px 0 12px;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #aj-top-offer-section .aj-deals-heading {
+        padding: 3px 5px 7px;
+        margin-bottom: 2px;
+    }
+
+    #aj-top-offer-section .aj-top-offer-logo {
+        width: 195px;
+    }
+
+    #aj-top-offer-section .aj-deals-heading::before {
+        width: 210px;
+        height: 65px;
+        left: 95px;
+    }
+
+    #aj-top-offer-section .aj-deals-heading::after {
+        left: 5px;
+        width: 80px;
+        height: 2px;
+    }
+
+    #aj-top-offer-section .aj-top-category-wrapper {
+        margin: 1px 0 8px;
+    }
+}
+
+#aj-top-offer-section .aj-top-offer-logo {
+    display: block;
+    position: relative;
+    z-index: 2;
+
+    width: 260px;
+    max-width: 85%;
+    height: auto;
+
+    margin: 0;
+    padding: 5px;
+
+    /* border: 2px solid #ffffff; */
+    border-radius: 12px;
+    
+
+    transform-origin: left center;
+    animation: ajTopOfferSmoothZoom 2s ease-in-out infinite alternate;
+}
+
+@keyframes ajTopOfferSmoothZoom {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.20);
+    }
+}
+
+@media (max-width: 576px) {
+    #aj-top-offer-section .aj-top-offer-logo {
+        width: 195px;
+    }
+}
+
+/* Top Offers category name - single line with ellipsis */
+#aj-top-offer-section .aj-top-category-btn span {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: center;
+}
+
+#aj-top-offer-section .aj-top-category-btn {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Top Offers heading border */
+#aj-top-offer-section .aj-deals-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+
+    border: 2px solid #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
 }
