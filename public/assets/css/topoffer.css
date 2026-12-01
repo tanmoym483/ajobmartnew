@@ -806,27 +806,9 @@
     border: 1px solid #e5c9f3;
     border-radius: 20px;
 
-    background:
-        radial-gradient(
-            circle at 5% 5%,
-            rgba(120, 160, 190, .22),
-            transparent 30%
-        ),
-        radial-gradient(
-            circle at 95% 90%,
-            rgba(65, 105, 145, .28),
-            transparent 32%
-        ),
-        linear-gradient(
-            135deg,
-            #182432 0%,
-            #26394d 48%,
-            #354b61 100%
-        );
+    background: linear-gradient(145deg, #4c087b, #861fbd);
 
-    /* box-shadow:
-        0 8px 25px rgba(75, 15, 105, .09),
-        inset 0 0 25px rgba(255, 255, 255, .65); */
+    box-shadow: 0 3px 10px rgba(85, 0, 130, .25);
 }
 
 /* Decorative background glow */
@@ -894,12 +876,23 @@
 }
 
 #aj-top-offer-section .aj-top-category-btn.active {
-    background: linear-gradient(
-        135deg,
-        #4b087f,
-        #9229c5,
-        #bd36a6
-    );
+    background:
+        radial-gradient(
+            circle at 5% 5%,
+            rgba(120, 160, 190, .22),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 95% 90%,
+            rgba(65, 105, 145, .28),
+            transparent 32%
+        ),
+        linear-gradient(
+            135deg,
+            #182432 0%,
+            #26394d 48%,
+            #354b61 100%
+        );
 
     border: 2px solid #f4cc63;
 }
