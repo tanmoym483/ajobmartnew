@@ -1395,17 +1395,3 @@
     overflow: hidden;
 }
 
-/* Top Offers heading border */
-#aj-top-offer-section .aj-deals-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 10px;
-
-    border: 2px solid #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
-}

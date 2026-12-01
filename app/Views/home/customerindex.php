@@ -129,7 +129,7 @@
     <div class="aj-deals-heading">
     <div>
         <img
-            src="<?= base_url('public/assets/images/bestoffer_image.png') ?>"
+            src="<?= base_url('public/assets/images/bestofferpic.png') ?>"
             alt="Ajobmart Top Offers"
             class="aj-top-offer-logo"
         >
