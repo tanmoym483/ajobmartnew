@@ -73,7 +73,7 @@
    id="ajMobileCartLink">
 
     <i class="bi bi-cart3"></i>
-    <span class="aj-mobile-cart-count">0</span>
+    <span class="aj-mobile-cart-count"></span>
     <span>Cart</span>
 
 </a>

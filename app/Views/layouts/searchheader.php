@@ -47,7 +47,7 @@ $isHomePage = ($currentUri === '' || $currentUri === 'home');
                 id="ajdesktopcart"
                 >
                     <i class="bi bi-cart3"></i>
-                    <span class="aj-cart-count">0</span>
+                    <span class="aj-cart-count"></span>
             </a>
         <?php endif; ?>
     </div>

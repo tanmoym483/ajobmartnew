@@ -71,8 +71,18 @@
     function updateBadge() {
         const count = cartCount();
 
-        $('.aj-mobile-cart-count').text(count).show();
-        $('.aj-cart-count').text(count).show();
+        const mobilecart = $('.aj-mobile-cart-count');
+        const cart = $('.aj-cart-count');
+
+        // First hide both badges
+        mobilecart.hide();
+        cart.hide();
+
+        // Show only when count is 1 or more
+        if (count >= 1) {
+            mobilecart.text(count).show();
+            cart.text(count).show();
+        }
 
         $('.aj-cart-modal-items').text(
             count + (count === 1 ? ' Item' : ' Items')
