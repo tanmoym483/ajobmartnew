@@ -588,3 +588,65 @@
         padding: 5px 0;
     }
 }
+
+/* =========================================
+   RECENTLY VIEWED - 3.5 PRODUCT VIEW
+========================================= */
+
+#ajRecentlyViewed {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    padding: 8px 2px 14px;
+
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+
+    scrollbar-width: thin;
+    scrollbar-color: #8294e9 transparent;
+}
+
+/* 3 full cards + half of 4th */
+#ajRecentlyViewed .aj-product-card {
+    flex: 0 0 calc((100% - 42px) / 3.5);
+    width: calc((100% - 42px) / 3.5);
+    min-width: calc((100% - 42px) / 3.5);
+
+    scroll-snap-align: start;
+}
+
+/* Scrollbar */
+#ajRecentlyViewed::-webkit-scrollbar {
+    height: 4px;
+}
+
+#ajRecentlyViewed::-webkit-scrollbar-track {
+    background: rgba(255,255,255,.12);
+    border-radius: 10px;
+}
+
+#ajRecentlyViewed::-webkit-scrollbar-thumb {
+    background: #8294e9;
+    border-radius: 10px;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+
+    #ajRecentlyViewed {
+        gap: 8px;
+        padding: 6px 0 12px;
+    }
+
+    #ajRecentlyViewed .aj-product-card {
+        flex: 0 0 calc((100% - 28px) / 3.5);
+        width: calc((100% - 28px) / 3.5);
+        min-width: calc((100% - 28px) / 3.5);
+    }
+}

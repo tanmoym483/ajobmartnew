@@ -161,26 +161,22 @@
             2. MEGA DEALS
         ====================================== -->
 
-        
-<section class="aj-v3-section aj-section-deals aj-home-section" id="aj-deals">
+     <section class="aj-v3-section aj-section-deals aj-home-section" id="aj-deals">
 
     <div class="aj-deals-heading">
 
-        <div>
-            <!-- <span class="aj-deals-label">
-                LIMITED TIME OFFERS
-            </span> -->
-
-            <h2>
-                Mega Deals
-                <i class="bi bi-lightning-fill"></i>
-            </h2>
-
-            <!-- <p>Unmissable offers. Limited time.</p> -->
+        <!-- MEGA DEALS IMAGE HEADING -->
+        <div class="aj-deals-title-wrap">
+            <img
+                src="<?= base_url('public/assets/images/megadealheading.png') ?>"
+                alt="Mega Deals"
+                class="aj-deals-heading-image"
+            >
         </div>
 
+        <!-- EXPLORE ALL -->
         <a href="<?= site_url('products/section/mega-deals') ?>"
-        class="aj-deals-view-all">
+           class="aj-deals-view-all">
             Explore All
             <i class="bi bi-arrow-right"></i>
         </a>
