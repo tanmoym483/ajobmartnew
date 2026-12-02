@@ -8,9 +8,6 @@
             <p>Explore products selected for this collection.</p>
         </div>
 
-        <a href="<?= site_url('/') ?>" class="aj-listing-back">
-            <i class="bi bi-arrow-left"></i> Back to Home
-        </a>
     </div>
 
     <div class="aj-listing-toolbar">

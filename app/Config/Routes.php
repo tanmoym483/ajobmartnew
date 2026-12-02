@@ -151,10 +151,10 @@ $routes->get('products/search-suggestions', 'Product::searchSuggestions');
 // Homepage section-wise product listing
 $routes->get(
     'products/section/(:segment)',
-    'HomeProducts::sectionListing/$1'
+    'ProductDetails::sectionListing/$1'
 );
 
 $routes->get(
     'products/section-data/(:segment)',
-    'HomeProducts::sectionProducts/$1'
+    'ProductDetails::sectionProducts/$1'
 );
