@@ -34,6 +34,23 @@ if ($isCustomerLoggedIn) {
         <?= esc($title ?? 'Ajobmart') ?>
     </title>
 
+    <style>
+    html,
+    body {
+        background-color: #FFF9C4;
+    }
+
+    body.aj-page-loaded {
+        background-color: #ffffff;
+    }
+</style>
+
+<script>
+    window.addEventListener('load', function () {
+        document.body.classList.add('aj-page-loaded');
+    });
+</script>
+
     <link rel="icon" type="image/png"
       href="<?= base_url('public/assets/favicon/android-chrome-512x512.png') . '?v=2'; ?>">
 
