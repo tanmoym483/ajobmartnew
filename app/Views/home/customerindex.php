@@ -63,6 +63,38 @@
         <?php endif; ?>
 
 
+    <!-- logo icons -->
+    <section class="aj-category-strip-section" id="aj-category-strip">
+    <div class="aj-category-strip">
+
+        <a href="#aj-offers" class="aj-category-item">
+            <img src="<?= base_url('public/assets/icons/offers.png') ?>" alt="Offers" loading="lazy">
+        </a>
+
+        <a href="#aj-deals" class="aj-category-item">
+            <img src="<?= base_url('public/assets/icons/deals.png') ?>" alt="Deals" loading="lazy">
+        </a>
+
+        <a href="#aj-new-arrival" class="aj-category-item">
+            <img src="<?= base_url('public/assets/icons/new_arrival.png') ?>" alt="New Arrival" loading="lazy">
+        </a>
+
+        <a href="#aj-best-sellers" class="aj-category-item">
+            <img src="<?= base_url('public/assets/icons/best_sellers.png') ?>" alt="Best Sellers" loading="lazy">
+        </a>
+
+        <a href="#aj-herbal-products" class="aj-category-item">
+            <img src="<?= base_url('public/assets/icons/herbal_products.png') ?>" alt="Herbal Products" loading="lazy">
+        </a>
+
+        <a href="#aj-discover" class="aj-category-item">
+            <img src="<?= base_url('public/assets/icons/discover.png') ?>" alt="Discover" loading="lazy">
+        </a>
+
+    </div>
+</section>
+
+
 
     <section class="aj-v3-section aj-home-section"
          id="ajRecentlyViewedSection"
