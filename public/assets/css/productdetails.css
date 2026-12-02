@@ -1225,7 +1225,7 @@
     #ajProductCartAction.aj-mobile-floating {
         position: fixed;
         left: 50%;
-        bottom: 52px;
+        bottom: 0;
         transform: translateX(-50%);
 
         width: calc(100% - 24px);
