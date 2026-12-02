@@ -131,7 +131,7 @@ if ($isCustomerLoggedIn) {
 
 
 
-<div id="ajobmart-splash">
+<!-- <div id="ajobmart-splash">
     <div class="splash-content">
         <img
             src="<?= base_url('public/assets/favicon/android-chrome-512x512.png') ?>"
@@ -143,7 +143,7 @@ if ($isCustomerLoggedIn) {
 
         <div class="splash-loader"></div>
     </div>
-</div>
+</div> -->
 
 
 <script>

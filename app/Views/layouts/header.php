@@ -100,7 +100,7 @@
                 id="ajdesktopcart"
                 >
                     <i class="bi bi-cart3"></i>
-                    <span class="aj-cart-count">0</span>
+                    <span class="aj-cart-count" style ="display: none;">0</span>
             </a>
             
 
