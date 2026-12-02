@@ -382,9 +382,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         setTimeout(function () {
             splash.remove();
-        }, 450);
+        }, 200);
 
-    }, 1500);
+    }, 900);
 });
 
 //To Fetch Populer product
