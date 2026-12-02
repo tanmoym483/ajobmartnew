@@ -1,7 +1,7 @@
 .aj-category-strip-section {
     width: 100%;
     padding: 10px 12px;
-    margin-bottom: 30px;
+    /* margin-bottom: 3px; */
     overflow: hidden;
 }
 
@@ -31,11 +31,11 @@
 
 @media (max-width: 992px) {
     .aj-category-item { height: 100px; }
-    .aj-category-strip-section { margin-bottom: 24px; }
+    .aj-category-strip-section { margin-bottom: 5px; }
 }
 
 @media (max-width: 576px) {
-    .aj-category-strip-section { padding: 8px 6px; margin-bottom: 18px; }
+    .aj-category-strip-section { padding: 8px 6px; margin-bottom: 5px; }
     .aj-category-strip { gap: 6px; }
     .aj-category-item { height: 80px; }
 }
@@ -78,7 +78,7 @@
 #aj-category-strip.aj-category-strip-section {
     width: 100%;
     padding: 10px clamp(4px, 1.5vw, 16px);
-    margin-bottom: clamp(18px, 3vw, 30px);
+    /* margin-bottom: clamp(18px, 3vw, 30px); */
     overflow: hidden;
     box-sizing: border-box;
 }
@@ -114,7 +114,7 @@
 #aj-category-strip.aj-category-strip-section {
     width: 100%;
     padding: 10px clamp(4px, 1.5vw, 16px);
-    margin-bottom: clamp(18px, 3vw, 30px);
+    /* margin-bottom: clamp(18px, 3vw, 30px); */
     overflow: hidden;
     box-sizing: border-box;
 }
@@ -151,7 +151,7 @@
 #aj-category-strip.aj-category-strip-section {
     width: 100%;
     padding: 14px clamp(8px, 2vw, 20px) 18px;   /* room so shadows don't get clipped */
-    margin-bottom: clamp(18px, 3vw, 30px);
+    /* margin-bottom: clamp(18px, 3vw, 30px); */
     box-sizing: border-box;
     overflow: visible;                           /* needed to show the shadows */
 }
@@ -208,7 +208,7 @@
 #aj-category-strip.aj-category-strip-section {
     width: 100%;
     padding: 14px clamp(8px, 2vw, 20px) 18px;   /* room so shadows don't get clipped */
-    margin-bottom: clamp(18px, 3vw, 30px);
+    /* margin-bottom: clamp(18px, 3vw, 30px); */
     box-sizing: border-box;
     overflow: visible;                           /* needed to show the shadows */
 }

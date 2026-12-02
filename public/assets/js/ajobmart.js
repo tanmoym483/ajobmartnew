@@ -2023,8 +2023,12 @@ function loadRecentlyViewedProducts() {
     });
 
     container.innerHTML = html;
-
     section.style.display = '';
+
+    // Notify Recently Viewed auto-scroll
+    document.dispatchEvent(
+        new Event('aj:recently-viewed-updated')
+    );
 
     // Refresh existing cart buttons
     if (typeof window.ajCartRefresh === 'function') {
@@ -2263,5 +2267,92 @@ loadRecentlyViewedProducts();
         initTopOffersCarousel();
 
     }
+
+})();
+
+
+/* =========================================
+   AJOBMART - RECENTLY VIEWED AUTO SCROLL
+========================================= */
+
+(function () {
+
+    function initRecentlyViewedAutoScroll() {
+
+        const slider = document.getElementById('ajRecentlyViewed');
+
+        if (!slider) return;
+
+        // Prevent duplicate initialization
+        if (slider.dataset.autoScrollInitialized === '1') return;
+
+        slider.dataset.autoScrollInitialized = '1';
+
+        let scrollSpeed = 0.5;
+        let animationFrame = null;
+        let isPaused = false;
+
+        function autoScroll() {
+
+            if (!isPaused && slider.scrollWidth > slider.clientWidth + 2) {
+
+                slider.scrollLeft += scrollSpeed;
+
+                // Restart from beginning when reaching the end
+                if (
+                    slider.scrollLeft + slider.clientWidth >=
+                    slider.scrollWidth - 2
+                ) {
+                    slider.scrollLeft = 0;
+                }
+
+            }
+
+            animationFrame = requestAnimationFrame(autoScroll);
+        }
+
+        // Pause on mouse hover
+        slider.addEventListener('mouseenter', function () {
+            isPaused = true;
+        });
+
+        slider.addEventListener('mouseleave', function () {
+            isPaused = false;
+        });
+
+        // Pause on mobile touch
+        slider.addEventListener('touchstart', function () {
+            isPaused = true;
+        }, { passive: true });
+
+        slider.addEventListener('touchend', function () {
+            isPaused = false;
+        }, { passive: true });
+
+        slider.addEventListener('touchcancel', function () {
+            isPaused = false;
+        }, { passive: true });
+
+        // Start scrolling
+        cancelAnimationFrame(animationFrame);
+        autoScroll();
+
+    }
+
+    // Initialize whether script loads before or after DOMContentLoaded
+    if (document.readyState === 'loading') {
+
+        document.addEventListener('DOMContentLoaded', initRecentlyViewedAutoScroll);
+
+    } else {
+
+        initRecentlyViewedAutoScroll();
+
+    }
+
+    // Recheck when recently viewed products are updated
+    document.addEventListener('aj:recently-viewed-updated', function () {
+        initRecentlyViewedAutoScroll();
+    });
 
 })();

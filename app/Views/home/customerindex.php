@@ -96,23 +96,7 @@
 
 
 
-    <section class="aj-v3-section aj-home-section"
-         id="ajRecentlyViewedSection"
-         >
-
-        <div class="aj-v3-heading">
-            <div>
-                <!-- <span class="aj-v3-label">YOUR BROWSING HISTORY</span> -->
-                <h4>Still looking for these?</h4>
-                <!-- <p>Continue exploring products you viewed.</p> -->
-            </div>
-        </div>
-
-        <div id="ajRecentlyViewed"
-            class="aj-v3-product-grid">
-        </div>
-
-    </section>
+    
 
 
 <!-- =====================================
@@ -156,6 +140,25 @@
     </div>
 
 </section>
+
+
+<section class="aj-v3-section aj-home-section"
+         id="ajRecentlyViewedSection"
+         >
+
+        <div class="aj-v3-heading">
+            <div>
+                <!-- <span class="aj-v3-label">YOUR BROWSING HISTORY</span> -->
+                <h4>Still looking for these?</h4>
+                <!-- <p>Continue exploring products you viewed.</p> -->
+            </div>
+        </div>
+
+        <div id="ajRecentlyViewed"
+            class="aj-v3-product-grid">
+        </div>
+
+    </section>
 
     <!-- =====================================
             2. MEGA DEALS

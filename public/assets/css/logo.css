@@ -4,7 +4,7 @@
 
 #aj-brand-strip {
     width: 100%;
-    margin: 12px 0 20px;
+    /* margin: 12px 0 20px; */
     padding: 0;
     overflow: hidden;
 }
@@ -48,7 +48,7 @@
 /* Mobile */
 @media (max-width: 576px) {
     #aj-brand-strip {
-        margin: 8px 0 12px;
+        margin: 2px 0 4px;
     }
 }
 
