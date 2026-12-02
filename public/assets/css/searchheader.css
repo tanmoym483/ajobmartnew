@@ -22,8 +22,8 @@
     padding: 0 8px 0 15px;
     display: flex;
     align-items: center;
-    /* border: 1px solid rgba(255,255,255,.65); */
-    border-radius: 12px;
+    border: 4px solid #2f0db4;
+    border-radius: 30px;
     background: #fff;
     box-shadow: 0 5px 18px rgba(0,0,0,.16);
     transition: border-color .25s ease, box-shadow .25s ease;
@@ -91,7 +91,7 @@
 
 @media (max-width: 768px) {
     .aj-search-wrapper { padding: 9px 12px; }
-    .aj-search-box { height: 44px; border-radius: 10px; }
+    .aj-search-box { height: 44px; border-radius: 20px; }
     .aj-search-button { height: 34px; padding: 0 12px; font-size: 11px; }
     .aj-search-box input { padding: 0 8px; font-size: 13px; }
 }
@@ -119,16 +119,16 @@
 
     border: none;
     border-radius: 50%;
-    background: #f5f5f5;
+    background: transparent;
 
-    color: #222;
+    color: #f6f4f4;
     font-size: 21px;
     cursor: pointer;
     padding: 0;
 }
 
 .aj-search-back-btn:hover {
-    background: #eeeeee;
+    background: #050f5a;
 }
 
 /* SEARCH FIELD */

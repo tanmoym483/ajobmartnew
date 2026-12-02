@@ -40,6 +40,16 @@ $isHomePage = ($currentUri === '' || $currentUri === 'home');
 
         </form>
 
+        <?php if (!$isHomePage): ?>
+
+        <a href="<?= site_url('cart/') ?>"
+                class="aj-cart-icon aj--cart"
+                id="ajdesktopcart"
+                >
+                    <i class="bi bi-cart3"></i>
+                    <span class="aj-cart-count">0</span>
+            </a>
+        <?php endif; ?>
     </div>
 
 </div>

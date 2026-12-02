@@ -130,13 +130,6 @@ if ($isCustomerLoggedIn) {
     <?= view('layouts/modals') ?>
 
 
-<?= view('layouts/mobile_bottom_nav', [
-    'isCustomerLoggedIn' => $isCustomerLoggedIn,
-    'customerName'       => $customerName,
-    'customerImage'      => $customerImage,
-    'couponAmount'       => $couponAmount,
-]) ?>
-
 
 <div id="ajobmart-splash">
     <div class="splash-content">
