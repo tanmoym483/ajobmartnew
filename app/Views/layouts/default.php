@@ -166,13 +166,13 @@ if ($isCustomerLoggedIn) {
 
 <div id="ajobmart-splash">
     <div class="splash-content">
-        <img
+        <!-- <img
             src="<?= base_url('public/assets/favicon/android-chrome-512x512.png') ?>"
             alt="Ajobmart Logo"
             class="splash-logo"
-        >
-        <h1>Ajobmart</h1>
-        <p>Your shopping destination</p>
+        > -->
+        <!-- <h1>Ajobmart</h1>
+        <p>Your shopping destination</p> -->
 
         <div class="splash-loader"></div>
     </div>
