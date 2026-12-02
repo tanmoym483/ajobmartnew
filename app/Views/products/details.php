@@ -86,20 +86,6 @@ foreach ($images ?? [] as $cartImage) {
 
 <div class="container py-4 aj-product-details-page">
 
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a href="<?= site_url('/') ?>">Home</a>
-            </li>
-            <li class="breadcrumb-item">
-                <?= esc($product['category'] ?? 'Products') ?>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">
-                <?= esc($productName) ?>
-            </li>
-        </ol>
-    </nav>
-
     <div class="row g-4 align-items-start">
 
         <!-- Product image gallery -->
