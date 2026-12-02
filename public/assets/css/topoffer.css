@@ -6,7 +6,7 @@
 #aj-top-offer-section .aj-top-category-wrapper {
     width: 100%;
     overflow: hidden;
-    margin: 0 0 12px;
+    margin: 0 0 10px;
 }
 
 #aj-top-offer-section .aj-top-category-list {
@@ -807,9 +807,9 @@
     border: 1px solid #e5c9f3;
     border-radius: 20px;
 
-    background: linear-gradient(145deg, #4c087b, #861fbd);
+    background: linear-gradient(145deg, #5d036d, #b23feb);
 
-    box-shadow: 0 3px 10px rgba(85, 0, 130, .25);
+    /* box-shadow: 0 3px 10px rgba(85, 0, 130, .25); */
 }
 
 /* Decorative background glow */
@@ -1396,3 +1396,161 @@
     overflow: hidden;
 }
 
+/* =========================================
+   TOP OFFERS - FULL WIDTH HEADING IMAGE
+========================================= */
+
+#aj-top-offer-section .aj-deals-heading {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 0 10px !important;
+    padding: 0 !important;
+
+    text-align: left;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+
+    overflow: hidden;
+}
+
+/* Remove heading decorations */
+#aj-top-offer-section .aj-deals-heading::before,
+#aj-top-offer-section .aj-deals-heading::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* Image wrapper */
+#aj-top-offer-section .aj-deals-heading > div {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+/* Full width image */
+#aj-top-offer-section .aj-top-offer-logo {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    object-fit: contain;
+    object-position: center;
+
+    border: 3px solid #ffff !important;
+    border-radius: 15px !important;
+
+    box-shadow: none !important;
+    filter: none !important;
+
+    animation: none !important;
+    transform: none !important;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #aj-top-offer-section .aj-deals-heading {
+        margin-bottom: 8px !important;
+    }
+
+    #aj-top-offer-section .aj-top-offer-logo {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+
+
+/* =========================================
+   TOP OFFERS - COMPACT CATEGORY SECTION
+========================================= */
+
+/* Reduce space around category section */
+#aj-top-offer-section .aj-top-category-wrapper {
+    margin: 3px 0 8px !important;
+    padding: 0 !important;
+}
+
+/* Category horizontal list */
+#aj-top-offer-section .aj-top-category-list {
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 3px 2px 6px !important;
+}
+
+/* Compact category cards */
+#aj-top-offer-section .aj-top-category-btn {
+    flex: 0 0 78px !important;
+    min-width: 78px !important;
+    min-height: 65px !important;
+
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px !important;
+    padding: 6px 4px !important;
+
+    border-radius: 9px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+
+    box-shadow: none !important;
+}
+
+/* Smaller category icons */
+#aj-top-offer-section .aj-top-category-btn i {
+    font-size: 18px !important;
+    line-height: 1 !important;
+}
+
+/* Category name */
+#aj-top-offer-section .aj-top-category-btn span {
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+}
+
+/* Active category */
+#aj-top-offer-section .aj-top-category-btn.active {
+    border-width: 1.5px !important;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+
+    #aj-top-offer-section .aj-top-category-wrapper {
+        margin: 2px 0 6px !important;
+    }
+
+    #aj-top-offer-section .aj-top-category-list {
+        gap: 6px !important;
+        padding: 2px 1px 5px !important;
+    }
+
+    #aj-top-offer-section .aj-top-category-btn {
+        flex-basis: 65px !important;
+        min-width: 65px !important;
+        min-height: 55px !important;
+
+        gap: 3px !important;
+        padding: 5px 3px !important;
+
+        border-radius: 8px !important;
+        font-size: 9px !important;
+    }
+
+    #aj-top-offer-section .aj-top-category-btn i {
+        font-size: 16px !important;
+    }
+
+    #aj-top-offer-section .aj-top-category-btn span {
+        font-size: 9px !important;
+    }
+}

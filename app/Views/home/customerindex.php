@@ -202,14 +202,14 @@
 <section class="aj-v3-section aj-home-section" id="aj-top-offer-section">
 
     <div class="aj-deals-heading">
-    <div>
-        <img
-            src="<?= base_url('public/assets/images/bestofferpic.png') ?>"
-            alt="Ajobmart Top Offers"
-            class="aj-top-offer-logo"
-        >
+        <div>
+            <img
+                src="<?= base_url('public/assets/images/bestofferpic.png') ?>"
+                alt="Ajobmart Top Offers"
+                class="aj-top-offer-logo"
+            >
+        </div>
     </div>
-</div>
 
     <!-- Top Offers category tabs -->
     <div class="aj-top-category-wrapper">
