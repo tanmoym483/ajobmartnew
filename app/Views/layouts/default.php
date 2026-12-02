@@ -34,8 +34,7 @@ if ($isCustomerLoggedIn) {
         <?= esc($title ?? 'Ajobmart') ?>
     </title>
 
-    <link rel="icon" type="image/png"
-      href="<?= base_url('public/assets/favicon/android-chrome-512x512.png') . '?v=2'; ?>">
+    
 
     <!-- Bootstrap 5 -->
     <link
