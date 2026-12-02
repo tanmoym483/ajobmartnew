@@ -33,7 +33,6 @@ if ($isCustomerLoggedIn) {
     <title>
         <?= esc($title ?? 'Ajobmart') ?>
     </title>
-    
 
     <link rel="icon" type="image/png"
       href="<?= base_url('public/assets/favicon/android-chrome-512x512.png') . '?v=2'; ?>">
@@ -88,17 +87,6 @@ if ($isCustomerLoggedIn) {
     <link rel="stylesheet" href="<?= base_url('public/assets/css/topoffer.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/assets/css/logo.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/assets/css/logoicons.css') ?>">
-
-<style>
-    html,
-    body {
-        background-color: #FFF9C4;
-    }
-
-    body.aj-page-loaded {
-        background-color: #ffffff;
-    }
-</style>
 
 
 
@@ -251,11 +239,7 @@ window.AJ_CART_CONFIG = {
 <script src="<?= base_url('public/assets/js/aj-google-maps.js') ?>"></script>
 <script src="<?= base_url('public/assets/js/headerbackground.js') ?>"></script>
 
-<script>
-    window.addEventListener('load', function () {
-        document.body.classList.add('aj-page-loaded');
-    });
-</script>
+
 
 
 <script>
