@@ -26,8 +26,8 @@ if ($isCustomerLoggedIn) {
     <meta charset="UTF-8">
 
     <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
+        name="viewport, theme-color"
+        content="width=device-width, initial-scale=1.0, #1dc03d"
     >
 
     <title>
