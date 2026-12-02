@@ -663,7 +663,7 @@
 }
 
 #aj-top-offer-section .aj-deals-heading h2 i {
-    color: #f8f7f6;
+    /* color: #f8f7f6; */
     font-size: 1.15em;
     /* filter: drop-shadow(0 0 5px rgba(255,213,74,.8)); */
 }
@@ -1032,7 +1032,7 @@
     isolation: isolate;
 }
 
-#aj-top-offer-section .aj-deals-heading::before {
+/* #aj-top-offer-section .aj-deals-heading::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -1047,10 +1047,10 @@
     background: rgb(255, 255, 255);
 
     border-radius: 50%;
-    /* filter: blur(35px); */
+    filter: blur(35px);
 
     pointer-events: none;
-}
+} */
 
 /* Keep logo above the glow */
 #aj-top-offer-section .aj-top-offer-logo {
