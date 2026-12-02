@@ -1,4 +1,24 @@
 
+
+<?php
+$isCustomerLoggedIn = session()->get('ajobmart_customer_logged_in');
+$customerName = session()->get('ajobmart_customer_name') ?? 'Customer';
+
+// Use a default image when the customer has no uploaded profile image.
+$customerImage = session()->get('ajobmart_customer_image')
+    ?: base_url('assets/images/default-user.png');
+?>
+
+<?php
+// Coupon / cashback balance
+$couponAmount = 0;
+
+if ($isCustomerLoggedIn) {
+    // Replace this with the actual database balance when available.
+    $couponAmount = (float) (session()->get('ajobmart_customer_coupon_amount') ?? 0);
+}
+?>
+
 <div class="modal fade" id="couponModal" tabindex="-1"
      aria-labelledby="couponModalLabel" aria-hidden="true">
 

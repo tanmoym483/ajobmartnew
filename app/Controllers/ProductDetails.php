@@ -6,7 +6,7 @@ use App\Controllers\BaseController;
 
 class ProductDetails extends BaseController
 {
-    protected $layout = 'layouts/default';
+    protected $layout = 'layouts/defaultcart';
 
     
     public function index($id)

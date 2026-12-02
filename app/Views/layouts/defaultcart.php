@@ -106,25 +106,7 @@ if ($isCustomerLoggedIn) {
     <div class="aj-site-layout">
 
         <!-- TOP HEADER: Scrolls normally -->
-        <div class="aj-header-top">
-
-            <?= view('layouts/header', [
-                'isCustomerLoggedIn' => $isCustomerLoggedIn,
-                'customerName'       => $customerName,
-                'customerImage'      => $customerImage,
-                'couponAmount'       => $couponAmount,
-            ]) ?>
-
-
-            <!-- Animated Ajobmart Delivery Biker -->
-            <div class="aj-delivery-animation" aria-hidden="true">
-                <img
-                    src="<?= base_url('public/assets/images/ajobmartdelivery_new_logo.gif') ?>"
-                    alt=""
-                    class="aj-delivery-gif"
-                >
-            </div>
-        </div>
+        
         
 
 
@@ -147,7 +129,6 @@ if ($isCustomerLoggedIn) {
     </div>
     <?= view('layouts/modals') ?>
 
-<?= view('layouts/footer') ?>
 
 <?= view('layouts/mobile_bottom_nav', [
     'isCustomerLoggedIn' => $isCustomerLoggedIn,

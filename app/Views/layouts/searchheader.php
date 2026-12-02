@@ -1,13 +1,25 @@
-<!-- ==============================
-     SEARCH
-================================ -->
 
-<div
-    class="aj-search-wrapper"
-    id="ajSearchWrapper"
->
+<?php
+$currentUri = trim(uri_string(), '/');
+
+// Homepage detection
+$isHomePage = ($currentUri === '' || $currentUri === 'home');
+?>
+
+<div class="aj-search-wrapper" id="ajSearchWrapper">
 
     <div class="aj-search-container">
+
+        <?php if (!$isHomePage): ?>
+            <button
+                type="button"
+                class="aj-search-back-btn"
+                onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href = '<?= base_url() ?>'; }"
+                aria-label="Go back"
+            >
+                <i class="bi bi-arrow-left"></i>
+            </button>
+        <?php endif; ?>
 
         <form
             action="#"
@@ -26,18 +38,11 @@
                 autocomplete="off"
             >
 
-
         </form>
 
     </div>
 
 </div>
-
-
-<!--
-    Placeholder is activated by JavaScript
-    when mobile search becomes fixed.
--->
 
 <div
     id="ajSearchPlaceholder"
