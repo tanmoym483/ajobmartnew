@@ -1377,12 +1377,12 @@
     border-radius: 10px;
 
     /* Premium shadow and highlight */
-    filter:
+    /* filter:
         drop-shadow(0 4px 5px rgba(0, 0, 0, .35))
         drop-shadow(0 0 8px rgba(255, 215, 100, .65))
-        drop-shadow(0 0 18px rgba(255, 230, 150, .35));
+        drop-shadow(0 0 18px rgba(255, 230, 150, .35)); */
 
-    transition: filter .3s ease, transform .3s ease;
+    /* transition: filter .3s ease, transform .3s ease; */
 }
 
 /* Highlight on hover */
