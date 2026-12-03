@@ -171,7 +171,7 @@
         <!-- MEGA DEALS IMAGE HEADING -->
         <div class="aj-deals-title-wrap">
             <img
-                src="<?= base_url('public/assets/images/megadealheading.png') ?>"
+                src="<?= base_url('public/assets/images/megadealspic.webp') ?>"
                 alt="Mega Deals"
                 class="aj-deals-heading-image"
             >
