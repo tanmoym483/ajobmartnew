@@ -252,17 +252,18 @@
     padding: 0;
     overflow: hidden;
 
-    border: 1px solid #eadcf3;
-    border-radius: 15px;
+    border: none;
+    border-radius: 20px;
 
     background: #ffffff;
 
-    box-shadow: 0 3px 12px rgba(72, 25, 95, .07);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .08);
 
     transition:
         transform .25s ease,
         box-shadow .25s ease;
 }
+
 
 #aj-top-offer-section .aj-deals-page .aj-product-card:hover {
     transform: translateY(-3px);
@@ -297,7 +298,7 @@
     height: 100%;
 
     object-fit: contain;
-    border-radius: 11px;
+    border-radius: 15px;
 }
 
 /* PRODUCT DETAILS */
@@ -363,6 +364,10 @@
     width: 100%;
     margin-top: auto;
     padding: 0;
+
+    border-radius: 0 0 20px 20px;
+    overflow: hidden;
+    background: transparent;
 }
 
 #aj-top-offer-section .aj-deals-page .aj-recent-wow-section button {
@@ -1553,4 +1558,9 @@
     #aj-top-offer-section .aj-top-category-btn span {
         font-size: 9px !important;
     }
+}
+
+#aj-top-offer-section .aj-deals-page .aj-product-card > *:last-child {
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
 }
