@@ -459,15 +459,14 @@
 
         <section class="aj-v3-section aj-section-new aj-home-section" id="aj-new-arrivals">
 
-            <div class="aj-v3-heading">
-                <div>
-                    <span class="aj-v3-label">FRESH FROM OUR COLLECTION</span>
-                    <h2>New Arrivals</h2>
-                    <p>Discover what's new at Ajobmart.</p>
-                </div>
+            <div class="aj-newarrivals-heading">
+                <div class="aj-newarrivals-heading">
+                <img src="<?= base_url('public/assets/images/discountfifty.webp') ?>"
+                alt="New Arrival Products"
+                class="aj-newarrivals-heading-img">
 
                 <a href="<?= site_url('products/section/new-arrivals') ?>"
-                class="aj-v3-view-all">
+                class="aj-newarrivals-view-all">
                     Explore <i class="bi bi-arrow-right"></i>
                 </a>
             </div>
