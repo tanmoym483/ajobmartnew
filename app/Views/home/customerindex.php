@@ -589,24 +589,7 @@
 
 
 
-    <!-- =====================================
-         8. WELCOME QR LINK
-    ====================================== -->
-
-    <div class="aj-v3-qr">
-
-        <div>
-            <i class="bi bi-qr-code"></i>
-            <span>Welcome to Ajobmart?</span>
-        </div>
-
-        <a href="<?= site_url('qr-code/download-pdf') ?>"
-           target="_blank">
-            Download Welcome QR
-            <i class="bi bi-download"></i>
-        </a>
-
-    </div>
+    
 
 </div>
 
@@ -705,7 +688,7 @@
 <!-- =========================================
      WHY AJOBMART
 ========================================= -->
-
+<!-- 
 <section class="aj-container aj-section">
 
     <div class="aj-benefits">
@@ -796,5 +779,5 @@
 
     </div>
 
-</section>
+</section> -->
 
