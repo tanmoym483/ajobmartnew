@@ -2198,3 +2198,41 @@
         box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
     }
 }
+
+
+/* =========================================
+   NEW ARRIVALS PRODUCTS IMAGE HEADING
+========================================= */
+
+#moreproducts .aj-moreproducts-heading {
+    position: relative;
+    width: 100%;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+#moreproducts .aj-moreproducts-heading-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+}
+
+
+@media (max-width: 576px) {
+    #moreproducts .aj-moreproducts-heading {
+        border-radius: 7px;
+        margin-bottom: 9px;
+    }
+
+    
+}
+
+@media (max-width: 991px) {
+    #moreproducts .aj-moreproducts-heading {
+        overflow: visible;
+        margin-bottom: 10px;
+    }
+
+}

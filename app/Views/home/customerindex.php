@@ -531,12 +531,10 @@
 
         <section class="aj-v3-section aj-home-section" id="moreproducts">
 
-            <div class="aj-v3-heading">
-                <div>
-                    <span class="aj-v3-label">EXPLORE OUR COLLECTION</span>
-                    <h2>More Products</h2>
-                    <p>Discover more products from Ajobmart.</p>
-                </div>
+            <div class="aj-moreproducts-heading">
+                <img src="<?= base_url('public/assets/images/moreproducts.webp') ?>"
+                alt="More Products"
+                class="aj-moreproducts-heading-img">
             </div>
 
             <div id="moreProductsContainer"
