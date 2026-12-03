@@ -368,15 +368,13 @@
         <section class="aj-v3-section aj-home-section aj-budget-section"
                 id="aj-under-199-section">
 
-            <div class="aj-v3-heading">
-                <div>
-                    <span class="aj-v3-label">VALUE SHOPPING</span>
-                    <h2>Under ₹199</h2>
-                    <p>More products within your budget.</p>
-                </div>
+            <div class="aj-onenintynine-heading">
+                <img src="<?= base_url('public/assets/images/underonenintynine.webp') ?>"
+                alt="Under 99 Products"
+                class="aj-onenintynine-heading-img">
 
                 <a href="<?= site_url('products/section/under-199') ?>"
-                class="aj-v3-view-all">View All →</a>
+                class="aj-onenintynine-view-all">View All →</a>
             </div>
 
             <div id="ajUnder199"
