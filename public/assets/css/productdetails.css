@@ -1643,3 +1643,57 @@
         font-size: 10px;
     }
 }
+
+
+/* =========================================
+   Under 99 PRODUCTS IMAGE HEADING
+========================================= */
+
+#products .aj-nintynine-heading {
+    position: relative;
+    width: 100%;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+#products .aj-nintynine-heading-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+}
+
+#products .aj-nintynine-view-all {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 7px 13px;
+    border-radius: 20px;
+
+    background: rgba(255, 255, 255, 0.92);
+    color: #222;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+    #products .aj-nintynine-heading {
+        border-radius: 7px;
+        margin-bottom: 9px;
+    }
+
+    #products .aj-nintynine-view-all {
+        right: 9px;
+        padding: 5px 9px;
+        font-size: 10px;
+    }
+}

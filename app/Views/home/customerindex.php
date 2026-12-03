@@ -308,7 +308,7 @@
 
         <div class="aj-popular-heading">
 
-            <img src="<?= base_url('public/assets/images/popularpic.webp') ?>"
+            <img src="<?= base_url('public/assets/images/popularphoto.webp') ?>"
                 alt="Popular Products"
                 class="aj-popular-heading-img">
 
@@ -345,15 +345,13 @@
         <section class="aj-v3-section aj-home-section aj-budget-section"
                 id="aj-under-99-section">
 
-            <div class="aj-v3-heading">
-                <div>
-                    <span class="aj-v3-label">LOW PRICE COLLECTION</span>
-                    <h2>Everything Under ₹99</h2>
-                    <p>Small prices, smart shopping.</p>
-                </div>
+            <div class="aj-nintynine-heading">
+                <img src="<?= base_url('public/assets/images/undernintynine.webp') ?>"
+                alt="Under 99 Products"
+                class="aj-nintynine-heading-img">
 
                 <a href="<?= site_url('products/section/under-99') ?>"
-                class="aj-v3-view-all">View All →</a>
+                class="aj-nintynine-view-all">View All →</a>
             </div>
 
             <div id="ajUnder99"
