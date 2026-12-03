@@ -489,7 +489,7 @@
         </section>
 
 
-        <section class="aj-extra-section aj-collection-section">
+        <!-- <section class="aj-extra-section aj-collection-section">
 
             <div class="aj-extra-heading">
                 <div>
@@ -533,7 +533,7 @@
 
             </div>
 
-        </section>
+        </section> -->
 
         
 
