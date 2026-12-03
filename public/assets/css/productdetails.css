@@ -1649,7 +1649,7 @@
    Under 99 PRODUCTS IMAGE HEADING
 ========================================= */
 
-#products .aj-nintynine-heading {
+#aj-under-99-section .aj-nintynine-heading {
     position: relative;
     width: 100%;
     margin-bottom: 12px;
@@ -1657,14 +1657,14 @@
     border-radius: 10px;
 }
 
-#products .aj-nintynine-heading-img {
+#aj-under-99-section .aj-nintynine-heading-img {
     display: block;
     width: 100%;
     height: auto;
     object-fit: cover;
 }
 
-#products .aj-nintynine-view-all {
+#aj-under-99-section .aj-nintynine-view-all {
     position: absolute;
     right: 15px;
     top: 50%;
@@ -1686,12 +1686,12 @@
 }
 
 @media (max-width: 576px) {
-    #products .aj-nintynine-heading {
+    #aj-under-99-section .aj-nintynine-heading {
         border-radius: 7px;
         margin-bottom: 9px;
     }
 
-    #products .aj-nintynine-view-all {
+    #aj-under-99-section .aj-nintynine-view-all {
         right: 9px;
         padding: 5px 9px;
         font-size: 10px;
