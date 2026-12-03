@@ -311,12 +311,12 @@
             <img src="<?= base_url('public/assets/images/popularphoto.webp') ?>"
                 alt="Popular Products"
                 class="aj-popular-heading-img">
-
+            <div>
             <a href="<?= site_url('products/section/popular') ?>"
             class="aj-popular-view-all">
                 View All <i class="bi bi-arrow-right"></i>
             </a>
-
+        </div>
         </div>
 
         <div id="popularRefreshStatus"
@@ -349,9 +349,10 @@
                 <img src="<?= base_url('public/assets/images/undernintynine.webp') ?>"
                 alt="Under 99 Products"
                 class="aj-nintynine-heading-img">
-
-                <a href="<?= site_url('products/section/under-99') ?>"
-                class="aj-nintynine-view-all">View All →</a>
+                <div>
+                    <a href="<?= site_url('products/section/under-99') ?>"
+                    class="aj-nintynine-view-all">View All →</a>
+                </div>
             </div>
 
             <div id="ajUnder99"

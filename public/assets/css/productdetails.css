@@ -1645,6 +1645,33 @@
 }
 
 
+@media (max-width: 991px) {
+    #products .aj-popular-heading {
+        overflow: visible;
+        margin-bottom: 10px;
+    }
+
+    #products .aj-popular-view-all {
+        position: relative;
+        top: auto;
+        right: auto;
+        transform: none;
+
+        display: flex;
+        width: fit-content;
+        margin: 10px auto 0;
+
+        padding: 7px 18px;
+        font-size: 12px;
+
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 20px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+    }
+}
+
+
 /* =========================================
    Under 99 PRODUCTS IMAGE HEADING
 ========================================= */
@@ -1693,7 +1720,34 @@
 
     #aj-under-99-section .aj-nintynine-view-all {
         right: 9px;
+        top: 10px;
         padding: 5px 9px;
         font-size: 10px;
+    }
+}
+
+@media (max-width: 991px) {
+    #aj-under-99-section .aj-nintynine-heading {
+        overflow: visible;
+        margin-bottom: 10px;
+    }
+
+    #aj-under-99-section .aj-nintynine-view-all {
+        position: relative;
+        top: auto;
+        right: auto;
+        transform: none;
+
+        display: flex;
+        width: fit-content;
+        margin: 10px auto 0;
+
+        padding: 7px 18px;
+        font-size: 12px;
+
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 20px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
     }
 }
