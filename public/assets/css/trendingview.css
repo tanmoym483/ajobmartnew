@@ -440,14 +440,14 @@
 
     background: linear-gradient(
         135deg,
-        #fff9db 0%,
-        #fff1a8 50%,
-        #ffe680 100%
+        #fff0a3 0%,
+        #ffd54f 45%,
+        #f5b800 100%
     );
 
     box-shadow:
-        0 8px 24px rgba(180, 140, 0, .10),
-        inset 0 1px 0 rgba(255, 255, 255, .8);
+        0 8px 24px rgba(180, 130, 0, .18),
+        inset 0 1px 0 rgba(255, 255, 255, .65);
 }
 
 /* Soft decorative glow */
