@@ -390,15 +390,13 @@
         <section class="aj-v3-section aj-home-section aj-discount-section"
                 id="aj-discount-30-section">
 
-            <div class="aj-v3-heading">
-                <div>
-                    <span class="aj-v3-label">EXTRA SAVINGS</span>
-                    <h2>30% OFF & MORE</h2>
-                    <p>Discover products with bigger discounts.</p>
-                </div>
+            <div class="aj-discountthirty-heading">
+                <img src="<?= base_url('public/assets/images/discountthirty.webp') ?>"
+                alt="Under 30% Products"
+                class="aj-discountthirty-heading-img">
 
                 <a href="<?= site_url('products/section/discount-30') ?>"
-                class="aj-v3-view-all">View All →</a>
+                class="aj-discountthirty-view-all">View All →</a>
             </div>
 
             <div id="ajDiscount30"
@@ -414,15 +412,13 @@
         <section class="aj-v3-section aj-home-section aj-discount-section"
                 id="aj-discount-50-section">
 
-            <div class="aj-v3-heading">
-                <div>
-                    <span class="aj-v3-label">MEGA SAVINGS</span>
-                    <h2>50% OFF & MORE</h2>
-                    <p>Grab amazing discounts on selected products.</p>
-                </div>
+            <div class="aj-discountfifty-heading">
+                <img src="<?= base_url('public/assets/images/discountfifty.webp') ?>"
+                alt="Under 50% Products"
+                class="aj-discountfifty-heading-img">
 
                 <a href="<?= site_url('products/section/discount-50') ?>"
-                class="aj-v3-view-all">View All →</a>
+                class="aj-discountfifty-view-all">View All →</a>
             </div>
 
             <div id="ajDiscount50"
