@@ -5835,7 +5835,7 @@ input {
    COMPACT WOW STRIP
 ========================================= */
 
-.aj-v3-wow-strip {
+/* .aj-v3-wow-strip {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -5845,7 +5845,7 @@ input {
     background: linear-gradient(100deg, #fff2d9, #fff8eb);
     border: 1px solid #ffe4b5;
     border-radius: 12px;
-}
+} */
 
 .aj-v3-wow-left {
     display: flex;
@@ -5883,7 +5883,7 @@ input {
     font-size: 11px;
 }
 
-.aj-v3-wow-strip > a {
+/* .aj-v3-wow-strip > a {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -5895,11 +5895,11 @@ input {
     font-size: 11px;
     font-weight: 800;
     text-decoration: none;
-}
+} */
 
-.aj-v3-wow-strip > a:hover {
+/* .aj-v3-wow-strip > a:hover {
     background: #c77c00;
-}
+} */
 
 
 /* =========================================
@@ -6053,12 +6053,12 @@ input {
         border-radius: 9px;
     }
 
-    .aj-v3-wow-strip {
+    /* .aj-v3-wow-strip {
         align-items: center;
         margin: 0 0 30px;
         padding: 12px 10px;
         gap: 8px;
-    }
+    } */
 
     .aj-v3-wow-left {
         gap: 8px;
@@ -6079,10 +6079,10 @@ input {
         font-size: 9px;
     }
 
-    .aj-v3-wow-strip > a {
+    /* .aj-v3-wow-strip > a {
         padding: 9px 8px;
         font-size: 9px;
-    }
+    } */
 
     .aj-v3-trust-section {
         grid-template-columns: 1fr;

@@ -249,21 +249,16 @@
          3. COMPACT WOW OFFER
     ====================================== -->
 
-    <section class="aj-v3-wow-strip" id = "aj-wowdeals">
+    <section class="aj-v3-wow-strip" id="aj-wowdeals">
 
-        <div class="aj-v3-wow-left">
-            <span class="aj-v3-wow-icon">
-                <i class="bi bi-lightning-charge-fill"></i>
-            </span>
+        <a href="#ajBestDeals" class="aj-wow-banner-link">
 
-            <div>
-                <strong>AJOBMART WOW DEALS</strong>
-                <small>Discover exclusive savings on selected products.</small>
-            </div>
-        </div>
+            <img
+                src="<?= base_url('public/assets/images/wowdealsbanner.webp') ?>"
+                alt="Ajobmart WOW Deals - Explore Exclusive Offers"
+                class="aj-wow-banner-img"
+            >
 
-        <a href="#ajBestDeals">
-            Explore Deals <i class="bi bi-arrow-right"></i>
         </a>
 
     </section>

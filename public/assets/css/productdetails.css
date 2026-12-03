@@ -2236,3 +2236,46 @@
     }
 
 }
+
+/* WOW DEALS IMAGE BANNER */
+#aj-wowdeals {
+    width: 100%;
+    margin: 12px 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+#aj-wowdeals .aj-wow-banner-link {
+    display: block;
+    width: 100%;
+    text-decoration: none;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+#aj-wowdeals .aj-wow-banner-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    transition: transform .3s ease;
+    border: none;
+}
+
+/* Desktop hover */
+@media (hover: hover) {
+    #aj-wowdeals .aj-wow-banner-link:hover .aj-wow-banner-img {
+        transform: scale(1.02);
+    }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #aj-wowdeals {
+        margin: 8px 0;
+    }
+
+    #aj-wowdeals .aj-wow-banner-link {
+        border-radius: 7px;
+    }
+}
