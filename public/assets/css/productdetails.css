@@ -1671,6 +1671,127 @@
     }
 }
 
+#products .aj-recent-wow-section .wowofferbtn {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    /* width: calc(100% - 20px); */
+    min-width: 0;
+    height: 56px;
+    margin: 6px 10px;
+    padding: 5px 8px;
+    /* box-sizing: border-box; */
+    border: 0;
+    background: transparent;
+    clip-path: none;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform .25s, filter .25s;
+}
+
+/* Gold frame */
+#products .aj-recent-wow-section .wowofferbtn::before,
+#products .aj-recent-wow-section .wowofferbtn::after {
+    content: "";
+    position: absolute;
+    transform: skewX(-18deg);
+    pointer-events: none;
+}
+
+#products .aj-recent-wow-section .wowofferbtn::before {
+    inset: 0;
+    z-index: -2;
+    border-radius: 20px 11px;
+    background: linear-gradient(180deg, #fff6a0, #ffc400 30%, #e88b00 65%, #ffd83b 90%, #c97800);
+    /* box-shadow: 0 5px 10px rgba(0,0,0,.25); */
+}
+
+/* Purple centre */
+#products .aj-recent-wow-section .wowofferbtn::after {
+    inset: 4px;
+    z-index: -1;
+    border-radius: 16px 8px;
+    background: linear-gradient(180deg, #0a10a8 0%, #0a07ba 40%, #2406e5 100%);
+    /* box-shadow: inset 0 2px 2px rgba(255,255,255,.45),
+                inset 0 -2px 3px rgba(210,80,255,.5); */
+}
+
+#products .aj-recent-wow-section .btn-cart {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+}
+
+/* #products .aj-recent-wow-section .btn-line {
+    width: 1.5px;
+    height: 32px;
+    background: rgba(255,255,255,.65);
+    transform: skewX(-14deg);
+} */
+
+#products .aj-recent-wow-section .btn-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 0 2px 3px rgba(0,0,0,.4);
+}
+
+#products .aj-recent-wow-section .btn-text span {
+    font-size: 13px;
+    color: #fff;
+}
+
+#products .aj-recent-wow-section .btn-text strong {
+    font-size: 23px;
+    font-weight: 900;
+    color: #ffe21f;
+}
+
+#products .aj-recent-wow-section .btn-hand {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    align-self: flex-end;
+    margin-bottom: 4px;
+}
+
+#products .aj-recent-wow-section .wowofferbtn:hover {
+    transform: translateY(-2px) scale(1.02);
+    filter: brightness(1.1);
+}
+
+/* Narrow mobile cards */
+@media (max-width: 480px) {
+    #products .aj-recent-wow-section .wowofferbtn {
+        height: 48px;
+        gap: 4px;
+        padding: 4px;
+    }
+    #products .aj-recent-wow-section .btn-cart { width: 24px; height: 24px; }
+    #products .aj-recent-wow-section .btn-line { height: 26px; }
+    #products .aj-recent-wow-section .btn-text span { font-size: 11px; }
+    #products .aj-recent-wow-section .btn-text strong { font-size: 19px; }
+    #products .aj-recent-wow-section .btn-hand { width: 18px; height: 18px; }
+}
+
+#products .aj-recent-wow-section .wowofferbtn,
+#products .aj-recent-wow-section .wowofferbtn:hover,
+#products .aj-recent-wow-section .wowofferbtn::before,
+#products .aj-recent-wow-section .wowofferbtn::after {
+    box-shadow: none !important;
+}
+
+#products .aj-recent-wow-section .wowofferbtn .btn-text {
+    text-shadow: none !important;
+}
 
 /* =========================================
    Under 99 PRODUCTS IMAGE HEADING
