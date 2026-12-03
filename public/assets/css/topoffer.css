@@ -1443,7 +1443,7 @@
     object-fit: contain;
     object-position: center;
 
-    border: 3px solid #ffff !important;
+    /* border: 3px solid #ffff !important; */
     border-radius: 15px !important;
 
     box-shadow: none !important;

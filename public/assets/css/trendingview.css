@@ -439,15 +439,15 @@
     border-radius: 22px;
 
     background: linear-gradient(
-        135deg,
-        #fff0a3 0%,
-        #ffd54f 45%,
-        #f5b800 100%
+        to bottom,
+        #c58a00 0%,
+        #eabf35 40%,
+        #ffe69a 100%
     );
 
     box-shadow:
         0 8px 24px rgba(180, 130, 0, .18),
-        inset 0 1px 0 rgba(255, 255, 255, .65);
+        inset 0 1px 0 rgba(255, 255, 255, .45);
 }
 
 /* Soft decorative glow */
@@ -1418,7 +1418,7 @@
     object-position: center;
     margin: 0;
     padding: 0;
-    border: 3px solid #ffff;
+    /* border: 3px solid #ffff; */
     border-radius: 10px;
 
     /* Premium shadow and highlight */
@@ -1431,14 +1431,14 @@
 }
 
 /* Highlight on hover */
-#aj-deals .aj-deals-heading-image:hover {
+/* #aj-deals .aj-deals-heading-image:hover {
     filter:
         drop-shadow(0 5px 7px rgba(0, 0, 0, .4))
         drop-shadow(0 0 12px rgba(255, 225, 120, .9))
         drop-shadow(0 0 25px rgba(255, 240, 180, .6));
 
     transform: scale(1.01);
-}
+} */
 
 /* Explore All */
 #aj-deals .aj-deals-view-all {
