@@ -1,58 +1,138 @@
-.aj-category-strip-section {
-    width: 100%;
-    padding: 10px 12px;
-    /* margin-bottom: 3px; */
-    overflow: hidden;
-}
 
-.aj-category-strip {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 10px;
-    align-items: stretch;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.aj-category-item {
-    display: block;
-    width: 100%;
-    height: 120px;
-    min-width: 0;
-    overflow: hidden;
-}
-
-.aj-category-item img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-@media (max-width: 992px) {
-    .aj-category-item { height: 100px; }
-    .aj-category-strip-section { margin-bottom: 5px; }
-}
-
-@media (max-width: 576px) {
-    .aj-category-strip-section { padding: 8px 6px; margin-bottom: 5px; }
-    .aj-category-strip { gap: 6px; }
-    .aj-category-item { height: 80px; }
-}
+/* =========================================
+   AJOBMART CATEGORY IMAGE STRIP
+   RESPONSIVE - DESKTOP / TABLET / MOBILE
+========================================= */
 
 #aj-category-strip.aj-category-strip-section {
     width: 100%;
-    padding: 10px clamp(6px, 2vw, 16px);
-    margin-bottom: clamp(18px, 3vw, 30px);
+    padding: 12px 12px;
+    margin: 0;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+/* Six equal columns */
+#aj-category-strip .aj-category-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+/* Equal image containers */
+#aj-category-strip .aj-category-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: clamp(65px, 10vw, 145px);
+
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+
     overflow: hidden;
     box-sizing: border-box;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+
+/* Images */
+#aj-category-strip .aj-category-item img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    max-width: 100%;
+    max-height: 100%;
+
+    object-fit: contain;
+    object-position: center;
+
+    opacity: 1;
+    visibility: visible;
+    filter: none;
+
+    transform: none;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (min-width: 577px) and (max-width: 992px) {
+
+    #aj-category-strip.aj-category-strip-section {
+        padding: 10px 10px;
+    }
+
+    #aj-category-strip .aj-category-strip {
+        gap: 9px;
+    }
+
+    #aj-category-strip .aj-category-item {
+        height: clamp(65px, 12vw, 110px);
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 576px) {
+
+    #aj-category-strip.aj-category-strip-section {
+        padding: 8px 8px;
+    }
+
+    #aj-category-strip .aj-category-strip {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 5px;
+    }
+
+    #aj-category-strip .aj-category-item {
+        height: clamp(42px, 12vw, 65px);
+        border-radius: 0;
+    }
+
+    #aj-category-strip .aj-category-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+}
+
+
+
+/* CATEGORY STRIP - REDUCED GAP */
+
+#aj-category-strip.aj-category-strip-section {
+    width: 100%;
+    padding: 8px 4px;
+    margin: 0;
+    box-sizing: border-box;
+    overflow: visible;
 }
 
 #aj-category-strip .aj-category-strip {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: clamp(6px, 1.5vw, 20px);          /* space between icons, scales with screen */
-    max-width: 1200px;
+    gap: 2px;
+    width: 100%;
+    max-width: 1500px;
     margin: 0 auto;
 }
 
@@ -61,45 +141,10 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: clamp(70px, 11vw, 140px);      /* same height for all, scales with screen */
+    height: clamp(65px, 10vw, 145px);
     min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    box-sizing: border-box;
-}
-
-#aj-category-strip .aj-category-item img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;                   /* "cover" fills the box but may crop */
-}
-
-#aj-category-strip.aj-category-strip-section {
-    width: 100%;
-    padding: 10px clamp(4px, 1.5vw, 16px);
-    /* margin-bottom: clamp(18px, 3vw, 30px); */
-    overflow: hidden;
-    box-sizing: border-box;
-}
-
-#aj-category-strip .aj-category-strip {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: clamp(4px, 1vw, 14px);
-    max-width: 1500px;                      /* wider strip = wider icons */
-    margin: 0 auto;
-}
-
-#aj-category-strip .aj-category-item {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: clamp(90px, 16vw, 230px);       /* larger, same height for all */
-    min-width: 0;
-    margin: 0;
     padding: 0;
+    margin: 0;
     overflow: hidden;
     box-sizing: border-box;
 }
@@ -109,154 +154,287 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+    object-position: center;
+    max-width: none;
+    opacity: 1;
+    filter: none;
 }
 
-#aj-category-strip.aj-category-strip-section {
-    width: 100%;
-    padding: 10px clamp(4px, 1.5vw, 16px);
-    /* margin-bottom: clamp(18px, 3vw, 30px); */
-    overflow: hidden;
-    box-sizing: border-box;
+/* TABLET */
+@media (min-width: 577px) and (max-width: 992px) {
+    #aj-category-strip .aj-category-strip {
+        gap: 2px;
+    }
 }
 
-#aj-category-strip .aj-category-strip {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));   /* 6 equal widths */
-    gap: clamp(4px, 1vw, 14px);
-    max-width: 1500px;
-    margin: 0 auto;
-}
-
-#aj-category-strip .aj-category-item {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;               /* same shape for every icon; responsive height */
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    box-sizing: border-box;
-    border-radius: 10px;                /* optional, remove if not needed */
-}
-
-#aj-category-strip .aj-category-item img {
-    display: block;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    object-fit: fill;                   /* every image stretches to the identical box */
-}
-
-
-#aj-category-strip.aj-category-strip-section {
-    width: 100%;
-    padding: 14px clamp(8px, 2vw, 20px) 18px;   /* room so shadows don't get clipped */
-    /* margin-bottom: clamp(18px, 3vw, 30px); */
-    box-sizing: border-box;
-    overflow: visible;                           /* needed to show the shadows */
-}
-
-#aj-category-strip .aj-category-strip {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));   /* always 6 in one row */
-    gap: clamp(6px, 1.5vw, 18px);
-    max-width: 1500px;
-    margin: 0 auto;
-}
-
-#aj-category-strip .aj-category-item {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;                /* same shape on every screen */
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    box-sizing: border-box;
-    background: #fff;
-    border-radius: clamp(6px, 1vw, 12px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-#aj-category-strip .aj-category-item:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
-}
-
-#aj-category-strip .aj-category-item img {
-    display: block;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    object-fit: fill;                    /* every image fills the identical box */
-}
-
-/* Offers icon looks smaller because of transparent padding in the file */
-#aj-category-strip .aj-category-item:first-child img {
-    transform: scale(1.25);
-}
-
-/* Lighter shadow on small screens */
+/* MOBILE */
 @media (max-width: 576px) {
+    #aj-category-strip.aj-category-strip-section {
+        padding: 6px 3px;
+    }
+
+    #aj-category-strip .aj-category-strip {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 1px;
+    }
+
     #aj-category-strip .aj-category-item {
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        height: 58px;
     }
 }
 
 
+/* CATEGORY STRIP - MINIMUM PADDING */
+
 #aj-category-strip.aj-category-strip-section {
     width: 100%;
-    padding: 14px clamp(8px, 2vw, 20px) 18px;   /* room so shadows don't get clipped */
-    /* margin-bottom: clamp(18px, 3vw, 30px); */
+    padding: 0;
+    margin: 0;
     box-sizing: border-box;
-    overflow: visible;                           /* needed to show the shadows */
+    overflow: visible;
 }
 
 #aj-category-strip .aj-category-strip {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));   /* always 6 in one row */
-    gap: clamp(6px, 1.5vw, 18px);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1px;
+    width: 100%;
     max-width: 1500px;
     margin: 0 auto;
 }
 
 #aj-category-strip .aj-category-item {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    aspect-ratio: 16 / 9;                /* same shape on every screen */
-    min-width: 0;
-    margin: 0;
+    height: clamp(65px, 10vw, 145px);
     padding: 0;
+    margin: 0;
+    min-width: 0;
     overflow: hidden;
     box-sizing: border-box;
-    background: #fff;
-    border-radius: clamp(6px, 1vw, 12px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-#aj-category-strip .aj-category-item:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
 }
 
 #aj-category-strip .aj-category-item img {
     display: block;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    object-fit: fill;                    /* every image fills the identical box */
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    opacity: 1;
+    filter: none;
 }
 
-/* Offers icon looks smaller because of transparent padding in the file */
-#aj-category-strip .aj-category-item:first-child img {
-    transform: scale(1.25);
-}
-
-/* Lighter shadow on small screens */
-@media (max-width: 576px) {
-    #aj-category-strip .aj-category-item {
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+/* TABLET */
+@media (min-width: 577px) and (max-width: 992px) {
+    #aj-category-strip .aj-category-strip {
+        gap: 1px;
     }
 }
+
+/* MOBILE */
+@media (max-width: 576px) {
+    #aj-category-strip .aj-category-strip {
+        gap: 0;
+    }
+
+    #aj-category-strip .aj-category-item {
+        height: 58px;
+    }
+}
+
+
+
+
+#aj-category-strip .aj-category-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 0 !important;
+    row-gap: 0 !important;
+    width: 100%;
+    padding: 0;
+    margin: 0 auto;
+}
+
+#aj-category-strip .aj-category-item {
+    padding: 0 !important;
+    margin: 0 !important;
+    min-width: 0;
+}
+
+#aj-category-strip .aj-category-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    opacity: 1;
+    filter: none;
+}
+
+
+/* REMOVE OUTER SPACE */
+#aj-category-strip.aj-category-strip-section {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* REMOVE SPACE BETWEEN ITEMS */
+#aj-category-strip .aj-category-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100%;
+    max-width: none;
+}
+
+/* REMOVE ITEM INTERNAL SPACE */
+#aj-category-strip .aj-category-item {
+    width: 100%;
+    min-width: 0;
+    height: clamp(65px, 10vw, 145px);
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* IMAGE */
+#aj-category-strip .aj-category-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    object-fit: contain;
+    object-position: center;
+}
+
+/* MOBILE */
+@media (max-width: 576px) {
+    #aj-category-strip .aj-category-item {
+        height: 58px;
+    }
+}
+
+
+
+/* CATEGORY ITEM SHADOW */
+#aj-category-strip .aj-category-item {
+    border-radius: 5px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    transition: box-shadow 0.2s ease;
+}
+
+/* HOVER SHADOW */
+#aj-category-strip .aj-category-item:hover {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+/* MOBILE SHADOW */
+@media (max-width: 576px) {
+    #aj-category-strip .aj-category-item {
+        border-radius: 4px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+    }
+}
+
+
+
+/* =========================================
+   CATEGORY STRIP - IMAGE ONLY DESIGN
+========================================= */
+
+#aj-category-strip.aj-category-strip-section {
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+#aj-category-strip .aj-category-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0 !important;
+    width: 100%;
+    max-width: 1500px;
+    padding: 0 !important;
+    margin: 0 auto;
+    background: transparent !important;
+}
+
+/* Remove large background cards */
+#aj-category-strip .aj-category-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: clamp(65px, 10vw, 145px);
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    overflow: visible;
+}
+
+/* Show only original image */
+#aj-category-strip .aj-category-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+
+    object-fit: contain;
+    object-position: center;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+
+    /* Subtle image shadow */
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+}
+
+/* Remove hover card effect */
+#aj-category-strip .aj-category-item:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #aj-category-strip .aj-category-item {
+        height: 58px;
+    }
+
+    #aj-category-strip .aj-category-item img {
+        filter: drop-shadow(0 1px 2px rgba(0,0,0,0.10));
+    }
+}
+
+
+
