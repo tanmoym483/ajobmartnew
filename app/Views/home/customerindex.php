@@ -275,28 +275,25 @@
             4. TRENDING PRODUCTS
         ====================================== -->
 
-        <section class="aj-v3-section aj-section-trending aj-home-section" id="aj-trending">
+        <section class="aj-v3-section aj-section-trending aj-home-section"
+         id="aj-trending">
 
-        
-            <div class="aj-v3-heading">
-                <div>
-                    <span class="aj-v3-label">CUSTOMER FAVOURITES</span>
-                    <h2>
-                        Trending Products
-                        <i class="bi bi-fire"></i>
-                    </h2>
-                    <p>See what everyone is shopping for.</p>
-                </div>
+            <div class="aj-trending-heading">
+
+                <img src="<?= base_url('public/assets/images/trendingimg.webp') ?>"
+                    alt="Trending Products"
+                    class="aj-trending-heading-img">
 
                 <a href="<?= site_url('products/section/trending') ?>"
-                class="aj-v3-view-all">
+                class="aj-trending-view-all">
                     View All <i class="bi bi-arrow-right"></i>
                 </a>
+
             </div>
+
             <div id="ajTrendingProducts"
                 class="aj-v3-product-grid aj-trending-grid">
             </div>
-            
 
         </section>
 
@@ -309,25 +306,25 @@
 
     <section class="aj-v3-section aj-home-section" id="products">
 
-        <div class="aj-v3-heading">
-            <div>
-                <span class="aj-v3-label">EXPLORE OUR COLLECTION</span>
-                <h2>Popular Products</h2>
-                <p>Discover products customers love.</p>
-            </div>
+        <div class="aj-popular-heading">
+
+            <img src="<?= base_url('public/assets/images/popularpic.webp') ?>"
+                alt="Popular Products"
+                class="aj-popular-heading-img">
 
             <a href="<?= site_url('products/section/popular') ?>"
-            class="aj-v3-view-all">
+            class="aj-popular-view-all">
                 View All <i class="bi bi-arrow-right"></i>
             </a>
+
         </div>
 
         <div id="popularRefreshStatus"
-             class="d-none align-items-center gap-2 mb-2 text-muted small">
+            class="d-none align-items-center gap-2 mb-2 text-muted small">
         </div>
 
         <div id="popularProductsContainer"
-             class="aj-v3-product-grid">
+            class="aj-v3-product-grid">
 
             <div class="text-center w-100 py-4">
                 <span class="spinner-border spinner-border-sm"></span>

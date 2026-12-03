@@ -352,8 +352,8 @@
     box-sizing: border-box;
     padding: 10px 6px;
 
-    background: linear-gradient(90deg, #ffb52e, #ffe17a, #ffb52e);
-    color: #382000;
+    background: linear-gradient(90deg, #16a34a, #86efac, #16a34a);
+    color: #064e3b;
 
     font-size: 13px;
     font-weight: 900;
@@ -438,27 +438,16 @@
     padding: 24px 16px 28px;
     border-radius: 22px;
 
-    background:
-        radial-gradient(
-            circle at 10% 15%,
-            rgba(66, 133, 244, .35),
-            transparent 35%
-        ),
-        radial-gradient(
-            circle at 90% 85%,
-            rgba(153, 76, 255, .30),
-            transparent 38%
-        ),
-        linear-gradient(
-            135deg,
-            #07152f 0%,
-            #102c59 45%,
-            #211b50 100%
-        );
+    background: linear-gradient(
+        135deg,
+        #fff9db 0%,
+        #fff1a8 50%,
+        #ffe680 100%
+    );
 
     box-shadow:
-        0 12px 35px rgba(10, 20, 55, .22),
-        inset 0 1px 0 rgba(255, 255, 255, .15);
+        0 8px 24px rgba(180, 140, 0, .10),
+        inset 0 1px 0 rgba(255, 255, 255, .8);
 }
 
 /* Soft decorative glow */
@@ -522,6 +511,62 @@
     #aj-trending .aj-v3-product-grid {
         
         background: transparent;
+    }
+}
+
+
+
+/* =========================================
+   TRENDING FULL WIDTH IMAGE HEADING
+========================================= */
+
+#aj-trending .aj-trending-heading {
+    position: relative;
+    width: 100%;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+#aj-trending .aj-trending-heading-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    background: transparent;
+}
+
+#aj-trending .aj-trending-view-all {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 7px 13px;
+    border-radius: 20px;
+
+    background: rgba(255, 255, 255, 0.92);
+    color: #222;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+    #aj-trending .aj-trending-heading {
+        border-radius: 7px;
+        margin-bottom: 9px;
+    }
+
+    #aj-trending .aj-trending-view-all {
+        right: 9px;
+        padding: 5px 9px;
+        font-size: 10px;
     }
 }
 
