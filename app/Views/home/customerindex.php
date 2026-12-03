@@ -461,7 +461,7 @@
 
             <div class="aj-newarrivals-heading">
                 <div class="aj-newarrivals-heading">
-                <img src="<?= base_url('public/assets/images/discountfifty.webp') ?>"
+                <img src="<?= base_url('public/assets/images/newarrivals.webp') ?>"
                 alt="New Arrival Products"
                 class="aj-newarrivals-heading-img">
 
