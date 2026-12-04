@@ -108,31 +108,31 @@
     <div class="aj-brand-strip">
 
         <!-- WOW DEALS -->
-        <a href="#aj-wowdeals" class="aj-brand-logo aj-logo-wow">
+        <a href="<?= site_url('products/section/wow-deals') ?>" class="aj-brand-logo aj-logo-wow">
             <img src="<?= base_url('public/assets/images/logo/wowdeal.png') ?>"
                  alt="WOW Deals" loading="lazy">
         </a>
 
         <!-- UNDER ₹99 -->
-        <a href="#aj-under-99-section" class="aj-brand-logo aj-logo-under99">
+        <a href="<?= site_url('products/section/under-99') ?>" class="aj-brand-logo aj-logo-under99">
             <img src="<?= base_url('public/assets/images/logo/undernintynine.png') ?>"
                  alt="Under ₹99" loading="lazy">
         </a>
 
         <!-- UNDER ₹199 -->
-        <a href="#aj-under-199-section" class="aj-brand-logo aj-logo-under199">
+        <a href="<?= site_url('products/section/under-199') ?>" class="aj-brand-logo aj-logo-under199">
             <img src="<?= base_url('public/assets/images/logo/underonenintynine.png') ?>"
                  alt="Under ₹199" loading="lazy">
         </a>
 
         <!-- 30% DISCOUNT -->
-        <a href="#aj-discount-30-section" class="aj-brand-logo aj-logo-discount30">
+        <a href="<?= site_url('products/section/discount-30') ?>" class="aj-brand-logo aj-logo-discount30">
             <img src="<?= base_url('public/assets/images/logo/discountthirty.png') ?>"
                  alt="30% Discount" loading="lazy">
         </a>
 
         <!-- 50% DISCOUNT -->
-        <a href="#aj-discount-50-section" class="aj-brand-logo aj-logo-discount50">
+        <a href="<?= site_url('products/section/discount-50') ?>" class="aj-brand-logo aj-logo-discount50">
             <img src="<?= base_url('public/assets/images/logo/discountfifty.png') ?>"
                  alt="50% Discount" loading="lazy">
         </a>
@@ -251,7 +251,7 @@
 
     <section class="aj-v3-wow-strip" id="aj-wowdeals">
 
-        <a href="#ajBestDeals" class="aj-wow-banner-link">
+        <a href="<?= site_url('products/section/wow-deals') ?>" class="aj-wow-banner-link">
 
             <img
                 src="<?= base_url('public/assets/images/wowdealsbanner.webp') ?>"

@@ -93,15 +93,16 @@ class ProductDetails extends BaseController
 public function sectionListing(string $section)
 {
     $sections = [
-        'mega-deals' => 'Mega Deals',
-        'top-offers' => 'Top Offers',
-        'trending'   => 'Trending Products',
-        'popular'    => 'Popular Products',
-        'under-99'   => 'Everything Under ₹99',
-        'under-199'  => 'Products Under ₹199',
-        'discount-30'=> '30% OFF & More',
-        'discount-50'=> '50% OFF & More',
-        'new-arrivals' => 'New Arrivals',
+        'mega-deals'  => 'Mega Deals',
+        'wow-deals'   => 'AJOBMART WOW Deals',
+        'top-offers'  => 'Top Offers',
+        'trending'    => 'Trending Products',
+        'popular'     => 'Popular Products',
+        'under-99'    => 'Everything Under ₹99',
+        'under-199'   => 'Products Under ₹199',
+        'discount-30' => '30% OFF & More',
+        'discount-50' => '50% OFF & More',
+        'new-arrivals'=> 'New Arrivals',
     ];
 
     if (!isset($sections[$section])) {
@@ -121,6 +122,7 @@ public function sectionListing(string $section)
     {
         $allowedSections = [
             'mega-deals',
+            'wow-deals',
             'top-offers',
             'trending',
             'popular',

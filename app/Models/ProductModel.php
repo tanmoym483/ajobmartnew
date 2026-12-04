@@ -544,6 +544,13 @@ public function getProductsForSection(
                 ->where('p.mrp > p.listing_price', null, false)
                 ->where('p.stock_quantity >', 0);
             break;
+        
+        case 'wow-deals':
+            $builder
+                ->where('p.mrp >', 0)
+                ->where('p.mrp > p.listing_price', null, false)
+                ->where('p.stock_quantity >', 0);
+            break;
 
         case 'top-offers':
             $builder
@@ -650,6 +657,7 @@ public function getProductsForSection(
                 $builder->orderBy('p.listing_price', 'ASC');
             } elseif (
                 $section === 'mega-deals' ||
+                $section === 'wow-deals' ||
                 $section === 'top-offers' ||
                 $section === 'discount-30' ||
                 $section === 'discount-50'
