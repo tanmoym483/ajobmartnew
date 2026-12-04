@@ -1935,80 +1935,65 @@
 /* =========================================
    Under DISCOUNT 30% PRODUCTS IMAGE HEADING
 ========================================= */
+/* =========================================
+   DISCOUNT 30% - COMPACT SECTION HEADER
+========================================= */
 
 #aj-discount-30-section .aj-discountthirty-heading {
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     width: 100%;
     margin-bottom: 12px;
-    overflow: hidden;
-    border-radius: 10px;
+    padding: 5px 8px;
+    background: #fff;
+    border: 1px solid #eeeeee;
+    border-radius: 9px;
 }
 
 #aj-discount-30-section .aj-discountthirty-heading-img {
     display: block;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
+    width: 65%;
+    max-width: 280px;
+    height: 48px;
+    object-fit: contain;
+    object-position: left center;
 }
 
 #aj-discount-30-section .aj-discountthirty-view-all {
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
-
-    padding: 7px 13px;
+    flex-shrink: 0;
+    padding: 7px 12px;
+    background: #fff3e8;
+    color: #e66a13;
     border-radius: 20px;
-
-    background: rgba(255, 255, 255, 0.92);
-    color: #222;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
 }
 
+/* MOBILE */
 @media (max-width: 576px) {
     #aj-discount-30-section .aj-discountthirty-heading {
-        border-radius: 7px;
+        padding: 4px 6px;
+        gap: 5px;
         margin-bottom: 9px;
+        border-radius: 7px;
+    }
+
+    #aj-discount-30-section .aj-discountthirty-heading-img {
+        width: 65%;
+        height: 38px;
     }
 
     #aj-discount-30-section .aj-discountthirty-view-all {
-        right: 9px;
-        top: 10px;
-        padding: 5px 9px;
+        padding: 6px 9px;
         font-size: 10px;
-    }
-}
-
-@media (max-width: 991px) {
-    #aj-discount-30-section .aj-discountthirty-heading {
-        overflow: visible;
-        margin-bottom: 10px;
-    }
-
-    #aj-discount-30-section .aj-discountthirty-view-all {
-        position: relative;
-        top: auto;
-        right: auto;
-        transform: none;
-
-        display: flex;
-        width: fit-content;
-        margin: 10px auto 0;
-
-        padding: 7px 18px;
-        font-size: 12px;
-
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 20px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
     }
 }
 
@@ -2016,80 +2001,65 @@
 /* =========================================
    Under DISCOUNT 50% PRODUCTS IMAGE HEADING
 ========================================= */
+/* =========================================
+   DISCOUNT 50% - COMPACT SECTION HEADER
+========================================= */
 
 #aj-discount-50-section .aj-discountfifty-heading {
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     width: 100%;
     margin-bottom: 12px;
-    overflow: hidden;
-    border-radius: 10px;
+    padding: 5px 8px;
+    background: #fff;
+    border: 1px solid #eeeeee;
+    border-radius: 9px;
 }
 
 #aj-discount-50-section .aj-discountfifty-heading-img {
     display: block;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
+    width: 65%;
+    max-width: 280px;
+    height: 48px;
+    object-fit: contain;
+    object-position: left center;
 }
 
 #aj-discount-50-section .aj-discountfifty-view-all {
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
-
-    padding: 7px 13px;
+    flex-shrink: 0;
+    padding: 7px 12px;
+    background: #fff3e8;
+    color: #e66a13;
     border-radius: 20px;
-
-    background: rgba(255, 255, 255, 0.92);
-    color: #222;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
 }
 
+/* MOBILE */
 @media (max-width: 576px) {
     #aj-discount-50-section .aj-discountfifty-heading {
-        border-radius: 7px;
+        padding: 4px 6px;
+        gap: 5px;
         margin-bottom: 9px;
+        border-radius: 7px;
+    }
+
+    #aj-discount-50-section .aj-discountfifty-heading-img {
+        width: 65%;
+        height: 38px;
     }
 
     #aj-discount-50-section .aj-discountfifty-view-all {
-        right: 9px;
-        top: 10px;
-        padding: 5px 9px;
+        padding: 6px 9px;
         font-size: 10px;
-    }
-}
-
-@media (max-width: 991px) {
-    #aj-discount-50-section .aj-discountfifty-heading {
-        overflow: visible;
-        margin-bottom: 10px;
-    }
-
-    #aj-discount-50-section .aj-discountfifty-view-all {
-        position: relative;
-        top: auto;
-        right: auto;
-        transform: none;
-
-        display: flex;
-        width: fit-content;
-        margin: 10px auto 0;
-
-        padding: 7px 18px;
-        font-size: 12px;
-
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 20px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
     }
 }
 

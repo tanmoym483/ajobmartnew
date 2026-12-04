@@ -784,3 +784,8 @@
         min-width: calc((100% - 21px) / 3.5) !important;
     }
 }
+
+/* RECENTLY VIEWED - REDUCE BOTTOM SPACE */
+#ajRecentlyViewedSection {
+    margin-bottom: -5px !important;
+}
