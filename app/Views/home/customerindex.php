@@ -71,11 +71,11 @@
                 <img src="<?= base_url('public/assets/icons/offers.png') ?>" alt="Offers" loading="lazy">
             </a>
 
-            <a href="#aj-deals" class="aj-category-item">
+            <a href="<?= site_url('products/section/mega-deals') ?>" class="aj-category-item">
                 <img src="<?= base_url('public/assets/icons/deals.png') ?>" alt="Deals" loading="lazy">
             </a>
 
-            <a href="#aj-new-arrival" class="aj-category-item">
+            <a href="<?= site_url('products/section/new-arrivals') ?>" class="aj-category-item">
                 <img src="<?= base_url('public/assets/icons/new_arrival.png') ?>" alt="New Arrival" loading="lazy">
             </a>
 
