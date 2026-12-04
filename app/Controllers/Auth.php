@@ -260,12 +260,12 @@ log_message(
 
 
         // Validate Reference number
-        if (!preg_match('/^[0-9]{10}$/', $referenceNumber)) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'Please enter a valid 10-digit reference mobile number.'
-            ]);
-        }
+        // if (!preg_match('/^[0-9]{10}$/', $referenceNumber)) {
+        //     return $this->response->setJSON([
+        //         'status'  => false,
+        //         'message' => 'Please enter a valid 10-digit reference mobile number.'
+        //     ]);
+        // }
 
         // Check email
         if ($this->userModel->findByEmail($email)) {
@@ -281,6 +281,30 @@ log_message(
                 'status'  => false,
                 'message' => 'This mobile number is already registered.'
             ]);
+        }
+
+        // ------------------------------------------
+        // VALIDATE PENDING PRODUCT REFERRAL
+        // ------------------------------------------
+        $referredByCustomerId = null;
+
+        $pendingReferrerId = (int) session()->get(
+            'ajobmart_pending_referrer_id'
+        );
+
+        if ($pendingReferrerId > 0) {
+
+            $referrer = $this->db->table('ajobmart_users')
+                ->select('id')
+                ->where('id', $pendingReferrerId)
+                ->where('status', 'active')
+                ->where('reference_status', 'approved')
+                ->get()
+                ->getRowArray();
+
+            if ($referrer) {
+                $referredByCustomerId = (int) $referrer['id'];
+            }
         }
 
         // Generate User ID
@@ -304,6 +328,8 @@ log_message(
             'email'          => $email,
             'password'       => $hashedPassword,
             'reference'      => $referenceNumber,
+            'reference_status' => 'pending',
+            'referred_by_customer_id' => $referredByCustomerId,
             'status'         => 'active',
             'email_verified' => 1,
             'created_at'     => $now,
@@ -317,10 +343,12 @@ log_message(
             ]);
         }
 
-        // Remove temporary verification
-        session()->remove(
-            'ajobmart_verified_registration_email'
-        );
+        // Remove temporary registration and referral sessions.
+        session()->remove([
+            'ajobmart_verified_registration_email',
+            'ajobmart_pending_referrer_id',
+            'ajobmart_pending_referrer_user_id'
+        ]);
 
         return $this->response->setJSON([
             'status'  => true,

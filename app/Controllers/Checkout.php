@@ -449,9 +449,40 @@ public function placeOrder()
     $orderNumber = 'AJM-' . date('Ymd') . '-'
         . strtoupper(bin2hex(random_bytes(4)));
 
+
+    // ------------------------------------------
+    // GET CUSTOMER'S PERMANENT REFERRER
+    // ------------------------------------------
+    $buyerReferral = $this->db->table('ajobmart_users buyer')
+        ->select([
+            'referrer.id AS referrer_id',
+            'referrer.user_id AS referrer_user_id',
+            'referrer.name AS referrer_name'
+        ])
+        ->join(
+            'ajobmart_users referrer',
+            'referrer.id = buyer.referred_by_customer_id',
+            'left'
+        )
+        ->where('buyer.id', $customerId)
+        ->get()
+        ->getRowArray();
+
+    $referredByCustomerId = !empty($buyerReferral['referrer_id'])
+        ? (int) $buyerReferral['referrer_id']
+        : null;
+
+    $referredByUserId = $buyerReferral['referrer_user_id'] ?? null;
+    $referredByName = $buyerReferral['referrer_name'] ?? null;
+    
     $orderData = [
         'order_number'       => $orderNumber,
         'user_id'            => $customerId,
+        
+        'referred_by_customer_id' => $referredByCustomerId,
+        'referred_by_user_id'     => $referredByUserId,
+        'referred_by_name'        => $referredByName,
+
         'address_id'         => $addressId,
         'subtotal'           => $subtotal,
         'shipping_charge'    => $shippingCharge,

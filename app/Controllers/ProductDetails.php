@@ -19,6 +19,8 @@ class ProductDetails extends BaseController
     
     public function index($id)
     {
+        $this->captureProductReferral();
+
         $id = (int) $id;
 
         // Fetch product details.
@@ -78,11 +80,38 @@ class ProductDetails extends BaseController
             }
         }
 
+
+        // Generate a referral link only for an approved customer.
+        $referralShareUrl = site_url('product-details/' . $id);
+
+        if (session()->get('ajobmart_customer_logged_in')) {
+            $shareCustomerId = (int) session()->get('ajobmart_customer_db_id');
+
+            if ($shareCustomerId > 0) {
+                $shareCustomer = $this->db
+                    ->table('ajobmart_users')
+                    ->select('user_id')
+                    ->where('id', $shareCustomerId)
+                    ->where('status', 'active')
+                    ->where('reference_status', 'approved')
+                    ->get()
+                    ->getRowArray();
+
+                if ($shareCustomer) {
+                    $referralShareUrl .= '?ref=' . rawurlencode(
+                        $shareCustomer['user_id']
+                    );
+                }
+            }
+        }
+
+
         return $this->view('products/details', [
-            'product'         => $product,
-            'images'          => $images,
-            'attributes'      => $attributes,
-            'wowOfferApplied' => $wowOfferApplied,
+            'product'           => $product,
+            'images'            => $images,
+            'attributes'        => $attributes,
+            'wowOfferApplied'   => $wowOfferApplied,
+            'referralShareUrl'  => $referralShareUrl,
         ]);
     }
 
@@ -183,5 +212,52 @@ public function sectionListing(string $section)
                 'page'     => $page,
             ]);
     }
+
+
+
+/**
+ * Capture the first valid referral link opened by a guest.
+ * An existing referral is never overwritten.
+ */
+private function captureProductReferral(): void
+{
+    // Logged-in customers keep their existing permanent attribution.
+    if (session()->get('ajobmart_customer_logged_in')) {
+        return;
+    }
+
+    // First valid referral wins for this registration session.
+    if ((int) session()->get('ajobmart_pending_referrer_id') > 0) {
+        return;
+    }
+
+    $referralUserId = trim(
+        (string) $this->request->getGet('ref')
+    );
+
+    if ($referralUserId === '') {
+        return;
+    }
+
+    // Find an active, approved customer using their unique user_id.
+    $referrer = $this->db
+        ->table('ajobmart_users')
+        ->select('id, user_id')
+        ->where('user_id', $referralUserId)
+        ->where('status', 'active')
+        ->where('reference_status', 'approved')
+        ->get()
+        ->getRowArray();
+
+    if (!$referrer) {
+        return;
+    }
+
+    session()->set([
+        'ajobmart_pending_referrer_id' => (int) $referrer['id'],
+        'ajobmart_pending_referrer_user_id' => $referrer['user_id'],
+    ]);
+}
+
 
 }

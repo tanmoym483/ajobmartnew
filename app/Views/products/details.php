@@ -123,9 +123,8 @@ foreach ($images ?? [] as $cartImage) {
                                 type="button"
                                 class="aj-image-action-btn aj-share-btn"
                                 id="ajProductShare"
-                                aria-label="Share product"
-                                title="Share product">
-
+                                data-share-url="<?= esc($referralShareUrl, 'attr') ?>"
+                            >
                                 <i class="bi bi-share"></i>
                             </button>
 
@@ -1327,28 +1326,23 @@ foreach ($images ?? [] as $cartImage) {
         });
     }
 
-    // Share product link
     const shareBtn = document.getElementById('ajProductShare');
 
     if (shareBtn) {
         shareBtn.addEventListener('click', async function () {
+            const shareUrl = this.dataset.shareUrl || window.location.href;
 
             const shareData = {
                 title: document.title,
                 text: 'Check out this product on Ajobmart!',
-                url: window.location.href
+                url: shareUrl
             };
 
             try {
                 if (navigator.share) {
-
                     await navigator.share(shareData);
-
                 } else {
-
-                    await navigator.clipboard.writeText(
-                        window.location.href
-                    );
+                    await navigator.clipboard.writeText(shareUrl);
 
                     Swal.fire({
                         icon: 'success',
@@ -1358,9 +1352,7 @@ foreach ($images ?? [] as $cartImage) {
                         showConfirmButton: false
                     });
                 }
-
             } catch (error) {
-
                 if (error.name !== 'AbortError') {
                     console.error('Product sharing failed:', error);
                 }

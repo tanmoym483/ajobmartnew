@@ -18,6 +18,8 @@ class AjobmartUserModel extends Model
         'email',
         'password',
         'reference',
+        'reference_status',
+        'referred_by_customer_id',
         'status',
         'email_verified',
         'total_coupon_amount',

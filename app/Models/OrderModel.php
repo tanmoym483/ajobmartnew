@@ -14,6 +14,9 @@ class OrderModel extends Model
     protected $allowedFields = [
         'order_number',
         'user_id',
+        'referred_by_customer_id',
+        'referred_by_user_id',
+        'referred_by_name',
         'address_id',
         'subtotal',
         'shipping_charge',
