@@ -452,18 +452,23 @@
             3. NEW ARRIVALS
         ====================================== -->
 
-        <section class="aj-v3-section aj-section-new aj-home-section" id="aj-new-arrivals">
+        <section class="aj-v3-section aj-section-new aj-home-section"
+         id="aj-new-arrivals">
 
             <div class="aj-newarrivals-heading">
-                <div class="aj-newarrivals-heading">
+
                 <img src="<?= base_url('public/assets/images/newarrivals.webp') ?>"
-                alt="New Arrival Products"
-                class="aj-newarrivals-heading-img">
+                    alt="New Arrival Products"
+                    class="aj-newarrivals-heading-img"
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async">
 
                 <a href="<?= site_url('products/section/new-arrivals') ?>"
                 class="aj-newarrivals-view-all">
                     Explore <i class="bi bi-arrow-right"></i>
                 </a>
+
             </div>
 
             <div id="ajNewArrivals"

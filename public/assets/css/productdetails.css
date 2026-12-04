@@ -1800,162 +1800,134 @@
 /* =========================================
    Under 99 PRODUCTS IMAGE HEADING
 ========================================= */
+/* =========================================
+   UNDER ₹99 - COMPACT SECTION HEADER
+========================================= */
 
 #aj-under-99-section .aj-nintynine-heading {
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     width: 100%;
     margin-bottom: 12px;
-    overflow: hidden;
-    border-radius: 10px;
+    padding: 5px 8px;
+    background: #fff;
+    border: 1px solid #eeeeee;
+    border-radius: 9px;
 }
 
 #aj-under-99-section .aj-nintynine-heading-img {
     display: block;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
+    width: 65%;
+    max-width: 280px;
+    height: 48px;
+    object-fit: contain;
+    object-position: left center;
 }
 
 #aj-under-99-section .aj-nintynine-view-all {
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
-
-    padding: 7px 13px;
+    flex-shrink: 0;
+    padding: 7px 12px;
+    background: #fff3e8;
+    color: #e66a13;
     border-radius: 20px;
-
-    background: rgba(255, 255, 255, 0.92);
-    color: #222;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
 }
 
+/* MOBILE */
 @media (max-width: 576px) {
     #aj-under-99-section .aj-nintynine-heading {
-        border-radius: 7px;
+        padding: 4px 6px;
+        gap: 5px;
         margin-bottom: 9px;
+        border-radius: 7px;
+    }
+
+    #aj-under-99-section .aj-nintynine-heading-img {
+        width: 65%;
+        height: 38px;
     }
 
     #aj-under-99-section .aj-nintynine-view-all {
-        right: 9px;
-        top: 10px;
-        padding: 5px 9px;
+        padding: 6px 9px;
         font-size: 10px;
     }
 }
-
-@media (max-width: 991px) {
-    #aj-under-99-section .aj-nintynine-heading {
-        overflow: visible;
-        margin-bottom: 10px;
-    }
-
-    #aj-under-99-section .aj-nintynine-view-all {
-        position: relative;
-        top: auto;
-        right: auto;
-        transform: none;
-
-        display: flex;
-        width: fit-content;
-        margin: 10px auto 0;
-
-        padding: 7px 18px;
-        font-size: 12px;
-
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 20px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
-    }
-}
-
 
 
 /* =========================================
    Under 199 PRODUCTS IMAGE HEADING
 ========================================= */
+/* =========================================
+   UNDER 199 - COMPACT HEADER
+========================================= */
 
 #aj-under-199-section .aj-onenintynine-heading {
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     width: 100%;
     margin-bottom: 12px;
-    overflow: hidden;
-    border-radius: 10px;
+    padding: 5px 8px;
+    background: #fff;
+    border-radius: 9px;
+    border: 1px solid #eeeeee;
 }
 
 #aj-under-199-section .aj-onenintynine-heading-img {
     display: block;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
+    width: 65%;
+    max-width: 280px;
+    height: 48px;
+    object-fit: contain;
+    object-position: left center;
 }
 
 #aj-under-199-section .aj-onenintynine-view-all {
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
+    flex-shrink: 0;
 
-    padding: 7px 13px;
+    padding: 7px 12px;
+    background: #fff3e8;
+    color: #e66a13;
     border-radius: 20px;
 
-    background: rgba(255, 255, 255, 0.92);
-    color: #222;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
 }
 
+/* MOBILE */
+
 @media (max-width: 576px) {
+
     #aj-under-199-section .aj-onenintynine-heading {
-        border-radius: 7px;
+        padding: 4px 6px;
+        gap: 5px;
         margin-bottom: 9px;
     }
 
+    #aj-under-199-section .aj-onenintynine-heading-img {
+        width: 65%;
+        height: 38px;
+    }
+
     #aj-under-199-section .aj-onenintynine-view-all {
-        right: 9px;
-        top: 10px;
-        padding: 5px 9px;
+        padding: 6px 9px;
         font-size: 10px;
-    }
-}
-
-@media (max-width: 991px) {
-    #aj-under-199-section .aj-onenintynine-heading {
-        overflow: visible;
-        margin-bottom: 10px;
-    }
-
-    #aj-under-199-section .aj-onenintynine-view-all {
-        position: relative;
-        top: auto;
-        right: auto;
-        transform: none;
-
-        display: flex;
-        width: fit-content;
-        margin: 10px auto 0;
-
-        padding: 7px 18px;
-        font-size: 12px;
-
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 20px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
     }
 }
 
@@ -2126,120 +2098,124 @@
 /* =========================================
    NEW ARRIVALS PRODUCTS IMAGE HEADING
 ========================================= */
+/* =========================================
+   NEW ARRIVALS - COMPACT HEADER
+========================================= */
 
 #aj-new-arrivals .aj-newarrivals-heading {
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
     width: 100%;
     margin-bottom: 12px;
-    overflow: hidden;
-    border-radius: 10px;
+    padding: 5px 8px;
+
+    background: #fff;
+    border: 1px solid #eeeeee;
+    border-radius: 9px;
 }
 
 #aj-new-arrivals .aj-newarrivals-heading-img {
     display: block;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
+    width: 65%;
+    max-width: 280px;
+    height: 48px;
+
+    object-fit: contain;
+    object-position: left center;
 }
 
 #aj-new-arrivals .aj-newarrivals-view-all {
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
 
-    padding: 7px 13px;
+    flex-shrink: 0;
+    padding: 7px 12px;
+
+    background: #fff3e8;
+    color: #e66a13;
     border-radius: 20px;
 
-    background: rgba(255, 255, 255, 0.92);
-    color: #222;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
 }
 
+/* MOBILE */
+
 @media (max-width: 576px) {
+
     #aj-new-arrivals .aj-newarrivals-heading {
-        border-radius: 7px;
+        padding: 4px 6px;
+        gap: 5px;
         margin-bottom: 9px;
+        border-radius: 7px;
+    }
+
+    #aj-new-arrivals .aj-newarrivals-heading-img {
+        width: 65%;
+        height: 38px;
     }
 
     #aj-new-arrivals .aj-newarrivals-view-all {
-        right: 9px;
-        top: 10px;
-        padding: 5px 9px;
+        padding: 6px 9px;
         font-size: 10px;
     }
 }
-
-@media (max-width: 991px) {
-    #aj-new-arrivals .aj-newarrivals-heading {
-        overflow: visible;
-        margin-bottom: 10px;
-    }
-
-    #aj-new-arrivals .aj-newarrivals-view-all {
-        position: relative;
-        top: auto;
-        right: auto;
-        transform: none;
-
-        display: flex;
-        width: fit-content;
-        margin: 10px auto 0;
-
-        padding: 7px 18px;
-        font-size: 12px;
-
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 20px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
-    }
-}
-
-
 /* =========================================
-   NEW ARRIVALS PRODUCTS IMAGE HEADING
+   MORE PRODUCTS IMAGE HEADING
 ========================================= */
 
 #moreproducts .aj-moreproducts-heading {
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
     width: 100%;
     margin-bottom: 12px;
+    padding: 5px 8px;
+
+    background: transparent;
+    border: 1px solid #eeeeee;
+    border-radius: 9px;
     overflow: hidden;
-    border-radius: 10px;
 }
 
 #moreproducts .aj-moreproducts-heading-img {
     display: block;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
+    width: 65%;
+    max-width: 280px;
+    height: 48px;
+
+    object-fit: contain;
+    object-position: center center;
 }
 
+/* MOBILE */
 
 @media (max-width: 576px) {
+
     #moreproducts .aj-moreproducts-heading {
-        border-radius: 7px;
+        padding: 4px 6px;
         margin-bottom: 9px;
+        border-radius: 7px;
     }
 
-    
-}
-
-@media (max-width: 991px) {
-    #moreproducts .aj-moreproducts-heading {
-        overflow: visible;
-        margin-bottom: 10px;
+    #moreproducts .aj-moreproducts-heading-img {
+        width: 65%;
+        height: 38px;
     }
-
 }
+
+
+
+
+
 
 /* WOW DEALS IMAGE BANNER */
 #aj-wowdeals {
