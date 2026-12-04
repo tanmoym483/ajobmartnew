@@ -1768,6 +1768,10 @@
     filter: brightness(1.1);
 }
 
+#products .aj-recent-wow-section .wowofferbtn .text-white {
+ display : none;
+}
+
 /* Narrow mobile cards */
 @media (max-width: 480px) {
     #products .aj-recent-wow-section .wowofferbtn {
