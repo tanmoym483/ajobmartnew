@@ -129,17 +129,43 @@ class ProductDetails extends BaseController
                 (string) ($image['image_path'] ?? '')
             ));
 
-            if ($imagePath !== '') {
-
-                $ogImage = base_url(
-                    'shared-images/' . ltrim($imagePath, '/')
-                );
-
-                break;
+            if ($imagePath === '') {
+                continue;
             }
+
+            // Original product image path
+            $originalPath = ltrim($imagePath, '/');
+
+            // Corresponding JPEG path for social sharing
+            $jpgPath = preg_replace('/\.webp$/i', '.jpg', $originalPath);
+
+            // Use JPEG only if the corresponding file exists.
+            $sharedUploadPath = rtrim(
+                env('AJOBMART_SHARED_UPLOAD_PATH'),
+                '/\\'
+            );
+
+            $jpgFullPath = $sharedUploadPath . DIRECTORY_SEPARATOR
+                . str_replace('/', DIRECTORY_SEPARATOR, $jpgPath);
+
+            if (
+                preg_match('/\.webp$/i', $originalPath) &&
+                is_file($jpgFullPath)
+            ) {
+                $ogImage = base_url(
+                    'shared-images/' . $jpgPath
+                );
+            } else {
+                // Otherwise use the original image.
+                $ogImage = base_url(
+                    'shared-images/' . $originalPath
+                );
+            }
+
+            break;
         }
 
-        // Fallback to Ajobmart logo only when product image is unavailable.
+        // Fallback to Ajobmart logo only when no product image exists.
         if ($ogImage === '') {
             $ogImage = base_url(
                 'public/assets/favicon/android-chrome-512x512.png'
@@ -155,11 +181,11 @@ class ProductDetails extends BaseController
             'wowOfferApplied'   => $wowOfferApplied,
             'referralShareUrl'  => $referralShareUrl,
 
-              // Social sharing metadata
-            'og_title'         => $ogTitle,
-            'og_description'   => $ogDescription,
-            'og_image'         => $ogImage,
-            'og_url'           => $ogUrl,
+            // Social sharing metadata
+            'og_title'          => $ogTitle,
+            'og_description'    => $ogDescription,
+            'og_image'          => $ogImage,
+            'og_url'            => $ogUrl,
         ]);
     }
 
