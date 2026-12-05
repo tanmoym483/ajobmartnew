@@ -43,6 +43,10 @@ if ($isCustomerLoggedIn) {
 
     <meta property="og:title" content="<?= esc($shareTitle, 'attr') ?>">
     <meta property="og:description" content="<?= esc($shareDescription, 'attr') ?>">
+    
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="1200">
+    <meta property="og:image:type" content="image/webp">
 
     <meta property="og:image" content="<?= esc($shareImage, 'attr') ?>">
     <meta property="og:image:secure_url" content="<?= esc($shareImage, 'attr') ?>">
