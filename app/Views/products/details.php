@@ -1326,22 +1326,73 @@ foreach ($images ?? [] as $cartImage) {
         });
     }
 
+    
     const shareBtn = document.getElementById('ajProductShare');
 
     if (shareBtn) {
         shareBtn.addEventListener('click', async function () {
+
             const shareUrl = this.dataset.shareUrl || window.location.href;
 
-            const shareData = {
-                title: document.title,
-                text: 'Check out this product on Ajobmart!',
-                url: shareUrl
-            };
+            // Product information from PHP
+            const productName = <?= json_encode($product['product_name'] ?? 'Product') ?>;
+            const productImage = <?= json_encode($og_image ?? '') ?>;
+
+            const shareText = `Check out ${productName} on Ajobmart!`;
 
             try {
+
                 if (navigator.share) {
+
+                    let shareData = {
+                        title: productName,
+                        text: `${shareText}\n${shareUrl}`,
+                        url: shareUrl
+                    };
+
+                    // Try attaching the actual product image.
+                    if (productImage && navigator.canShare) {
+
+                        try {
+                            const response = await fetch(productImage);
+
+                            if (!response.ok) {
+                                throw new Error('Unable to load product image');
+                            }
+
+                            const blob = await response.blob();
+
+                            const mimeType = blob.type || 'image/jpeg';
+
+                            const extension = mimeType.includes('png')
+                                ? 'png'
+                                : mimeType.includes('webp')
+                                    ? 'webp'
+                                    : 'jpg';
+
+                            const imageFile = new File(
+                                [blob],
+                                `ajobmart-product.${extension}`,
+                                { type: mimeType }
+                            );
+
+                            if (navigator.canShare({ files: [imageFile] })) {
+                                shareData = {
+                                    title: productName,
+                                    text: `${shareText}\n${shareUrl}`,
+                                    files: [imageFile]
+                                };
+                            }
+
+                        } catch (imageError) {
+                            console.warn('Image sharing unavailable:', imageError);
+                        }
+                    }
+
                     await navigator.share(shareData);
+
                 } else {
+
                     await navigator.clipboard.writeText(shareUrl);
 
                     Swal.fire({
@@ -1352,13 +1403,16 @@ foreach ($images ?? [] as $cartImage) {
                         showConfirmButton: false
                     });
                 }
+
             } catch (error) {
+
                 if (error.name !== 'AbortError') {
                     console.error('Product sharing failed:', error);
                 }
             }
         });
     }
+
 
 });
 
