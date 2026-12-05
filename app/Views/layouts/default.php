@@ -30,41 +30,35 @@ if ($isCustomerLoggedIn) {
         content="width=device-width, initial-scale=1.0"
     >
         <!-- Open Graph / Facebook / WhatsApp -->
-    <meta property="og:type" content="product">
+        <?php
+    $shareTitle = $og_title ?? 'Ajobmart';
+    $shareDescription = $og_description ?? 'Shop online at Ajobmart.';
+    $shareImage = $og_image ?? base_url('public/assets/favicon/android-chrome-512x512.png');
+    $shareUrl = $og_url ?? current_url();
+    ?>
 
+    <!-- Open Graph -->
+    <meta property="og:type" content="product">
     <meta property="og:site_name" content="Ajobmart">
 
-    <meta property="og:title"
-        content="<?= esc($og_title ?? 'Ajobmart', 'attr') ?>">
-
-    <meta property="og:description"
-        content="<?= esc($og_description ?? 'Shop online at Ajobmart.', 'attr') ?>">
-
-    <meta property="og:image"
-        content="<?= esc($og_image ?? base_url('public/assets/favicon/android-chrome-512x512.png'), 'attr') ?>">
-
-    <meta property="og:image:secure_url"
-        content="<?= esc($og_image ?? base_url('public/assets/favicon/android-chrome-512x512.png'), 'attr') ?>">
-
-    <meta property="og:image:alt"
-        content="<?= esc($og_title ?? 'Ajobmart Product', 'attr') ?>">
-
+    <meta property="og:title" content="<?= esc($shareTitle, 'attr') ?>">
+    <meta property="og:description" content="<?= esc($shareDescription, 'attr') ?>">
+    
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="1200">
     <meta property="og:image:type" content="image/webp">
 
-    <meta property="og:url"
-        content="<?= esc($og_url ?? current_url(), 'attr') ?>">
+    <meta property="og:image" content="<?= esc($shareImage, 'attr') ?>">
+    <meta property="og:image:secure_url" content="<?= esc($shareImage, 'attr') ?>">
+    <meta property="og:image:alt" content="<?= esc($shareTitle, 'attr') ?>">
 
-    <!-- Twitter / X -->
+    <meta property="og:url" content="<?= esc($shareUrl, 'attr') ?>">
+
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-
-    <meta name="twitter:title"
-        content="<?= esc($og_title ?? 'Ajobmart', 'attr') ?>">
-
-    <meta name="twitter:description"
-        content="<?= esc($og_description ?? 'Shop online at Ajobmart.', 'attr') ?>">
-
-    <meta name="twitter:image"
-        content="<?= esc($og_image ?? base_url('public/assets/favicon/android-chrome-512x512.png'), 'attr') ?>">
+    <meta name="twitter:title" content="<?= esc($shareTitle, 'attr') ?>">
+    <meta name="twitter:description" content="<?= esc($shareDescription, 'attr') ?>">
+    <meta name="twitter:image" content="<?= esc($shareImage, 'attr') ?>">
 
     <title>
         <?= esc($title ?? 'Ajobmart') ?>
