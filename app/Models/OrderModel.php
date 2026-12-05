@@ -32,6 +32,8 @@ class OrderModel extends Model
         'payment_wow_discount',
         'wow_discount_rate',
 
+        'purchase_type',
+
         'payment_method',
         'payment_gateway',
         'payment_status',
