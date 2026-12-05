@@ -124,9 +124,25 @@ foreach ($images ?? [] as $cartImage) {
                                 class="aj-image-action-btn aj-share-btn"
                                 id="ajProductShare"
                                 data-share-url="<?= esc($referralShareUrl, 'attr') ?>"
-                            >
+                                data-share-image="<?= esc($productImages[0] ?? '', 'attr') ?>"
+                                title="Share product"
+                                aria-label="Share product">
+
                                 <i class="bi bi-share"></i>
                             </button>
+
+                            <!-- Copy Link -->
+                            <button
+                                type="button"
+                                class="aj-image-action-btn aj-copy-btn"
+                                id="ajProductCopy"
+                                data-share-url="<?= esc($referralShareUrl, 'attr') ?>"
+                                title="Copy product link"
+                                aria-label="Copy product link">
+
+                                <i class="bi bi-link-45deg"></i>
+                            </button>
+
 
                         </div>
 
@@ -1326,145 +1342,44 @@ foreach ($images ?? [] as $cartImage) {
         });
     }
 
-    
-const shareBtn = document.getElementById('ajProductShare');
+    // const shareBtn = document.getElementById('ajProductShare');
 
-// Reliable copy function with fallback
-async function ajCopyProductLink(text) {
+    // if (shareBtn) {
+    //     shareBtn.addEventListener('click', async function () {
+    //         const shareUrl = this.dataset.shareUrl || window.location.href;
 
-    // First try modern Clipboard API
-    if (navigator.clipboard && window.isSecureContext) {
-        try {
-            await navigator.clipboard.writeText(text);
-            return true;
-        } catch (error) {
-            console.warn('Clipboard API failed:', error);
-        }
-    }
+    //         const shareData = {
+    //             title: document.title,
+    //             text: 'Check out this product on Ajobmart!',
+    //             url: shareUrl
+    //         };
 
-    // Fallback for older browsers or denied permissions
-    const textarea = document.createElement('textarea');
+    //         try {
+    //             if (navigator.share) {
+    //                 await navigator.share(shareData);
+    //             } else {
+    //                 await navigator.clipboard.writeText(shareUrl);
 
-    textarea.value = text;
-    textarea.style.position = 'fixed';
-    textarea.style.left = '-9999px';
-    textarea.style.top = '0';
-
-    document.body.appendChild(textarea);
-
-    textarea.focus();
-    textarea.select();
-    textarea.setSelectionRange(0, textarea.value.length);
-
-    let copied = false;
-
-    try {
-        copied = document.execCommand('copy');
-    } catch (error) {
-        console.error('Fallback copy failed:', error);
-    }
-
-    textarea.remove();
-
-    return copied;
-}
-
-if (shareBtn) {
-
-    shareBtn.addEventListener('click', async function () {
-
-        const shareUrl = this.dataset.shareUrl || window.location.href;
-
-        const productName = <?= json_encode($product['product_name'] ?? 'Product') ?>;
-        const productImage = <?= json_encode($og_image ?? '') ?>;
-
-        const shareText = `Check out ${productName} on Ajobmart!`;
-
-        try {
-
-            if (navigator.share) {
-
-                let shareData = {
-                    title: productName,
-                    text: `${shareText}\n${shareUrl}`,
-                    url: shareUrl
-                };
-
-                // Try sharing product image
-                if (productImage && navigator.canShare) {
-
-                    try {
-                        const response = await fetch(productImage);
-
-                        if (!response.ok) {
-                            throw new Error('Product image could not be loaded');
-                        }
-
-                        const blob = await response.blob();
-
-                        const imageFile = new File(
-                            [blob],
-                            'ajobmart-product.' +
-                            (blob.type.includes('png') ? 'png' :
-                            blob.type.includes('webp') ? 'webp' : 'jpg'),
-                            { type: blob.type || 'image/jpeg' }
-                        );
-
-                        if (navigator.canShare({ files: [imageFile] })) {
-                            shareData = {
-                                title: productName,
-                                text: `${shareText}\n${shareUrl}`,
-                                files: [imageFile]
-                            };
-                        }
-
-                    } catch (imageError) {
-                        console.warn('Image sharing unavailable:', imageError);
-                    }
-                }
-
-                await navigator.share(shareData);
-
-            } else {
-
-                const copied = await ajCopyProductLink(shareUrl);
-
-                if (copied) {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Link Copied!',
-                        text: 'Product link copied successfully.',
-                        timer: 1800,
-                        showConfirmButton: false
-                    });
-                } else {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Copy Failed!',
-                        text: 'Please copy the product link manually: ' + shareUrl
-                    });
-                }
-            }
-
-        } catch (error) {
-
-            if (error.name !== 'AbortError') {
-                console.error('Product sharing failed:', error);
-
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Sharing Failed!',
-                    text: 'Please try again.'
-                });
-            }
-        }
-    });
-}
-
+    //                 Swal.fire({
+    //                     icon: 'success',
+    //                     title: 'Link Copied!',
+    //                     text: 'Product link copied. You can share it anywhere.',
+    //                     timer: 1800,
+    //                     showConfirmButton: false
+    //                 });
+    //             }
+    //         } catch (error) {
+    //             if (error.name !== 'AbortError') {
+    //                 console.error('Product sharing failed:', error);
+    //             }
+    //         }
+    //     });
+    // }
 
 });
 
 })();
+
 
 
 
@@ -1531,5 +1446,212 @@ if (shareBtn) {
     ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
 
 })(); 
+
+
+
+(function () {
+    'use strict';
+
+    const shareBtn = document.getElementById('ajProductShare');
+    const copyBtn = document.getElementById('ajProductCopy');
+
+    // ========================================
+    // COPY PRODUCT LINK
+    // ========================================
+
+    async function ajCopyText(text) {
+
+        // Modern clipboard API
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (error) {
+                console.warn('Clipboard API failed:', error);
+            }
+        }
+
+        // Browser fallback
+        const textarea = document.createElement('textarea');
+
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        textarea.style.top = '0';
+
+        document.body.appendChild(textarea);
+
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+
+        let success = false;
+
+        try {
+            success = document.execCommand('copy');
+        } catch (error) {
+            console.error('Copy fallback failed:', error);
+        }
+
+        textarea.remove();
+
+        return success;
+    }
+
+    // Copy button click
+    if (copyBtn) {
+
+        copyBtn.addEventListener('click', async function () {
+
+            const shareUrl =
+                this.dataset.shareUrl || window.location.href;
+
+            const icon = this.querySelector('i');
+
+            const copied = await ajCopyText(shareUrl);
+
+            if (copied) {
+
+                if (icon) {
+                    icon.className = 'bi bi-check2';
+                }
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Link Copied!',
+                    text: 'Product link copied successfully. Share it with your friends.',
+                    timer: 1800,
+                    showConfirmButton: false
+                });
+
+                setTimeout(() => {
+                    if (icon) {
+                        icon.className = 'bi bi-link-45deg';
+                    }
+                }, 1800);
+
+            } else {
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Copy Failed!',
+                    text: 'Please copy this link manually: ' + shareUrl
+                });
+            }
+        });
+    }
+
+    // ========================================
+    // SHARE PRODUCT WITH IMAGE
+    // ========================================
+
+    if (shareBtn) {
+
+        shareBtn.addEventListener('click', async function () {
+
+            const shareUrl =
+                this.dataset.shareUrl || window.location.href;
+
+            const imageUrl = this.dataset.shareImage || '';
+
+            const productName =
+                <?= json_encode($productName) ?>;
+
+            const shareText =
+                `Check out ${productName} on Ajobmart!\n${shareUrl}`;
+
+            try {
+
+                if (navigator.share) {
+
+                    let shareData = {
+                        title: productName,
+                        text: shareText
+                    };
+
+                    // Try attaching the actual product image.
+                    if (imageUrl && navigator.canShare) {
+
+                        try {
+
+                            const response = await fetch(imageUrl);
+
+                            if (!response.ok) {
+                                throw new Error('Product image loading failed');
+                            }
+
+                            const blob = await response.blob();
+
+                            const mimeType =
+                                blob.type || 'image/jpeg';
+
+                            const extension =
+                                mimeType.includes('png') ? 'png' :
+                                mimeType.includes('webp') ? 'webp' : 'jpg';
+
+                            const imageFile = new File(
+                                [blob],
+                                `ajobmart-product.${extension}`,
+                                { type: mimeType }
+                            );
+
+                            if (navigator.canShare({
+                                files: [imageFile]
+                            })) {
+
+                                shareData.files = [imageFile];
+
+                            }
+
+                        } catch (imageError) {
+
+                            console.warn(
+                                'Product image attachment unavailable:',
+                                imageError
+                            );
+                        }
+                    }
+
+                    // If files are unsupported, share the product URL.
+                    if (!shareData.files) {
+                        shareData.url = shareUrl;
+                    }
+
+                    await navigator.share(shareData);
+
+                } else {
+
+                    // Desktop/browser fallback
+                    const copied = await ajCopyText(shareUrl);
+
+                    Swal.fire({
+                        icon: copied ? 'success' : 'error',
+                        title: copied ? 'Link Copied!' : 'Sharing Unavailable',
+                        text: copied
+                            ? 'Product link copied successfully.'
+                            : 'Unable to copy the product link.'
+                    });
+                }
+
+            } catch (error) {
+
+                if (error.name !== 'AbortError') {
+
+                    console.error('Product sharing failed:', error);
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Sharing Failed!',
+                        text: 'Please try again.'
+                    });
+                }
+            }
+        });
+    }
+
+})();
+
 </script>
 
