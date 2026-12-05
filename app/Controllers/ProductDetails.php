@@ -105,6 +105,48 @@ class ProductDetails extends BaseController
             }
         }
 
+        // ==========================================
+        // PRODUCT SOCIAL SHARING / OPEN GRAPH DATA
+        // ==========================================
+
+        $ogTitle = ($product['product_name'] ?? 'Product') . ' | Ajobmart';
+
+        $ogDescription = !empty($product['description'])
+            ? mb_substr(
+                trim(preg_replace('/\s+/', ' ', strip_tags($product['description']))),
+                0,
+                200
+            )
+            : 'Discover great products and exclusive deals at Ajobmart.';
+
+        $ogImage = '';
+
+        foreach ($images as $image) {
+
+            $imagePath = trim(str_replace(
+                '\\',
+                '/',
+                (string) ($image['image_path'] ?? '')
+            ));
+
+            if ($imagePath !== '') {
+
+                $ogImage = base_url(
+                    'shared-images/' . ltrim($imagePath, '/')
+                );
+
+                break;
+            }
+        }
+
+        // Fallback to Ajobmart logo only when product image is unavailable.
+        if ($ogImage === '') {
+            $ogImage = base_url(
+                'public/assets/favicon/android-chrome-512x512.png'
+            );
+        }
+
+        $ogUrl = site_url('product-details/' . $id);
 
         return $this->view('products/details', [
             'product'           => $product,
@@ -112,6 +154,12 @@ class ProductDetails extends BaseController
             'attributes'        => $attributes,
             'wowOfferApplied'   => $wowOfferApplied,
             'referralShareUrl'  => $referralShareUrl,
+
+              // Social sharing metadata
+            'og_title'         => $ogTitle,
+            'og_description'   => $ogDescription,
+            'og_image'         => $ogImage,
+            'og_url'           => $ogUrl,
         ]);
     }
 
