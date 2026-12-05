@@ -3,6 +3,7 @@
 <?php
 $isCustomerLoggedIn = session()->get('ajobmart_customer_logged_in');
 $customerName = session()->get('ajobmart_customer_name') ?? 'Customer';
+$referenceStatus = strtolower(trim(session()->get('ajobmart_customer_reference_status') ?? ''));
 
 // Use a default image when the customer has no uploaded profile image.
 $customerImage = session()->get('ajobmart_customer_image')
@@ -209,6 +210,33 @@ if ($isCustomerLoggedIn) {
                     <i class="bi bi-chevron-right"></i>
 
                 </a>
+
+                <?php if ($isCustomerLoggedIn && $referenceStatus === 'approved'): ?>
+
+                <a
+                    href="<?= site_url('my-reference-customers') ?>"
+                    class="aj-profile-option"
+                >
+
+                    <div class="aj-profile-option-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <div class="aj-profile-option-content">
+
+                        <strong>Reference Customers</strong>
+
+                        <span>
+                            View customers referred by you
+                        </span>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            <?php endif; ?>
 
                 
                 <?php if ($isCustomerLoggedIn): ?>

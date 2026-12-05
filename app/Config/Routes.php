@@ -148,6 +148,15 @@ $routes->get('products/search', 'Product::searchResults');
 $routes->get('products/search-data', 'Product::searchData');
 $routes->get('products/search-suggestions', 'Product::searchSuggestions');
 
+$routes->get(
+    'my-reference-customers',
+    'CustomerReference::index'
+);
+
+$routes->get(
+    'my-reference-customers/(:num)/purchases',
+    'CustomerReference::purchases/$1'
+);
 // Homepage section-wise product listing
 $routes->get(
     'products/section/(:segment)',

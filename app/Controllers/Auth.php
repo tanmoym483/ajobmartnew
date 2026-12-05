@@ -423,6 +423,7 @@ public function login()
         'ajobmart_customer_email'     => $user['email'],
         'ajobmart_customer_mobile'    => $user['mobile'],
         'ajobmart_customer_coupon_amount' => $user['total_coupon_amount'],
+        'ajobmart_customer_reference_status' => $user['reference_status'] ?? 'pending',
     ]);
 
     return $this->response->setJSON([
