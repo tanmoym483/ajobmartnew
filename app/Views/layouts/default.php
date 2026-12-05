@@ -29,6 +29,42 @@ if ($isCustomerLoggedIn) {
         name="viewport"
         content="width=device-width, initial-scale=1.0"
     >
+        <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="product">
+
+    <meta property="og:site_name" content="Ajobmart">
+
+    <meta property="og:title"
+        content="<?= esc($og_title ?? 'Ajobmart', 'attr') ?>">
+
+    <meta property="og:description"
+        content="<?= esc($og_description ?? 'Shop online at Ajobmart.', 'attr') ?>">
+
+    <meta property="og:image"
+        content="<?= esc($og_image ?? base_url('public/assets/favicon/android-chrome-512x512.png'), 'attr') ?>">
+
+    <meta property="og:image:secure_url"
+        content="<?= esc($og_image ?? base_url('public/assets/favicon/android-chrome-512x512.png'), 'attr') ?>">
+
+    <meta property="og:image:alt"
+        content="<?= esc($og_title ?? 'Ajobmart Product', 'attr') ?>">
+
+    <meta property="og:image:type" content="image/webp">
+
+    <meta property="og:url"
+        content="<?= esc($og_url ?? current_url(), 'attr') ?>">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+
+    <meta name="twitter:title"
+        content="<?= esc($og_title ?? 'Ajobmart', 'attr') ?>">
+
+    <meta name="twitter:description"
+        content="<?= esc($og_description ?? 'Shop online at Ajobmart.', 'attr') ?>">
+
+    <meta name="twitter:image"
+        content="<?= esc($og_image ?? base_url('public/assets/favicon/android-chrome-512x512.png'), 'attr') ?>">
 
     <title>
         <?= esc($title ?? 'Ajobmart') ?>
