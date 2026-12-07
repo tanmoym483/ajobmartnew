@@ -411,10 +411,55 @@ public function login()
         ]);
     }
 
-    // Regenerate the session ID after successful authentication.
+    // ------------------------------------------
+    // APPLY PENDING PRODUCT REFERRAL AFTER LOGIN
+    // ------------------------------------------
+
+    $pendingReferrerId = (int) $this->session->get(
+        'ajobmart_pending_referrer_id'
+    );
+
+    if (
+        $pendingReferrerId > 0 &&
+        $pendingReferrerId !== (int) $user['id'] &&
+        empty($user['referred_by_customer_id'])
+    ) {
+
+        // Verify that the referrer is active and approved.
+        $referrer = $db->table('ajobmart_users')
+            ->select('id')
+            ->where('id', $pendingReferrerId)
+            ->where('status', 'active')
+            ->where('reference_status', 'approved')
+            ->get()
+            ->getRowArray();
+
+        if ($referrer) {
+
+            // Assign referral only if the customer has no existing referrer.
+            $db->table('ajobmart_users')
+                ->where('id', (int) $user['id'])
+                ->where('referred_by_customer_id', null)
+                ->update([
+                    'referred_by_customer_id' => (int) $referrer['id'],
+                    'updated_at' => date('Y-m-d H:i:s')
+                ]);
+
+            // Update local user data.
+            $user['referred_by_customer_id'] = (int) $referrer['id'];
+        }
+    }
+
+    // Remove pending referral after successful login.
+    $this->session->remove([
+        'ajobmart_pending_referrer_id',
+        'ajobmart_pending_referrer_user_id'
+    ]);
+
+    // Regenerate session ID after successful authentication.
     $this->session->regenerate(true);
 
-    // Create a customer-specific session.
+    // Create customer-specific session.
     $this->session->set([
         'ajobmart_customer_logged_in' => true,
         'ajobmart_customer_db_id'     => (int) $user['id'],
