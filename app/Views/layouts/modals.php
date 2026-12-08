@@ -163,6 +163,32 @@ if ($isCustomerLoggedIn) {
 
                 </a>
 
+                <?php if ($isCustomerLoggedIn): ?>
+
+                <!-- MY PROFILE -->
+                <a
+                    href="<?= site_url('customer-profile') ?>"
+                    class="aj-profile-option"
+                >
+
+                    <div class="aj-profile-option-icon">
+                        <i class="bi bi-person-vcard"></i>
+                    </div>
+
+                    <div class="aj-profile-option-content">
+                        <strong>My Profile</strong>
+
+                        <span>
+                            View and update your personal information
+                        </span>
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            <?php endif; ?>
+
 
                 <a
                     href="javascript:void(0);"

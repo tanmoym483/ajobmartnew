@@ -85,8 +85,8 @@ class OrderModel extends Model
             foreach ($cartItems as $item) {
 
                 $productId = (int) ($item['product_id'] ?? 0);
-                $quantity = (int) ($item['quantity'] ?? 0);
-                $price = (float) ($item['listing_price'] ?? 0);
+                $quantity  = (int) ($item['quantity'] ?? 0);
+                $price     = (float) ($item['listing_price'] ?? 0);
                 $allowance = (float) ($item['shipping_allowance'] ?? 0);
 
                 if (
@@ -98,25 +98,80 @@ class OrderModel extends Model
                     throw new \RuntimeException('Invalid order item.');
                 }
 
+                // Get seller and selling price from the actual product record.
+                $product = $db->table('ajobmart_products')
+                    ->select('id, seller_id, selling_price')
+                    ->where('id', $productId)
+                    ->get()
+                    ->getRowArray();
+
+                if (!$product || (int) $product['seller_id'] <= 0) {
+                    throw new \RuntimeException(
+                        'Product seller information is missing for product ID: ' . $productId
+                    );
+                }
+
+                $sellerId = (int) $product['seller_id'];
+                $sellerEarningPrice = (float) $product['selling_price'];
+
+                if ($sellerEarningPrice < 0) {
+                    throw new \RuntimeException('Invalid seller earning price.');
+                }
+
                 $inserted = $db->table('ajobmart_order_items')
                     ->insert([
-                        'order_id' => $orderId,
-                        'product_id' => $productId,
-                        'product_name' => (string) (
+                        'order_id'                  => $orderId,
+                        'product_id'                => $productId,
+                        'seller_id'                 => $sellerId,
+                        'product_name'              => (string) (
                             $item['product_name'] ?? 'Product'
                         ),
-                        'product_image' => (string) (
+                        'product_image'             => (string) (
                             $item['image_path'] ?? ''
                         ),
-                        'quantity' => $quantity,
-                        'unit_price' => $price,
-                        'unit_shipping_allowance' => $allowance,
-                        'line_total' => round($price * $quantity, 2),
+                        'quantity'                  => $quantity,
+
+                        // Existing customer-facing order price
+                        'unit_price'                => $price,
+                        'unit_shipping_allowance'   => $allowance,
+                        'line_total'                => round($price * $quantity, 2),
+
+                        // Seller earning snapshot
+                        'seller_earning_unit_price' => $sellerEarningPrice,
                     ]);
 
                 if (!$inserted) {
                     throw new \RuntimeException(
                         'Unable to insert order item for product ID: ' . $productId
+                    );
+                }
+            }
+
+            // 2A. CREATE SELLER PAYMENT RECORDS
+            $sellerEarnings = $db->table('ajobmart_order_items')
+                ->select(
+                    'seller_id, SUM(seller_earning_unit_price * quantity) AS payout_amount',
+                    false
+                )
+                ->where('order_id', $orderId)
+                ->groupBy('seller_id')
+                ->get()
+                ->getResultArray();
+
+            foreach ($sellerEarnings as $earning) {
+
+                $db->table('ajobmart_seller_payouts')->insert([
+                    'seller_id'      => (int) $earning['seller_id'],
+                    'order_id'       => $orderId,
+                    'payout_amount'  => round((float) $earning['payout_amount'], 2),
+                    'payment_status' => 'pending',
+                    'created_at'     => date('Y-m-d H:i:s'),
+                    'updated_at'     => date('Y-m-d H:i:s'),
+                ]);
+
+                if ($db->affectedRows() !== 1) {
+                    throw new \RuntimeException(
+                        'Unable to create seller payment record.'
                     );
                 }
             }

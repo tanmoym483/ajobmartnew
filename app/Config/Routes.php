@@ -167,3 +167,14 @@ $routes->get(
     'products/section-data/(:segment)',
     'ProductDetails::sectionProducts/$1'
 );
+
+// Customer Profile
+$routes->get(
+    'customer-profile',
+    'CustomerProfile::index'
+);
+
+$routes->post(
+    'customer-profile/update',
+    'CustomerProfile::update'
+);
