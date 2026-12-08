@@ -274,7 +274,7 @@ window.AJ_CART_CONFIG = {
 
 <script>
 
-    const bannerSwiper = new Swiper('.aj-home-banner-swiper', {
+const bannerSwiper = new Swiper('.aj-home-banner-swiper', {
 
     slidesPerView: 1,
     slidesPerGroup: 1,
@@ -557,8 +557,11 @@ function showLoginPopup() {
 
         if (result.isConfirmed && result.value && result.value.status) {
 
+            const buyNowUrl = window.ajLoginReturnUrl ||
+                sessionStorage.getItem('ajBuyNowReturnUrl');
+
             // Normal login: preserve existing redirect
-            if (window.ajLoginReturnToCart !== true) {
+            if (window.ajLoginReturnToCart !== true && !buyNowUrl) {
                 window.location.href =
                     result.value.redirect || '<?= site_url('/') ?>';
                 return;
@@ -569,22 +572,19 @@ function showLoginPopup() {
                 .then(function () {
 
                     window.ajLoginReturnToCart = false;
+                    window.ajLoginReturnUrl = null;
+                    sessionStorage.removeItem('ajBuyNowReturnUrl');
 
-                    // Continue to checkout
-                    window.location.href = '<?= site_url('checkout') ?>';
+                    window.location.href = buyNowUrl || '<?= site_url('checkout') ?>';
 
                 })
                 .catch(function (error) {
-
                     console.error('Guest cart synchronization:', error);
-
                     Swal.fire({
                         icon: 'error',
                         title: 'Cart Sync Failed',
-                        text: error.message ||
-                            'Unable to save your cart. Please try again.'
+                        text: error.message || 'Unable to save your cart. Please try again.'
                     });
-
                 });
         }
     });

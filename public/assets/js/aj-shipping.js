@@ -1152,6 +1152,19 @@ window.ajRefreshShippingAfterCartChange =
         shippingModal.show();
     }
 
+    function reloadCheckout(address) {
+    const checkout = document.getElementById('ajCheckoutForm');
+    if (!checkout || !address?.id) return false;
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('address_id', address.id);
+    url.searchParams.set('mode', checkout.elements.mode.value);
+    url.searchParams.set('product_id', checkout.elements.product_id.value);
+
+    sessionStorage.setItem('ajSelectedDeliveryAddressId', String(address.id));
+    window.location.replace(url);
+    return true;
+}
     
 async function selectDeliveryAddress(address) {
 
@@ -1164,6 +1177,8 @@ async function selectDeliveryAddress(address) {
     if (!/^\d{6}$/.test(pin)) {
         throw new Error('The selected address has an invalid PIN code.');
     }
+
+    if (reloadCheckout(address)) return;
 
     // Save selected address
     selectedAddress = address;
@@ -1209,11 +1224,20 @@ async function selectDeliveryAddress(address) {
         function openCartAfterAddressSelection() {
 
             // Open cart even when it has no products
-            if (cartElement) {
-                bootstrap.Modal
-                    .getOrCreateInstance(cartElement)
-                    .show();
-            }
+                addressModalElement.addEventListener(
+                'hidden.bs.modal',
+                function openCartAfterAddressSelection() {
+
+                    // Open cart even when it has no products
+                    if (cartElement && !document.getElementById('ajProductCartAction')) {   // 👈 was: if (cartElement) {
+                        bootstrap.Modal
+                            .getOrCreateInstance(cartElement)
+                            .show();
+                    }
+
+                },
+                { once: true }
+            );
 
         },
         { once: true }
@@ -1591,6 +1615,7 @@ window.ajInitializeDeliveryAddress =
                 addingNewAddress = false;
 
                 renderSavedAddressList();
+                if (reloadCheckout(selectedAddress)) return;
                 renderCartDeliveryAddress(selectedAddress);
 
             } else if (!loggedIn) {
@@ -1625,7 +1650,11 @@ window.ajInitializeDeliveryAddress =
                     state: document.getElementById('ajShippingState')?.value.trim() || '',
                     address_line1: document.getElementById('ajShippingAddress1')?.value.trim() || '',
                     address_line2: document.getElementById('ajShippingAddress2')?.value.trim() || '',
-                    landmark: document.getElementById('ajShippingLandmark')?.value.trim() || ''
+                    landmark: document.getElementById('ajShippingLandmark')?.value.trim() || '',
+                    recipient_name: form.elements.recipient_name.value.trim(),
+                    mobile: form.elements.mobile.value.trim(),
+                    address_type: form.elements.address_type.value || 'home',
+
                 })
             );
 
@@ -1694,9 +1723,13 @@ window.ajInitializeDeliveryAddress =
 
 $(document).on('click', '#ajCartCheckout', function (e) {
     e.preventDefault();
+    document.cookie = 'aj_buynow=; path=/; max-age=0';
 
     if (!window.AJ_CART_CONFIG?.loggedIn) {
         window.ajLoginReturnToCart = true;
+
+        window.ajLoginReturnUrl = null;
+        sessionStorage.removeItem('ajBuyNowReturnUrl');
 
         const cartModalElement = document.getElementById('cartModal');
 
@@ -1761,8 +1794,53 @@ if (chargeToggle && chargeDetails) {
 }
 
 
-async function initializeCartPage() {
+async function saveGuestAddressAfterLogin() {
+    let guest = null;
+    try {
+        guest = JSON.parse(localStorage.getItem(GUEST_ADDRESS_KEY));
+    } catch (e) {}
 
+    if (!loggedIn || !guest?.recipient_name || !/^\d{10}$/.test(guest.mobile) ||
+        !guest.address_line1 || !guest.city || !guest.state) {
+        return false;
+    }
+
+    try {
+        const result = await requestJson(endpoints.saveAddress, {
+            method: 'POST',
+            body: JSON.stringify(guest)
+        });
+        localStorage.removeItem(GUEST_ADDRESS_KEY);
+
+        let address = result.address;
+        if (!address) {
+            await loadSavedAddresses();
+            address = savedAddresses.find(a =>
+                String(a.pincode) === guest.pincode &&
+                String(a.address_line1).trim() === guest.address_line1);
+        }
+        if (!address?.id) return false;
+
+        sessionStorage.setItem('ajSelectedDeliveryAddressId', String(address.id));
+
+        const url = new URL(window.location.href);
+        const checkout = document.getElementById('ajCheckoutForm');
+        if (checkout) {
+            url.searchParams.set('mode', checkout.elements.mode.value);
+            url.searchParams.set('product_id', checkout.elements.product_id.value);
+            url.searchParams.set('address_id', address.id);
+        }
+        window.location.replace(url);
+        return true;
+    } catch (error) {
+        console.error('Guest address save failed:', error);
+        return false;
+    }
+}
+
+
+async function initializeCartPage() {
+    if (await saveGuestAddressAfterLogin()) return;
     const isCartPage = !!document.querySelector('.aj-cart-page');
 
     // CART PAGE
@@ -1822,4 +1900,20 @@ if (document.readyState === 'loading') {
 } else {
     initializeCartPage();
 }
+
+window.ajChooseAddress = async function () {
+    try {
+        if (loggedIn) {
+            await loadSavedAddresses();
+            if (savedAddresses.length) {
+                openAddressModal();
+                return;
+            }
+        }
+        await openShippingGate(loggedIn);
+    } catch (error) {
+        alert(error.message || 'Unable to load addresses.');
+    }
+};
 })();
+

@@ -1,3 +1,7 @@
+<?php $modeQuery = $mode === 'buynow'
+    ? '&mode=buynow&product_id=' . (int) $buyNowProductId : ''; ?>
+
+
 <style>
 
 /* CHECKOUT PRICE DETAILS */
@@ -100,36 +104,19 @@
 
     <div class="row g-4">
         <div class="col-lg-7">
-            <div class="card mb-3">
-                <div class="card-header fw-semibold">
-                    <i class="bi bi-geo-alt"></i> Delivery address
-                </div>
-                <div class="card-body">
+            <div class="border rounded p-3 mb-3 bg-white d-flex justify-content-between align-items-center gap-2">
+                <div class="small">
+                    <i class="bi bi-geo-alt-fill text-danger"></i> <strong>Deliver to</strong>
                     <div class="fw-semibold">
-                        <?= esc($address['recipient_name']) ?>
-                    </div>
-                    <div><?= esc($address['mobile']) ?></div>
-                    <div>
-                        <?= esc($address['address_line1']) ?>
-                        <?= esc($address['address_line2'] ?? '') ?>
+                        <?= esc($address['recipient_name']) ?> · <?= esc($address['mobile']) ?>
                     </div>
                     <div>
-                        <?= esc($address['city']) ?>,
-                        <?= esc($address['state']) ?> -
-                        <?= esc($address['pincode']) ?>
+                        <?= esc($address['address_line1']) ?> <?= esc($address['address_line2'] ?? '') ?>,
+                        <?= esc($address['city']) ?>, <?= esc($address['state']) ?> - <?= esc($address['pincode']) ?>
                     </div>
-
-                    <a
-                        class="btn btn-outline-primary btn-sm mt-3"
-                        href="<?= esc(
-                            site_url('checkout') .
-                            '?address_id=' .
-                            (int) $address['id']
-                        ) ?>"
-                    >
-                        Address confirmed
-                    </a>
                 </div>
+                <button type="button" class="btn btn-sm btn-outline-primary"
+                        onclick="window.ajChooseAddress()">Change</button>
             </div>
 
 <div class="card mb-3" id="ajPaymentMethodCard">
@@ -302,7 +289,7 @@
                     Order summary
                 </div>
 
-                <div class="card-body">
+                <div class="card-body" id="ajOrderSummary">
                     <?php foreach ($cartItems as $item): ?>
                         <?php
                             $quantity = (int) $item['quantity'];
@@ -356,9 +343,22 @@
                                     <?= esc($productName) ?>
                                 </div>
 
-                                <small class="text-muted">
-                                    Qty: <?= $quantity ?>
-                                </small>
+                                <?php if ($mode === 'buynow'):
+                                    $step = max(1, (int) $item['min_order_quantity']);
+                                    $stock = (int) $item['stock_quantity']; ?>
+                                    <div class="d-inline-flex align-items-center gap-2 border rounded px-2">
+                                        <button type="button" class="btn btn-sm aj-checkout-qty-btn"
+                                                data-dir="dec" data-product-id="<?= (int) $item['product_id'] ?>"
+                                                data-qty="<?= $quantity ?>" data-step="<?= $step ?>">−</button>
+                                        <span><?= $quantity ?></span>
+                                        <button type="button" class="btn btn-sm aj-checkout-qty-btn"
+                                                data-dir="inc" data-product-id="<?= (int) $item['product_id'] ?>"
+                                                data-qty="<?= $quantity ?>" data-step="<?= $step ?>"
+                                                <?= ($quantity + $step > $stock) ? 'disabled' : '' ?>>+</button>
+                                    </div>
+                                <?php else: ?>
+                                    <small class="text-muted">Qty: <?= $quantity ?></small>
+                                <?php endif; ?>
 
                                 <div class="text-muted small">
                                     ₹<?= number_format($price, 2) ?> each
@@ -498,6 +498,8 @@
 
                         <strong
                             id="ajCheckoutTotal"
+                            data-wow-online="<?= (float) $wowProductDiscount ?>"
+                            data-wow-cod="<?= (float) $wowProductDiscountCod ?>"
                             data-original-total="<?= esc(number_format((float) $finalTotal, 2, '.', '')) ?>"
                             data-subtotal="<?= esc(number_format((float) $subtotal, 2, '.', '')) ?>"
                             data-original-savings="<?= esc(number_format((float) $totalSavings, 2, '.', '')) ?>"
@@ -514,22 +516,17 @@
                         the shipping calculation for your selected PIN code.
                     </div>
 
-                    <form
-                        id="ajCheckoutForm"
-                        method="post"
-                        action="<?= esc(site_url('checkout/place-order')) ?>"
-                    >
+                    <?php if (!empty($shippingError)): ?>
+                        <div class="alert alert-danger small"><?= esc($shippingError) ?></div>
+                    <?php endif; ?>
+
+                    <form id="ajCheckoutForm" method="post" action="<?= esc(site_url('checkout/place-order')) ?>">
                         <?= csrf_field() ?>
-
-                        <input
-                            type="hidden"
-                            name="address_id"
-                            value="<?= (int) $address['id'] ?>"
-                        >
-
-                        <button type="submit" class="btn btn-primary w-100">
-                            Continue to payment
-                        </button>
+                        <input type="hidden" name="address_id" value="<?= (int) $address['id'] ?>">
+                        <input type="hidden" name="mode" value="<?= esc($mode) ?>">
+                        <input type="hidden" name="product_id" value="<?= (int) $buyNowProductId ?>">
+                        <button type="submit" class="btn btn-primary w-100"
+                                <?= !empty($shippingError) ? 'disabled' : '' ?>>Continue to payment</button>
                     </form>
                 </div>
             </div>
@@ -709,6 +706,152 @@ if (checkoutTotal) {
 }
 
 
+document.querySelectorAll('.aj-checkout-qty-btn').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+        const step = Number(btn.dataset.step) || 1;
+        const next = Number(btn.dataset.qty) + (btn.dataset.dir === 'inc' ? step : -step);
+        const remove = next < step;
+
+        if (remove && !confirm('Remove this product from checkout?')) return;
+
+        const cfg = window.AJ_CART_CONFIG;
+        const body = new URLSearchParams({
+            product_id: btn.dataset.productId,
+            quantity: remove ? 0 : next,
+            [cfg.csrfName]: cfg.csrfHash
+        });
+
+        try {
+            const res = await fetch(cfg.updateUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: body
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.status === false) {
+                alert(data.message || 'Unable to update quantity.');
+                return;
+            }
+            remove ? (window.location.href = site_url) : window.location.reload();
+        } catch (e) {
+            alert('Unable to update quantity.');
+        }
+    });
 });
 
+
+});
+
+</script>
+
+<script>
+sessionStorage.setItem('ajSelectedDeliveryAddressId', '<?= (int) $address['id'] ?>');
+
+document.addEventListener('DOMContentLoaded', function () {
+    const onlineRadio = document.getElementById('ajPaymentOnline');
+    const codRadio = document.getElementById('ajPaymentCod');
+    const options = document.getElementById('ajOnlinePaymentOptions');
+    const chevron = document.getElementById('ajOnlinePaymentChevron');
+    const summary = document.getElementById('ajOrderSummary');
+    let busy = false;
+
+    const money = value => '₹' + Number(value).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    function updateAmounts() {
+        const total = document.getElementById('ajCheckoutTotal');
+        const online = Number(total.dataset.wowOnline) || 0;
+        const wow = onlineRadio.checked ? online : Number(total.dataset.wowCod) || 0;
+
+        total.textContent = money(Math.max(0, Number(total.dataset.originalTotal) + online - wow));
+
+        document.getElementById('ajCheckoutTotalSavings').textContent =
+            money(Number(total.dataset.originalSavings) + wow);
+
+        const wowAmount = document.getElementById('ajCheckoutProductWowAmount');
+        if (wowAmount) wowAmount.textContent = '-' + money(wow);
+    }
+
+    function updatePayment() {
+        const isOnline = onlineRadio.checked;
+
+        options.style.display = isOnline ? 'block' : 'none';
+        chevron.classList.toggle('bi-chevron-up', isOnline);
+        chevron.classList.toggle('bi-chevron-down', !isOnline);
+
+        document.querySelectorAll('input[name="payment_gateway"]').forEach(function (radio) {
+            radio.required = isOnline;
+            if (!isOnline) radio.checked = false;
+        });
+
+        updateAmounts();
+    }
+
+    onlineRadio.addEventListener('change', updatePayment);
+    codRadio.addEventListener('change', updatePayment);
+    updatePayment();
+
+    // Works for the new buttons too, after the summary is replaced
+    summary.addEventListener('click', async function (event) {
+        const btn = event.target.closest('.aj-checkout-qty-btn');
+        if (!btn || busy) return;
+
+        const step = Number(btn.dataset.step) || 1;
+        const next = Number(btn.dataset.qty) + (btn.dataset.dir === 'inc' ? step : -step);
+        const remove = next < step;
+
+        if (remove && !confirm('Remove this product from checkout?')) return;
+
+        const cfg = window.AJ_CART_CONFIG;
+        busy = true;
+        summary.style.opacity = '0.5';
+        summary.style.pointerEvents = 'none';
+
+        try {
+            const res = await fetch(cfg.updateUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: new URLSearchParams({
+                    product_id: btn.dataset.productId,
+                    quantity: remove ? 0 : next,
+                    [cfg.csrfName]: cfg.csrfHash
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || data.status === false) {
+                throw new Error(data.message || 'Unable to update quantity.');
+            }
+            if (data.csrfHash) cfg.csrfHash = data.csrfHash;
+
+            if (remove) {
+                window.location.href = site_url;
+                return;
+            }
+
+            // Get the recalculated summary in the background
+            const page = await fetch(window.location.href, { cache: 'no-store' });
+            const doc = new DOMParser().parseFromString(await page.text(), 'text/html');
+            const fresh = doc.getElementById('ajOrderSummary');
+
+            if (!fresh) {
+                window.location.reload();
+                return;
+            }
+
+            summary.innerHTML = fresh.innerHTML;
+            updateAmounts();
+        } catch (error) {
+            alert(error.message || 'Unable to update quantity.');
+        } finally {
+            busy = false;
+            summary.style.opacity = '';
+            summary.style.pointerEvents = '';
+        }
+    });
+});
 </script>

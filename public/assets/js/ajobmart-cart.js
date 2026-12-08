@@ -1178,6 +1178,24 @@ function showCartFloatingMessage(message, type = 'success') {
         }
     }
 
+    function startBuyNowCheckout(productId) {
+        const url = new URL(config.checkoutUrl, window.location.origin);
+        url.searchParams.set('mode', 'buynow');
+        url.searchParams.set('product_id', productId);
+        document.cookie = 'aj_buynow=' + Number(productId) + '; path=/; max-age=900; SameSite=Lax';
+
+        const addressId = sessionStorage.getItem('ajSelectedDeliveryAddressId');
+        if (config.loggedIn && addressId) url.searchParams.set('address_id', addressId);
+
+        if (!config.loggedIn) {
+            window.ajLoginReturnToCart = true;
+            window.ajLoginReturnUrl = url.toString();
+            try { sessionStorage.setItem('ajBuyNowReturnUrl', url.toString()); } catch (e) {}
+            if (typeof window.showLoginPopup === 'function') window.showLoginPopup();
+            return;
+        }
+        window.location.href = url.toString();
+    }
 
     
     function addProduct(productId, wowApplied = null, showWow = false, buyNow = false) {
@@ -1193,10 +1211,8 @@ function showCartFloatingMessage(message, type = 'success') {
 
         // Already exists: don't add again.
         if (findItem(productId)) {
-            showCartFloatingMessage(
-                'This product is already in your cart!',
-                'warning'
-            );
+            if (buyNow) { startBuyNowCheckout(productId); return; }
+            showCartFloatingMessage('This product is already in your cart!', 'warning');
             return;
         }
 
@@ -1231,19 +1247,11 @@ function showCartFloatingMessage(message, type = 'success') {
 
         // Guest cart
         if (!config.loggedIn) {
-
             addGuestProduct(productId, wowApplied);
-
-            if (buyNow) {
-
-                sessionStorage.setItem('ajBuyNowCheckout', '1');
-
-                window.location.href = config.cartUrl;
-
-            }
-
+            if (buyNow) startBuyNowCheckout(productId);
             return;
         }
+
 
         // Logged-in cart
         cartRequestRunning = true;
@@ -1263,12 +1271,9 @@ function showCartFloatingMessage(message, type = 'success') {
             }
 
             // BUY NOW FLOW
+            // BUY NOW FLOW
             if (buyNow) {
-
-                sessionStorage.setItem('ajBuyNowCheckout', '1');
-
-                window.location.href = config.cartUrl;
-
+                startBuyNowCheckout(productId);
                 return;
             }
 
@@ -1299,6 +1304,8 @@ function showCartFloatingMessage(message, type = 'success') {
             cartRequestRunning = false;
         });
     }
+
+    
 
 
     function changeQuantity(productId, direction) {

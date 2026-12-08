@@ -162,4 +162,17 @@ class CartModel extends Model
         return $this->db->transStatus();
     }
 
+    public function removeCustomerProducts(int $customerId, array $productIds): bool
+{
+    $productIds = array_values(array_filter(array_map('intval', $productIds)));
+
+    if ($customerId <= 0 || empty($productIds)) {
+        return false;
+    }
+
+    return (bool) $this->where('customer_id', $customerId)
+        ->whereIn('product_id', $productIds)
+        ->delete();
+}
+
 }

@@ -9,6 +9,8 @@ class Orders extends BaseController
 {
     protected $orderModel;
     protected $db;
+    protected $layout = 'layouts/default_header';
+
 
     public function __construct()
     {

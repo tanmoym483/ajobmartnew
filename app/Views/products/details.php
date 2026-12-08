@@ -68,6 +68,7 @@ $stock = (int) ($product['stock_quantity'] ?? 0);
 $moq = max(1, (int) ($product['min_order_quantity'] ?? 1));
 ?>
 
+
 <?php
 // Get the first available image path for cart registration.
 $cartImagePath = '';
@@ -383,6 +384,15 @@ foreach ($images ?? [] as $cartImage) {
                         <strong><?= esc($product['pack_of']) ?></strong>
                     </div>
                 <?php endif; ?>
+            </div>
+
+            <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center gap-2">
+                <div class="small">
+                    <i class="bi bi-geo-alt-fill text-danger"></i> <strong>Deliver to</strong>
+                    <div id="ajCartPageDeliveryAddress">Select delivery address</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary"
+                        onclick="window.ajChooseAddress()">Change</button>
             </div>
 
             <!-- Keep the existing Ajobmart cart classes. -->

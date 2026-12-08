@@ -36,6 +36,35 @@ class Checkout extends BaseController
     }
 
 
+    private function checkoutContext(): array
+{
+    $mode = $this->request->getVar('mode');
+    $productId = (int) $this->request->getVar('product_id');
+
+    // URL lost the Buy Now details: use the cookie
+    if ($mode === null && $this->request->getGet('address_id') === null) {
+        $productId = (int) $this->request->getCookie('aj_buynow');
+        $mode = $productId > 0 ? 'buynow' : 'cart';
+    }
+
+    return $mode === 'buynow' ? ['buynow', $productId] : ['cart', 0];
+}
+
+private function getCheckoutItems(int $customerId, string $mode, int $productId): array
+{
+    $items = $this->cartModel->getCustomerCart($customerId);
+
+    if ($mode !== 'buynow') {
+        return $items; // cart mode: unchanged
+    }
+
+    return array_values(array_filter(
+        $items,
+        static fn($i) => (int) $i['product_id'] === $productId
+    ));
+}
+
+
     
     public function index()
     {
@@ -49,11 +78,13 @@ class Checkout extends BaseController
                 ->with('error', 'Please log in to continue checkout.');
         }
 
-        $cartItems = $this->cartModel->getCustomerCart($customerId);
+        [$mode, $buyNowProductId] = $this->checkoutContext();
+
+        $cartItems = $this->getCheckoutItems($customerId, $mode, $buyNowProductId);
 
         if (empty($cartItems)) {
-            return redirect()->to(site_url('/'))
-                ->with('error', 'Your cart is empty.');
+            return redirect()->to(site_url('/'))->with('error',
+                $mode === 'buynow' ? 'This product is not available for checkout.' : 'Your cart is empty.');
         }
 
         $addressId = (int) $this->request->getGet('address_id');
@@ -143,8 +174,8 @@ class Checkout extends BaseController
 
         // 4. CALCULATE CASHBACK DISCOUNT
 
-        $couponDiscount = $subtotal >= 100
-            ? min($availableCashback, $subtotal / 6)
+        $couponDiscount = $totalSelling >= 100
+            ? min($availableCashback, $totalSelling / 6)
             : 0;
 
         $remainingCashback = max(
@@ -168,12 +199,27 @@ class Checkout extends BaseController
 
         // Shipping needs to be recalculated for this address.
         // Replace this placeholder with your ShippingModel quote result.
+        $shippingError = null;
         $actualShipping = 0.00;
+        $deliveryFee = max(0, $actualShipping - $includedShipping); // cart mode: as before
 
-        $deliveryFee = max(
-            0,
-            $actualShipping - $includedShipping
-        );
+        if ($mode === 'buynow') {
+            $quote = (new ShippingQuoteService())->calculate($cartItems, (string) $address['pincode']);
+
+            if (!empty($quote['success'])) {
+                $actualShipping = round((float) $quote['total_actual_shipping'], 2);
+                $deliveryFee    = round((float) $quote['total_customer_shipping'], 2);
+            } else {
+                $shippingError = $quote['message'] ?? 'Unable to calculate shipping.';
+            }
+        }
+
+        $addresses = $mode === 'buynow'
+            ? $this->db->table('ajobmart_customer_addresses')
+                ->where('customer_id', $customerId)
+                ->orderBy('is_default', 'DESC')->orderBy('id', 'DESC')
+                ->get()->getResultArray()
+            : [];
 
         $sellingTotal = max(
             0, 
@@ -208,6 +254,10 @@ class Checkout extends BaseController
             'wowEligibleSubtotal' => round($wowEligibleSubtotal, 2),
             'wowProductDiscount' => round($wowProductDiscount, 2),
             'wowProductDiscountCod' => round($wowProductDiscountCod, 2),
+            'mode' => $mode,
+            'buyNowProductId' => $buyNowProductId,
+            'shippingError' => $shippingError,
+            'addresses' => $addresses,
         ]);
     }
 
@@ -253,11 +303,12 @@ public function placeOrder()
     }
 
     // Load the customer's real cart.
-    $cartItems = $this->cartModel->getCustomerCart($customerId);
+    [$mode, $buyNowProductId] = $this->checkoutContext();
+
+    $cartItems = $this->getCheckoutItems($customerId, $mode, $buyNowProductId);
 
     if (empty($cartItems)) {
-        return redirect()->to(site_url('checkout'))
-            ->with('error', 'Your cart is empty.');
+        return redirect()->to(site_url('checkout'))->with('error', 'Nothing to check out.');
     }
 
     // Validate cart quantities and calculate product totals from listing_price.
@@ -391,6 +442,7 @@ public function placeOrder()
 
     $wowEligibleSubtotal = 0.0;
     $productWowDiscount = 0.0;
+    $paymentWowDiscount = 0.0;
 
     foreach ($cartItems as $item) {
 
@@ -423,7 +475,7 @@ public function placeOrder()
 
     // Total WOW discount
     $totalWowDiscount = round(
-        $productWowDiscount + $paymentWowDiscount,
+        $productWowDiscount,
         2
     );
 
@@ -555,8 +607,9 @@ public function placeOrder()
             }
 
             // 3. Clear customer cart
-            $cartCleared = $this->cartModel->clearCustomerCart(
-                $customerId
+            $cartCleared = $this->cartModel->removeCustomerProducts(
+                $customerId,
+                array_column($cartItems, 'product_id')
             );
 
             if (!$cartCleared) {
@@ -857,7 +910,10 @@ public function verifyRazorpayPayment()
 
         // 5. CLEAR CUSTOMER CART
 
-        $cartCleared = $this->cartModel->clearCustomerCart($customerId);
+        $orderProductIds = array_column(
+            $this->orderModel->getOrderItems($internalOrderId), 'product_id'
+        );
+        $cartCleared = $this->cartModel->removeCustomerProducts($customerId, $orderProductIds);
 
         if (
             !$orderUpdated ||
