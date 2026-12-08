@@ -58,7 +58,7 @@ class CustomerReference extends BaseController
                 'oi.order_id = o.id',
                 'left'
             )
-            ->where('o.payment_status', 'paid')
+            ->whereIn('o.payment_status', ['paid', 'pending'])
             ->whereIn(
                 'o.user_id',
                 array_column($referredCustomers, 'id') ?: [0]
