@@ -118,6 +118,7 @@ class CustomerReference extends BaseController
         }
 
         // Get purchased products from paid orders
+                
         $purchases = $db->table('ajobmart_order_items oi')
             ->select("
                 oi.order_id,
@@ -126,18 +127,44 @@ class CustomerReference extends BaseController
                 oi.quantity,
                 oi.unit_price,
                 oi.line_total,
-                o.order_status AS delivery_status,
+
+                COALESCE(
+                    slb.admin_status,
+                    sof.seller_status,
+                    'new'
+                ) AS delivery_status,
+
+                slb.consignment_number,
+                slb.booking_service,
+                slb.updated_at AS shipping_updated_at,
+
                 o.created_at AS order_date
             ")
             ->join(
                 'ajobmart_orders o',
                 'o.id = oi.order_id'
             )
+            ->join(
+                'ajobmart_products p',
+                'p.id = oi.product_id',
+                'left'
+            )
+            ->join(
+                'ajobmart_shipping_label_bookings slb',
+                'slb.order_id = o.id AND slb.seller_id = p.seller_id',
+                'left'
+            )
+            ->join(
+                'ajobmart_seller_order_fulfillments sof',
+                'sof.order_id = o.id AND sof.seller_id = p.seller_id',
+                'left'
+            )
             ->where('o.user_id', (int) $referredCustomerId)
             ->whereIn('o.payment_status', ['paid', 'pending'])
             ->orderBy('o.created_at', 'DESC')
             ->get()
             ->getResultArray();
+
 
         $totalQuantity = 0;
         $totalProductSpend = 0;

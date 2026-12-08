@@ -113,41 +113,55 @@
 
             <?php foreach ($purchases as $index => $item): ?>
 
-                <?php
-                    $status = strtolower(trim($item['delivery_status'] ?? 'pending'));
+                
+            <?php
+            $status = strtolower(trim($item['delivery_status'] ?? 'new'));
 
-                    $statusConfig = [
-                        'pending_payment' => [
-                            'label' => 'Order Placed',
-                            'class' => 'bg-warning text-dark'
-                        ],
-                        'confirmed' => [
-                            'label' => 'Confirmed',
-                            'class' => 'bg-info text-dark'
-                        ],
-                        'processing' => [
-                            'label' => 'Processing',
-                            'class' => 'bg-primary'
-                        ],
-                        'shipped' => [
-                            'label' => 'Shipped',
-                            'class' => 'bg-info text-dark'
-                        ],
-                        'delivered' => [
-                            'label' => 'Delivered',
-                            'class' => 'bg-success'
-                        ],
-                        'cancelled' => [
-                            'label' => 'Cancelled',
-                            'class' => 'bg-danger'
-                        ],
-                    ];
+            $statusConfig = [
+                'new' => [
+                    'label' => 'Order Placed',
+                    'class' => 'bg-warning text-dark'
+                ],
+                'pending_review' => [
+                    'label' => 'Awaiting Approval',
+                    'class' => 'bg-warning text-dark'
+                ],
+                'approved' => [
+                    'label' => 'Approved',
+                    'class' => 'bg-info text-dark'
+                ],
+                'booked' => [
+                    'label' => 'Booked',
+                    'class' => 'bg-primary'
+                ],
+                'processing' => [
+                    'label' => 'Processing',
+                    'class' => 'bg-primary'
+                ],
+                'shipped' => [
+                    'label' => 'Shipped',
+                    'class' => 'bg-info text-dark'
+                ],
+                'delivered' => [
+                    'label' => 'Delivered',
+                    'class' => 'bg-success'
+                ],
+                'rejected' => [
+                    'label' => 'Rejected',
+                    'class' => 'bg-danger'
+                ],
+                'cancelled' => [
+                    'label' => 'Cancelled',
+                    'class' => 'bg-danger'
+                ],
+            ];
 
-                    $statusInfo = $statusConfig[$status] ?? [
-                        'label' => ucfirst(str_replace('_', ' ', $status)),
-                        'class' => 'bg-secondary'
-                    ];
-                ?>
+            $statusInfo = $statusConfig[$status] ?? [
+                'label' => ucfirst(str_replace('_', ' ', $status)),
+                'class' => 'bg-secondary'
+            ];
+            ?>
+
 
                 <tr>
 
@@ -183,6 +197,12 @@
                         <span class="badge rounded-pill <?= esc($statusInfo['class']) ?>">
                             <?= esc($statusInfo['label']) ?>
                         </span>
+
+                        <?php if (!empty($item['consignment_number'])): ?>
+                            <div class="small text-muted mt-1">
+                                CN: <?= esc($item['consignment_number']) ?>
+                            </div>
+                        <?php endif; ?>
                     </td>
 
                     <td>
