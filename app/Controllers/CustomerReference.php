@@ -126,6 +126,7 @@ class CustomerReference extends BaseController
                 oi.quantity,
                 oi.unit_price,
                 oi.line_total,
+                o.order_status AS delivery_status,
                 o.created_at AS order_date
             ")
             ->join(

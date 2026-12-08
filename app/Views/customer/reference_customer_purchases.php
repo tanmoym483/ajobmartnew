@@ -91,91 +91,136 @@
 
             <?php if (!empty($purchases)): ?>
 
-                <div class="table-responsive">
+                
+<div class="table-responsive">
 
-                    <table class="table table-hover align-middle mb-0">
+    <table class="table table-hover align-middle mb-0">
 
-                        <thead class="table-light">
-                            <tr>
-                                <th class="ps-3">#</th>
-                                <th>Order ID</th>
-                                <th>Product</th>
-                                <th>Quantity</th>
-                                <th>Unit Price</th>
-                                <th>Total</th>
-                                <th>Order Date</th>
-                            </tr>
-                        </thead>
+        <thead class="table-light">
+            <tr>
+                <th class="ps-3">#</th>
+                <th>Order ID</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+                <th>Delivery Status</th>
+                <th>Order Date</th>
+            </tr>
+        </thead>
 
-                        <tbody>
+        <tbody>
 
-                            <?php foreach ($purchases as $index => $item): ?>
+            <?php foreach ($purchases as $index => $item): ?>
 
-                                <tr>
+                <?php
+                    $status = strtolower(trim($item['delivery_status'] ?? 'pending'));
 
-                                    <td class="ps-3">
-                                        <?= $index + 1 ?>
-                                    </td>
+                    $statusConfig = [
+                        'pending_payment' => [
+                            'label' => 'Order Placed',
+                            'class' => 'bg-warning text-dark'
+                        ],
+                        'confirmed' => [
+                            'label' => 'Confirmed',
+                            'class' => 'bg-info text-dark'
+                        ],
+                        'processing' => [
+                            'label' => 'Processing',
+                            'class' => 'bg-primary'
+                        ],
+                        'shipped' => [
+                            'label' => 'Shipped',
+                            'class' => 'bg-info text-dark'
+                        ],
+                        'delivered' => [
+                            'label' => 'Delivered',
+                            'class' => 'bg-success'
+                        ],
+                        'cancelled' => [
+                            'label' => 'Cancelled',
+                            'class' => 'bg-danger'
+                        ],
+                    ];
 
-                                    <td>
-                                        #<?= esc($item['order_id']) ?>
-                                    </td>
+                    $statusInfo = $statusConfig[$status] ?? [
+                        'label' => ucfirst(str_replace('_', ' ', $status)),
+                        'class' => 'bg-secondary'
+                    ];
+                ?>
 
-                                    <td>
-                                        <strong>
-                                            <?= esc($item['product_name']) ?>
-                                        </strong>
-                                    </td>
+                <tr>
 
-                                    <td>
-                                        <?= number_format($item['quantity']) ?>
-                                    </td>
+                    <td class="ps-3">
+                        <?= $index + 1 ?>
+                    </td>
 
-                                    <td>
-                                        ₹<?= number_format($item['unit_price'], 2) ?>
-                                    </td>
+                    <td>
+                        #<?= esc($item['order_id']) ?>
+                    </td>
 
-                                    <td>
-                                        <strong>
-                                            ₹<?= number_format($item['line_total'], 2) ?>
-                                        </strong>
-                                    </td>
+                    <td>
+                        <strong>
+                            <?= esc($item['product_name']) ?>
+                        </strong>
+                    </td>
 
-                                    <td>
-                                        <?= !empty($item['order_date'])
-                                            ? date('d M Y', strtotime($item['order_date']))
-                                            : '-' ?>
-                                    </td>
+                    <td>
+                        <?= number_format($item['quantity']) ?>
+                    </td>
 
-                                </tr>
+                    <td>
+                        ₹<?= number_format($item['unit_price'], 2) ?>
+                    </td>
 
-                            <?php endforeach; ?>
+                    <td>
+                        <strong>
+                            ₹<?= number_format($item['line_total'], 2) ?>
+                        </strong>
+                    </td>
 
-                        </tbody>
+                    <td>
+                        <span class="badge rounded-pill <?= esc($statusInfo['class']) ?>">
+                            <?= esc($statusInfo['label']) ?>
+                        </span>
+                    </td>
 
-                        <tfoot class="table-light">
-                            <tr>
-                                <th colspan="3" class="text-end">
-                                    Total
-                                </th>
+                    <td>
+                        <?= !empty($item['order_date'])
+                            ? date('d M Y', strtotime($item['order_date']))
+                            : '-' ?>
+                    </td>
 
-                                <th>
-                                    <?= number_format($totalQuantity) ?>
-                                </th>
+                </tr>
 
-                                <th></th>
+            <?php endforeach; ?>
 
-                                <th>
-                                    ₹<?= number_format($totalProductSpend, 2) ?>
-                                </th>
+        </tbody>
 
-                                <th></th>
-                            </tr>
-                        </tfoot>
+        <tfoot class="table-light">
+            <tr>
+                <th colspan="3" class="text-end">
+                    Total
+                </th>
 
-                    </table>
+                <th>
+                    <?= number_format($totalQuantity) ?>
+                </th>
 
-                </div>
+                <th></th>
+
+                <th>
+                    ₹<?= number_format($totalProductSpend, 2) ?>
+                </th>
+
+                <th colspan="2"></th>
+            </tr>
+        </tfoot>
+
+    </table>
+
+</div>
+
 
             <?php else: ?>
 
