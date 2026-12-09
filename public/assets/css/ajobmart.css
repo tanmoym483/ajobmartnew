@@ -7316,3 +7316,38 @@ input {
     border: none;
     box-shadow: none;
 } */
+
+/* =========================================
+   GLOBAL MODAL LAYERING
+   Keep every modal above header and navigation
+========================================= */
+
+/* Bootstrap modal backdrop */
+.modal-backdrop {
+    z-index: 19990 !important;
+}
+
+/* Bootstrap modal */
+.modal {
+    z-index: 20000 !important;
+}
+
+/* Ensure modal content remains visible */
+.modal-dialog {
+    position: relative;
+    z-index: 20001 !important;
+}
+
+/* SweetAlert2 above navigation and Bootstrap modals */
+.swal2-container {
+    z-index: 30000 !important;
+}
+
+/* Navigation must not cover global modals */
+.aj-sticky-header {
+    z-index: 1000;
+}
+
+.aj-header-top {
+    z-index: 900;
+}
