@@ -471,6 +471,9 @@ public function login()
         'ajobmart_customer_reference_status' => $user['reference_status'] ?? 'pending',
     ]);
 
+    // Keep customer logged in across browser sessions.
+    $this->createCustomerRememberToken((int) $user['id']);
+
     return $this->response->setJSON([
         'status'   => true,
         'message'  => 'Login successful.',
@@ -697,6 +700,19 @@ public function resetPassword()
         ]);
     }
 
+    // Revoke all remembered devices after password change.
+    $resetUser = $db->table('ajobmart_users')
+        ->select('id')
+        ->where('email', $email)
+        ->get()
+        ->getRowArray();
+
+    if ($resetUser) {
+        $db->table('ajobmart_customer_remember_tokens')
+            ->where('customer_id', (int) $resetUser['id'])
+            ->delete();
+    }
+
     // Remove reset authorization after successful password change.
     $this->session->remove([
         'ajobmart_password_reset_email',
@@ -713,6 +729,10 @@ public function resetPassword()
 
     public function customerLogout()
     {
+        // Revoke the remember token for this browser/device.
+        $this->removeCustomerRememberToken();
+
+        // Remove customer authentication session.
         $this->session->remove([
             'ajobmart_customer_logged_in',
             'ajobmart_customer_db_id',
@@ -720,9 +740,79 @@ public function resetPassword()
             'ajobmart_customer_name',
             'ajobmart_customer_email',
             'ajobmart_customer_mobile',
+            'ajobmart_customer_image',
             'ajobmart_customer_coupon_amount',
+            'ajobmart_customer_reference_status',
         ]);
 
-        return redirect()->to(site_url('/'));
+        return $this->response->redirect(site_url('/'));
+    }
+
+    /**
+     * Create a persistent remember-me token for this customer.
+     */
+    private function createCustomerRememberToken(int $customerId): void
+    {
+        $db = \Config\Database::connect();
+
+        // Random selector and secret validator.
+        $selector  = bin2hex(random_bytes(16));
+        $validator = bin2hex(random_bytes(32));
+
+        $expiresAt = date('Y-m-d H:i:s', time() + (365 * 24 * 60 * 60));
+
+        $inserted = $db->table('ajobmart_customer_remember_tokens')->insert([
+            'customer_id' => $customerId,
+            'selector'    => $selector,
+            'token_hash'  => hash('sha256', $validator),
+            'expires_at'  => $expiresAt,
+            'created_at'  => date('Y-m-d H:i:s'),
+        ]);
+
+        if (!$inserted) {
+            log_message('error', 'Unable to create customer remember token.');
+            return;
+        }
+
+        // Persistent cookie: selector:validator
+        $cookieValue = $selector . ':' . $validator;
+
+        $this->response->setCookie(
+            'ajobmart_remember',
+            $cookieValue,
+            365 * 24 * 60 * 60,
+            '',
+            '/',
+            '',
+            $this->request->isSecure(),
+            true,
+            'Lax'
+        );
+    }
+
+
+    /**
+     * Remove the current device's remember token.
+     */
+    private function removeCustomerRememberToken(): void
+    {
+        $cookie = (string) $this->request->getCookie('ajobmart_remember');
+
+        if ($cookie !== '') {
+            $parts = explode(':', $cookie, 2);
+
+            if (count($parts) === 2) {
+                $selector = $parts[0];
+
+                if (preg_match('/^[a-f0-9]{32}$/', $selector)) {
+                    \Config\Database::connect()
+                        ->table('ajobmart_customer_remember_tokens')
+                        ->where('selector', $selector)
+                        ->delete();
+                }
+            }
+        }
+
+        $this->response->deleteCookie('ajobmart_remember', '', '/', '');
     }
 }
