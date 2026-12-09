@@ -459,6 +459,11 @@ public function login()
     // Regenerate session ID after successful authentication.
     $this->session->regenerate(true);
 
+    $customerImageUrl = !empty($user['profile_image'])
+            ? site_url('shared-images/' . ltrim($user['profile_image'], '/'))
+            : base_url('assets/images/default-user.png');
+
+
     // Create customer-specific session.
     $this->session->set([
         'ajobmart_customer_logged_in' => true,
@@ -469,6 +474,8 @@ public function login()
         'ajobmart_customer_mobile'    => $user['mobile'],
         'ajobmart_customer_coupon_amount' => $user['total_coupon_amount'],
         'ajobmart_customer_reference_status' => $user['reference_status'] ?? 'pending',
+        'ajobmart_customer_image'      => $customerImageUrl,
+
     ]);
 
     // Keep customer logged in across browser sessions.
