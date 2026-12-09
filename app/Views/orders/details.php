@@ -81,6 +81,29 @@ $requestStatus = $cancellationRequest['request_status'] ?? null;
 
     </div>
 
+    <?php if (strtolower($order['order_status'] ?? '') === 'delivered'): ?>
+
+    <div class="aj-detail-card mb-3 d-flex justify-content-between
+                align-items-center flex-wrap gap-2">
+
+        <div>
+            <strong>Order Invoice</strong>
+            <div class="small text-muted">
+                Your invoice is now available.
+            </div>
+        </div>
+
+        <a href="<?= site_url('my-orders/' . (int) $order['id'] . '/invoice') ?>"
+           class="btn btn-outline-primary"
+           target="_blank">
+            <i class="bi bi-file-earmark-pdf me-1"></i>
+            Download Invoice
+        </a>
+
+    </div>
+
+<?php endif; ?>
+
     <!-- ORDERED PRODUCTS -->
     <div class="aj-detail-card mb-3">
 
@@ -350,10 +373,33 @@ $requestStatus = $cancellationRequest['request_status'] ?? null;
                         <span><?= esc($fulfillment['courier_name'] ?? '-') ?></span>
                     </div>
 
+                    
                     <div class="aj-price-row">
                         <span>Tracking number</span>
-                        <span><?= esc($fulfillment['tracking_number'] ?? 'Not available') ?></span>
+
+                        <span class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+
+                            <strong>
+                                <?= esc($fulfillment['tracking_number'] ?? 'Not available') ?>
+                            </strong>
+
+                            <?php if (!empty($fulfillment['tracking_number'])): ?>
+
+                                <a
+                                    href="https://www.indiapost.gov.in/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="btn btn-outline-primary btn-sm"
+                                >
+                                    <i class="bi bi-geo-alt me-1"></i>
+                                    Track
+                                </a>
+
+                            <?php endif; ?>
+
+                        </span>
                     </div>
+
 
                     <?php if (!empty($fulfillment['shipped_at'])): ?>
                         <div class="small text-muted">

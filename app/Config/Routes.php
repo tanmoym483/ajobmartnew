@@ -178,3 +178,8 @@ $routes->post(
     'customer-profile/update',
     'CustomerProfile::update'
 );
+
+$routes->get(
+    'my-orders/(:num)/invoice',
+    'Orders::invoice/$1'
+);

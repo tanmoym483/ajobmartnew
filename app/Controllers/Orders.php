@@ -4,6 +4,8 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use App\Models\OrderModel;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 class Orders extends BaseController
 {
@@ -263,5 +265,79 @@ class Orders extends BaseController
             ->orderBy('id', 'DESC')
             ->get()
             ->getRowArray();
+    }
+
+    /**
+     * Download customer order invoice PDF.
+     */
+    public function invoice($orderId)
+    {
+        $customerId = $this->requireCustomer();
+
+        if ($customerId instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $customerId;
+        }
+
+        $orderId = (int) $orderId;
+
+        // Verify that this order belongs to the logged-in customer.
+        $order = $this->orderModel->getCustomerOrder(
+            $orderId,
+            $customerId
+        );
+
+        if (!$order) {
+            return redirect()->to(site_url('my-orders'))
+                ->with('error', 'Order not found.');
+        }
+
+        $items = $this->orderModel->getOrderItems($orderId);
+
+        $address = $this->db->table('ajobmart_customer_addresses')
+            ->where('id', (int) $order['address_id'])
+            ->where('customer_id', $customerId)
+            ->get()
+            ->getRowArray();
+
+        // Stable invoice number for this order.
+        $invoiceNumber = 'AJM-INV-' . date(
+            'Ym',
+            strtotime($order['created_at'] ?? 'now')
+        ) . '-' . str_pad((string) $orderId, 6, '0', STR_PAD_LEFT);
+
+        $data = [
+            'order'          => $order,
+            'items'          => $items,
+            'address'        => $address,
+            'invoiceNumber'  => $invoiceNumber,
+            'invoiceDate'    => date('d-m-Y'),
+            'businessName'   => 'Stox Biniyog',
+            'gstin'          => '',
+            'isGstVerified'  => false,
+        ];
+
+        // Render standalone invoice HTML without the website layout.
+        $html = view('orders/invoice_pdf', $data);
+
+        $options = new Options();
+        $options->set('isRemoteEnabled', true);
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('defaultFont', 'DejaVu Sans');
+
+        $dompdf = new Dompdf($options);
+
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        $filename = $invoiceNumber . '.pdf';
+
+        return $this->response
+            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader(
+                'Content-Disposition',
+                'attachment; filename="' . $filename . '"'
+            )
+            ->setBody($dompdf->output());
     }
 }
