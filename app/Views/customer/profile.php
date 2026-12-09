@@ -92,6 +92,110 @@ $referenceStatus = strtolower($customer['reference_status'] ?? 'pending');
         height: 72px;
     }
 }
+
+
+/* PROFILE PHOTO */
+
+.aj-profile-photo-wrapper {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+}
+
+.aj-profile-avatar {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #f1f1f1;
+    transition: transform .2s ease;
+}
+
+.aj-profile-zoom-trigger:hover {
+    transform: scale(1.04);
+}
+
+.aj-profile-edit-icon {
+    position: absolute;
+    right: 0;
+    bottom: 2px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #f28c28;
+    color: #fff;
+    border: 3px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 7px rgba(0,0,0,.18);
+    z-index: 2;
+}
+
+.aj-profile-edit-icon:hover {
+    background: #df7717;
+}
+
+/* EDIT MODAL */
+
+.aj-profile-modal-image {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #eee;
+}
+
+.aj-profile-upload-box {
+    border: 2px dashed #ddd;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    background: #fafafa;
+}
+
+.aj-profile-upload-box:hover {
+    border-color: #f28c28;
+}
+
+.aj-profile-modal-save {
+    background: #f28c28;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 22px;
+    font-weight: 600;
+}
+
+.aj-profile-modal-save:hover {
+    background: #df7717;
+    color: white;
+}
+
+/* ZOOM MODAL */
+
+.aj-profile-zoom-image {
+    width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+@media(max-width:576px) {
+    .aj-profile-photo-wrapper,
+    .aj-profile-avatar {
+        width: 80px;
+        height: 80px;
+    }
+
+    .aj-profile-edit-icon {
+        width: 30px;
+        height: 30px;
+    }
+}
+
 </style>
 
 <div class="aj-profile-page">
@@ -130,56 +234,40 @@ $referenceStatus = strtolower($customer['reference_status'] ?? 'pending');
     <?php endif; ?>
 
     <!-- PROFILE HEADER -->
+        
+    
+
     <div class="aj-profile-card">
 
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
 
-            <?php
-                $customerImage = $customer['profile_image'] ?? '';
+            <!-- PROFILE IMAGE -->
+            <div class="aj-profile-photo-wrapper">
 
-                $customerImageUrl = !empty($customerImage)
-                    ? site_url('shared-images/' . ltrim($customerImage, '/'))
-                    : base_url('assets/images/default-user.png');
-                ?>
+                <img
+                    src="<?= esc($customerImageUrl, 'attr') ?>"
+                    alt="Profile Photo"
+                    id="ajProfileImagePreview"
+                    class="aj-profile-avatar aj-profile-zoom-trigger"
+                    data-bs-toggle="modal"
+                    data-bs-target="#ajProfileZoomModal"
+                    style="cursor:zoom-in;"
+                >
 
-                <div class="text-center mb-4">
+                <!-- EDIT PENCIL -->
+                <button
+                    type="button"
+                    class="aj-profile-edit-icon"
+                    data-bs-toggle="modal"
+                    data-bs-target="#ajProfileEditModal"
+                    aria-label="Edit profile photo"
+                >
+                    <i class="bi bi-pencil-fill"></i>
+                </button>
 
-                    <img
-                        src="<?= esc($customerImageUrl, 'attr') ?>"
-                        alt="Profile Photo"
-                        id="ajProfileImagePreview"
-                        class="rounded-circle border"
-                        style="width:110px;height:110px;object-fit:cover;"
-                    >
+            </div>
 
-                    <form
-                        action="<?= site_url('customer-profile/update') ?>"
-                        method="post"
-                        enctype="multipart/form-data"
-                        class="mt-3"
-                    >
-                        <?= csrf_field() ?>
-
-                        <input
-                            type="file"
-                            name="profile_image"
-                            id="ajProfileImageInput"
-                            class="form-control"
-                            accept="image/jpeg,image/png,image/webp"
-                        >
-
-                        <small class="text-muted d-block mt-2">
-                            JPG, PNG or WebP. Maximum size: 5 MB.
-                        </small>
-
-                        <button type="submit" class="btn btn-warning mt-3">
-                            <i class="bi bi-camera me-1"></i>
-                            Update Profile Photo
-                        </button>
-                    </form>
-
-                </div>
-
+            <!-- CUSTOMER DETAILS -->
             <div>
                 <h5 class="fw-bold mb-1">
                     <?= esc($customer['name'] ?? 'Customer') ?>
@@ -198,6 +286,7 @@ $referenceStatus = strtolower($customer['reference_status'] ?? 'pending');
         </div>
 
     </div>
+
 
     <!-- PERSONAL INFORMATION -->
     <div class="aj-profile-card">
@@ -398,29 +487,218 @@ $referenceStatus = strtolower($customer['reference_status'] ?? 'pending');
 </div>
 
 
+<!-- EDIT PROFILE PHOTO MODAL -->
+
+<div class="modal fade" id="ajProfileEditModal" tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 rounded-4">
+
+            <div class="modal-header border-0">
+
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-camera text-warning me-2"></i>
+                    Edit Profile Photo
+                </h5>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <form
+                action="<?= site_url('customer-profile/update') ?>"
+                method="post"
+                enctype="multipart/form-data"
+                id="ajProfileImageForm"
+            >
+
+                <?= csrf_field() ?>
+
+                <div class="modal-body text-center">
+
+                    <img
+                        src="<?= esc($customerImageUrl, 'attr') ?>"
+                        id="ajProfileModalPreview"
+                        class="aj-profile-modal-image mb-4"
+                        alt="Preview"
+                    >
+
+                    <div class="aj-profile-upload-box">
+
+                        <i class="bi bi-cloud-arrow-up fs-1 text-warning"></i>
+
+                        <p class="fw-semibold mt-2 mb-2">
+                            Choose your profile photo
+                        </p>
+
+                        <input
+                            type="file"
+                            name="profile_image"
+                            id="ajProfileImageInput"
+                            class="form-control"
+                            accept="image/jpeg,image/png,image/webp"
+                            required
+                        >
+
+                        <small class="text-muted d-block mt-2">
+                            JPG, PNG or WebP. Maximum size: 5 MB.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-0">
+
+                    <button type="button"
+                            class="btn btn-light border"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="aj-profile-modal-save">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Photo
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PROFILE PHOTO ZOOM MODAL -->
+
+<div class="modal fade" id="ajProfileZoomModal" tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content bg-dark border-0 rounded-4">
+
+            <div class="modal-header border-0">
+
+                <h6 class="text-white mb-0">
+                    Profile Photo
+                </h6>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body text-center pt-0">
+
+                <img
+                    src="<?= esc($customerImageUrl, 'attr') ?>"
+                    id="ajProfileZoomImage"
+                    class="aj-profile-zoom-image"
+                    alt="Profile Photo"
+                >
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
 <script>
+
 document.addEventListener('DOMContentLoaded', function () {
 
     const input = document.getElementById('ajProfileImageInput');
-    const preview = document.getElementById('ajProfileImagePreview');
 
-    if (!input || !preview) return;
+    const mainPreview = document.getElementById('ajProfileImagePreview');
 
+    const modalPreview = document.getElementById('ajProfileModalPreview');
+
+    const zoomImage = document.getElementById('ajProfileZoomImage');
+
+    const editModal = document.getElementById('ajProfileEditModal');
+
+    if (!input || !mainPreview || !modalPreview || !zoomImage) {
+        return;
+    }
+
+    let currentObjectUrl = null;
+
+    // IMAGE SELECTION AND PREVIEW
     input.addEventListener('change', function () {
 
         const file = this.files[0];
 
         if (!file) return;
 
-        if (!file.type.startsWith('image/')) {
-            alert('Please select a valid image.');
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert('Please select a JPG, PNG or WebP image.');
             this.value = '';
             return;
         }
 
-        preview.src = URL.createObjectURL(file);
+        // Maximum 5 MB
+        if (file.size > 5 * 1024 * 1024) {
+            alert('Image size must not exceed 5 MB.');
+            this.value = '';
+            return;
+        }
+
+        if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+        }
+
+        currentObjectUrl = URL.createObjectURL(file);
+
+        modalPreview.src = currentObjectUrl;
+        mainPreview.src = currentObjectUrl;
+        zoomImage.src = currentObjectUrl;
+
+    });
+
+    // OPEN ZOOM WITH CURRENT IMAGE
+    mainPreview.addEventListener('click', function () {
+        zoomImage.src = mainPreview.src;
+    });
+
+    // RESET PREVIEW IF USER CANCELS EDITING
+    if (editModal) {
+
+        editModal.addEventListener('hidden.bs.modal', function () {
+
+            if (!input.value) {
+                modalPreview.src = mainPreview.src;
+            }
+
+        });
+
+    }
+
+    // CLEANUP TEMPORARY IMAGE
+    window.addEventListener('beforeunload', function () {
+
+        if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+        }
+
     });
 
 });
+
 </script>

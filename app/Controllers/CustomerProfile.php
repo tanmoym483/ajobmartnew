@@ -17,6 +17,7 @@ class CustomerProfile extends BaseController
     /**
      * CUSTOMER PROFILE PAGE
      */
+    
     public function index()
     {
         if (!$this->session->get('ajobmart_customer_logged_in')) {
@@ -31,12 +32,6 @@ class CustomerProfile extends BaseController
             ->where('id', $customerId)
             ->get()
             ->getRowArray();
-        
-        $customerImage = !empty($customer['profile_image'])
-            ? site_url('shared-images/' . ltrim($customer['profile_image'], '/'))
-            : base_url('assets/images/default-user.png');
-
-        $this->session->set('ajobmart_customer_image', $customerImage);
 
         if (!$customer) {
             $this->session->remove([
@@ -48,16 +43,28 @@ class CustomerProfile extends BaseController
                 'ajobmart_customer_mobile',
                 'ajobmart_customer_coupon_amount',
                 'ajobmart_customer_reference_status',
+                'ajobmart_customer_image',
             ]);
 
             return redirect()->to(site_url('/'));
         }
 
+        $customerImageUrl = !empty($customer['profile_image'])
+            ? site_url('shared-images/' . ltrim($customer['profile_image'], '/'))
+            : base_url('assets/images/default-user.png');
+
+        $this->session->set(
+            'ajobmart_customer_image',
+            $customerImageUrl
+        );
+
         return $this->view('customer/profile', [
-            'title'    => 'My Profile',
-            'customer' => $customer,
+            'title'            => 'My Profile',
+            'customer'         => $customer,
+            'customerImageUrl' => $customerImageUrl,
         ]);
     }
+
 
     /**
      * UPDATE CUSTOMER PROFILE
