@@ -244,6 +244,25 @@ window.AJ_CART_CONFIG = {
     csrfHeader: 'X-CSRF-TOKEN'
 };
 </script>
+<script>
+window.AJOBMART_CONFIG = <?= json_encode([
+    'csrfName' => csrf_token(),
+    'csrfHash' => csrf_hash(),
+
+    'urls' => [
+        'login'                   => site_url('auth/login'),
+        'home'                    => site_url('/'),
+        'checkout'                => site_url('checkout'),
+        'sendForgotPasswordOtp'   => site_url('auth/sendForgotPasswordOtp'),
+        'verifyForgotPasswordOtp' => site_url('auth/verifyForgotPasswordOtp'),
+        'resetPassword'           => site_url('auth/resetPassword'),
+        'syncGuestCart'           => site_url('cart/sync-guest'),
+        'sendRegistrationOtp'     => site_url('auth/sendRegistrationOtp'),
+        'verifyRegistrationOtp'   => site_url('auth/verifyRegistrationOtp'),
+        'register'                => site_url('auth/register'),
+    ]
+], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
+</script>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -260,3 +279,7 @@ window.AJ_CART_CONFIG = {
 <script src="<?= base_url('public/assets/js/aj-google-maps.js') ?>"></script>
 <script src="<?= base_url('public/assets/js/headerbackground.js') ?>"></script>
 
+<script src="<?= base_url('public/assets/js/ajobmart-common.js') ?>"></script>
+
+</body>
+</html>
