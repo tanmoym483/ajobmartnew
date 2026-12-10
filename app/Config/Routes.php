@@ -183,3 +183,6 @@ $routes->get(
     'my-orders/(:num)/invoice',
     'Orders::invoice/$1'
 );
+
+$routes->get('order/qr/(:segment)', 'OrderQr::details/$1');
+

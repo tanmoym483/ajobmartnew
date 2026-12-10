@@ -42,6 +42,7 @@ class OrderModel extends Model
         'razorpay_payment_id',
         'stock_deducted',
         'stock_restored',
+        'qr_token',
     ];
 
     protected $useTimestamps = true;

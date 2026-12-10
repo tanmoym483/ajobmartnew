@@ -501,6 +501,8 @@ public function placeOrder()
     $orderNumber = 'AJM-' . date('Ymd') . '-'
         . strtoupper(bin2hex(random_bytes(4)));
 
+    // Generate permanent, secure QR token for this order.
+    $qrToken = bin2hex(random_bytes(32));
 
     // ------------------------------------------
     // GET CUSTOMER'S PERMANENT REFERRER
@@ -553,6 +555,7 @@ public function placeOrder()
         'product_wow_discount' => $productWowDiscount,
         'payment_wow_discount' => $paymentWowDiscount,
         'wow_discount_rate' => $wowDiscountRate,
+        'qr_token' => $qrToken,
     ];
 
     // echo '<pre>'; print_r($shippingResult['seller_shipments']); die;
