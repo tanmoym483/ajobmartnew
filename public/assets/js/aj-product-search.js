@@ -199,15 +199,19 @@
     }
 
     // Open modal when typing in header.
-    headerInput.addEventListener('input', function () {
+    // Open search modal immediately when header search is clicked.
+headerInput.addEventListener('click', function () {
+    modalInput.value = headerInput.value;
+    searchModal.show();
+});
+
+// Also support keyboard focus.
+headerInput.addEventListener('focus', function () {
+    if (!modalElement.classList.contains('show')) {
         modalInput.value = headerInput.value;
-
-        if (!modalElement.classList.contains('show')) {
-            searchModal.show();
-        }
-
-        scheduleSearch(modalInput.value);
-    });
+        searchModal.show();
+    }
+});
 
     // Submit header search.
     const searchForm = document.getElementById('ajSearchForm');
@@ -230,14 +234,27 @@
 
     // Modal opened: hide header search and focus modal search.
 modalElement.addEventListener('shown.bs.modal', function () {
+
     document.body.classList.add('aj-search-modal-open');
 
     modalInput.value = headerInput.value;
+
+    // Focus the modal search field.
     modalInput.focus();
+
+    // Search automatically if the header already contained text.
+    if (modalInput.value.trim().length >= 2) {
+        scheduleSearch(modalInput.value);
+    } else {
+        statusElement.textContent = 'Enter a product name to search.';
+        showMessage('Search for products, brands or categories.');
+    }
+
 });
 
 // Modal closed: restore header search.
 modalElement.addEventListener('hidden.bs.modal', function () {
+
     document.body.classList.remove('aj-search-modal-open');
 
     headerInput.value = modalInput.value;
@@ -250,6 +267,7 @@ modalElement.addEventListener('hidden.bs.modal', function () {
     }
 
     searchSequence++;
+
 });
 
     modalElement.addEventListener('hidden.bs.modal', function () {
