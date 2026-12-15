@@ -194,3 +194,14 @@ body.aj-search-modal-open #ajSearchForm {
 body.aj-search-modal-open #ajSearchForm {
     pointer-events: none;
 }
+
+/* Product MRP with strikethrough */
+.aj-search-result-mrp {
+    margin-left: 8px;
+    color: #888;
+    font-size: 12px;
+    font-weight: 400;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: #888;
+}
