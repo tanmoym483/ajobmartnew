@@ -765,7 +765,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             data-product-id="${id}"
                             data-wow-offer-applied="0">
 
-                        <span>Add to Cart</span>
+                        <span>Add</span>
                         <i class="bi bi-cart-plus"></i>
 
                     </button>

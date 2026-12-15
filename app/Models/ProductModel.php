@@ -224,6 +224,7 @@ class ProductModel extends Model
     {
         return $this->db->table('ajobmart_categories')
             ->select('id, name, slug')
+            ->where('status', 'active')
             ->orderBy('name', 'ASC')
             ->get()
             ->getResultArray();
