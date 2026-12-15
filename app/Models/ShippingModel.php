@@ -85,16 +85,20 @@ class ShippingModel extends Model
         $originState = trim((string) ($origin['state_code'] ?? ''));
         $destinationState = trim((string) ($destination['state_code'] ?? ''));
 
-        if ($originState === '' || $destinationState === '') {
+        if ($originState === '') {
             $originState = trim((string) ($origin['state_name'] ?? ''));
+        }
+
+        if ($destinationState === '') {
             $destinationState = trim((string) ($destination['state_name'] ?? ''));
         }
 
-        if (
-            $originState !== '' &&
-            $destinationState !== '' &&
-            strcasecmp($originState, $destinationState) === 0
-        ) {
+        // Do not guess a zone when state information is missing.
+        if ($originState === '' || $destinationState === '') {
+            return null;
+        }
+
+        if (strcasecmp($originState, $destinationState) === 0) {
             return 'WITHIN_STATE';
         }
 

@@ -20,7 +20,7 @@
 
 
     <a
-        href="#categories"
+        href="<?= site_url('categories') ?>"
         class="aj-mobile-nav-item"
     >
 

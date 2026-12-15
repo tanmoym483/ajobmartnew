@@ -334,4 +334,14 @@ private function captureProductReferral(): void
 }
 
 
+public function categoryListing()
+{
+    $categories = $this->productModel->getCustomerCategories();
+
+    return $this->view('products/category-listing', [
+        'categories' => $categories,
+    ]);
+}
+
+
 }

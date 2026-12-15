@@ -199,9 +199,32 @@ private function getCheckoutItems(int $customerId, string $mode, int $productId)
 
         // Shipping needs to be recalculated for this address.
         // Replace this placeholder with your ShippingModel quote result.
+        // Calculate shipping for BOTH Cart and Buy Now.
         $shippingError = null;
         $actualShipping = 0.00;
-        $deliveryFee = max(0, $actualShipping - $includedShipping); // cart mode: as before
+        $deliveryFee = 0.00;
+
+        $shippingResult = (new ShippingQuoteService())->calculate(
+            $cartItems,
+            (string) $address['pincode']
+        );
+
+        if (!empty($shippingResult['success'])) {
+
+            $actualShipping = round(
+                (float) ($shippingResult['total_actual_shipping'] ?? 0),
+                2
+            );
+
+            $deliveryFee = round(
+                (float) ($shippingResult['total_customer_shipping'] ?? 0),
+                2
+            );
+
+        } else {
+            $shippingError = $shippingResult['message']
+                ?? 'Shipping arrangements are pending confirmation.';
+        }
 
         if ($mode === 'buynow') {
             $quote = (new ShippingQuoteService())->calculate($cartItems, (string) $address['pincode']);
@@ -387,24 +410,36 @@ public function placeOrder()
         (string) $address['pincode']
     );
 
-
+    // Invalid destination or invalid checkout input must still be rejected.
     if (empty($shippingResult['success'])) {
         return redirect()->back()
             ->with(
                 'error',
-                $shippingResult['message'] ?? 'Unable to calculate shipping.'
+                $shippingResult['message'] ?? 'Invalid delivery address.'
             );
     }
 
+    // A pending-review shipment has no confirmed courier cost.
+    // Ajobmart absorbs the eventual cost if no customer charge was collected.
     $shippingCharge = round(
-        (float) $shippingResult['total_customer_shipping'],
+        max(
+            0,
+            (float) ($shippingResult['total_customer_shipping'] ?? 0)
+        ),
         2
     );
 
     $actualShipping = round(
-        (float) $shippingResult['total_actual_shipping'],
+        (float) ($shippingResult['total_actual_shipping'] ?? 0),
         2
     );
+
+    $sellerShipments = $shippingResult['seller_shipments'] ?? [];
+
+    if (empty($sellerShipments)) {
+        return redirect()->back()
+            ->with('error', 'Unable to prepare seller shipment records.');
+    }
 
     // Coupon discount
     $user = $this->db

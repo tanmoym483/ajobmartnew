@@ -216,33 +216,224 @@ class OrderModel extends Model
             }
 
             // 5. INSERT SELLER SHIPMENTS
-            if (!empty($shipments)) {
 
-                foreach ($shipments as $shipment) {
+            // Get actual seller IDs from the inserted order items.
+            $actualSellerRows = $db->table('ajobmart_order_items')
+                ->select('seller_id')
+                ->where('order_id', $orderId)
+                ->groupBy('seller_id')
+                ->get()
+                ->getResultArray();
 
-                    $inserted = $db->table('ajobmart_order_shipments')
-                        ->insert([
-                            'order_id' => $orderId,
-                            'seller_id' => (int) $shipment['seller_id'],
-                            'origin_pincode' => $shipment['origin_pincode'],
-                            'destination_pincode' => $shipment['destination_pincode'],
-                            'weight_grams' => (int) $shipment['weight_grams'],
-                            'item_quantity' => (int) $shipment['item_quantity'],
-                            'courier_code' => $shipment['courier_code'],
-                            'courier_name' => $shipment['courier_name'],
-                            'zone_code' => $shipment['zone_code'],
-                            'actual_shipping' => $shipment['actual_shipping'],
-                            'shipping_allowance' => $shipment['shipping_allowance'],
-                            'customer_shipping' => $shipment['customer_shipping'],
-                        ]);
+            $actualSellerIds = array_map(
+                static fn($row) => (int) $row['seller_id'],
+                $actualSellerRows
+            );
 
-                    if (!$inserted) {
+            if (empty($actualSellerIds)) {
+                throw new \RuntimeException(
+                    'No sellers found for this order.'
+                );
+            }
+
+            // Every seller must have exactly one shipment.
+            if (count($shipments) !== count($actualSellerIds)) {
+                throw new \RuntimeException(
+                    'Every seller must have exactly one shipment record.'
+                );
+            }
+
+            $shipmentSellerIds = [];
+
+            foreach ($shipments as $shipment) {
+
+                $sellerId = (int) ($shipment['seller_id'] ?? 0);
+
+                if (
+                    $sellerId <= 0 ||
+                    !in_array($sellerId, $actualSellerIds, true) ||
+                    in_array($sellerId, $shipmentSellerIds, true)
+                ) {
+                    throw new \RuntimeException(
+                        'Invalid or duplicate seller shipment.'
+                    );
+                }
+
+                $shipmentSellerIds[] = $sellerId;
+
+                $originPin = trim(
+                    (string) ($shipment['origin_pincode'] ?? '')
+                );
+
+                $destinationPin = trim(
+                    (string) ($shipment['destination_pincode'] ?? '')
+                );
+
+                if (
+                    !preg_match('/^[1-9][0-9]{5}$/', $originPin) ||
+                    !preg_match('/^[1-9][0-9]{5}$/', $destinationPin)
+                ) {
+                    throw new \RuntimeException(
+                        'Invalid shipment PIN code for seller ID: ' . $sellerId
+                    );
+                }
+
+                $weightGrams = (int) ($shipment['weight_grams'] ?? 0);
+                $itemQuantity = (int) ($shipment['item_quantity'] ?? 0);
+
+                if ($weightGrams <= 0 || $itemQuantity <= 0) {
+                    throw new \RuntimeException(
+                        'Invalid shipment weight or quantity for seller ID: ' . $sellerId
+                    );
+                }
+
+                $courierCode = strtolower(trim(
+                    (string) ($shipment['courier_code'] ?? '')
+                ));
+
+                $courierName = trim(
+                    (string) ($shipment['courier_name'] ?? '')
+                );
+
+                $courierStatus = $shipment['courier_status']
+                    ?? ($courierCode !== '' ? 'courier_selected' : 'pending_review');
+
+                $allowedCourierStatuses = [
+                    'courier_selected',
+                    'pending_review',
+                ];
+
+                if (!in_array($courierStatus, $allowedCourierStatuses, true)) {
+                    throw new \RuntimeException(
+                        'Invalid courier selection status.'
+                    );
+                }
+
+                $allowedCouriers = [
+                    'dtdc',
+                    'shadowfax',
+                    'india_post',
+                ];
+
+                if ($courierStatus === 'courier_selected') {
+
+                    if (
+                        $courierCode === '' ||
+                        !in_array($courierCode, $allowedCouriers, true)
+                    ) {
                         throw new \RuntimeException(
-                            'Unable to insert seller shipment.'
+                            'Invalid selected courier for seller ID: ' . $sellerId
                         );
                     }
+
+                } else {
+
+                    // Pending-review shipments must not have a selected courier.
+                    $courierCode = '';
+                    $courierName = '';
+                }
+
+                $actualShipping = (float) (
+                    $shipment['actual_shipping'] ?? 0
+                );
+
+                $shippingAllowance = (float) (
+                    $shipment['shipping_allowance'] ?? 0
+                );
+
+                $customerShipping = (float) (
+                    $shipment['customer_shipping'] ?? 0
+                );
+
+                if (
+                    !is_finite($actualShipping) ||
+                    !is_finite($shippingAllowance) ||
+                    !is_finite($customerShipping) ||
+                    $actualShipping < 0 ||
+                    $shippingAllowance < 0 ||
+                    $customerShipping < 0 ||
+                    $customerShipping > $actualShipping
+                ) {
+                    throw new \RuntimeException(
+                        'Invalid shipping amounts for seller ID: ' . $sellerId
+                    );
+                }
+
+                $quoteOutcomes = $shipment['quote_outcomes'] ?? [];
+
+                $quoteOutcomesJson = json_encode(
+                    $quoteOutcomes,
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                );
+
+                if ($quoteOutcomesJson === false) {
+                    throw new \RuntimeException(
+                        'Unable to encode courier quote outcomes.'
+                    );
+                }
+
+                $insertData = [
+                    'order_id' => $orderId,
+                    'seller_id' => $sellerId,
+
+                    'origin_pincode' => $originPin,
+                    'destination_pincode' => $destinationPin,
+
+                    'weight_grams' => $weightGrams,
+                    'item_quantity' => $itemQuantity,
+
+                    'courier_code' => $courierCode !== ''
+                        ? $courierCode
+                        : null,
+
+                    'courier_name' => $courierName !== ''
+                        ? $courierName
+                        : null,
+
+                    'selection_reason' => $shipment['selection_reason'] ?? null,
+
+                    'zone_code' => $shipment['zone_code'] ?? null,
+
+                    'courier_status' => $courierStatus,
+
+                    'quote_outcomes' => $quoteOutcomesJson,
+
+                    'awb_number' => null,
+                    'booking_status' => 'not_booked',
+
+                    'actual_shipping' => round($actualShipping, 2),
+
+                    'shipping_allowance' => round(
+                        $shippingAllowance,
+                        2
+                    ),
+
+                    'customer_shipping' => round(
+                        $customerShipping,
+                        2
+                    ),
+                ];
+
+                if (!$db->table('ajobmart_order_shipments')->insert($insertData)) {
+                    throw new \RuntimeException(
+                        'Unable to insert shipment for seller ID: ' . $sellerId
+                    );
                 }
             }
+
+            // Final verification: no seller shipment can be missing.
+            $missingSellerIds = array_diff(
+                $actualSellerIds,
+                $shipmentSellerIds
+            );
+
+            if (!empty($missingSellerIds)) {
+                throw new \RuntimeException(
+                    'Shipment information is missing for one or more sellers.'
+                );
+            }
+
+
 
             // 6. CHECK AND COMMIT
             if ($db->transStatus() === false) {

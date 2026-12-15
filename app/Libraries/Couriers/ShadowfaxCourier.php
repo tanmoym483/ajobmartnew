@@ -259,15 +259,162 @@ class ShadowfaxCourier implements CourierInterface
      * Pricing will be connected after receiving
      * the Shadowfax rate card or quotation API.
      */
-    public function quote(array $shipment): array
-    {
+    
+public function quote(array $shipment): array
+{
+    $originPin = trim(
+        (string) ($shipment['origin_pincode'] ?? '')
+    );
+
+    $destinationPin = trim(
+        (string) ($shipment['destination_pincode'] ?? '')
+    );
+
+    $weightGrams = (int) ($shipment['weight_grams'] ?? 0);
+
+    if (
+        !preg_match('/^[1-9][0-9]{5}$/', $originPin) ||
+        !preg_match('/^[1-9][0-9]{5}$/', $destinationPin) ||
+        $weightGrams <= 0
+    ) {
         return [
             'success' => false,
             'serviceable' => false,
             'courier' => 'shadowfax',
-            'message' => 'Shadowfax pricing is not configured.',
+            'message' => 'Invalid Shadowfax shipment information.',
         ];
     }
+
+    if (!$this->apiToken || !$this->baseUrl) {
+        return [
+            'success' => false,
+            'serviceable' => false,
+            'courier' => 'shadowfax',
+            'message' => 'Shadowfax credentials are not configured.',
+        ];
+    }
+
+    // Official rate calculator currently documents standard Regular service.
+    if ($this->accountType !== 'regular') {
+        return [
+            'success' => false,
+            'serviceable' => false,
+            'courier' => 'shadowfax',
+            'message' => 'Shadowfax rate calculator currently supports Regular accounts. Please confirm Surface pricing with Shadowfax.',
+        ];
+    }
+
+    // Convert grams to kilograms.
+    $weightKg = round($weightGrams / 1000, 3);
+
+    $payload = [
+        'origin_pincode' => (int) $originPin,
+        'destination_pincode' => (int) $destinationPin,
+        'weight' => $weightKg,
+        'service' => 'forward',
+    ];
+
+    try {
+        $response = $this->client->post(
+            $this->baseUrl . '/v1/clients/rate_calculator/',
+            [
+                'headers' => [
+                    'Authorization' => 'Token ' . $this->apiToken,
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
+                ],
+                'json' => $payload,
+                'http_errors' => false,
+            ]
+        );
+
+        $statusCode = $response->getStatusCode();
+        $body = (string) $response->getBody();
+        $data = json_decode($body, true);
+
+        if ($statusCode !== 200 || !is_array($data)) {
+            log_message(
+                'error',
+                'Shadowfax rate API failed. HTTP: '
+                . $statusCode . ', Response: ' . $body
+            );
+
+            return [
+                'success' => false,
+                'serviceable' => false,
+                'courier' => 'shadowfax',
+                'http_status' => $statusCode,
+                'message' => 'Unable to fetch Shadowfax shipping rate.',
+            ];
+        }
+
+        // Shadowfax can return HTTP 200 even when no rate exists.
+        if (
+            strtolower(trim((string) ($data['message'] ?? '')))
+            !== 'success' ||
+            !is_numeric($data['shipping_rate'] ?? null) ||
+            !is_numeric($data['gst'] ?? null)
+        ) {
+            return [
+                'success' => true,
+                'serviceable' => false,
+                'courier' => 'shadowfax',
+                'origin_pincode' => $originPin,
+                'destination_pincode' => $destinationPin,
+                'weight_kg' => $weightKg,
+                'zone' => $data['zone'] ?? null,
+                'shipping_rate' => null,
+                'gst' => null,
+                'total_amount' => null,
+                'raw_response' => $data,
+                'message' => $data['message']
+                    ?? 'Shadowfax rate is not available for this PIN pair.',
+            ];
+        }
+
+        $shippingRate = (float) $data['shipping_rate'];
+        $gst = (float) $data['gst'];
+        $totalAmount = round($shippingRate + $gst, 2);
+
+        return [
+            'success' => true,
+            'serviceable' => true,
+            'courier' => 'shadowfax',
+
+            'origin_pincode' => $originPin,
+            'destination_pincode' => $destinationPin,
+            'weight_kg' => $weightKg,
+
+            'zone' => $data['zone'] ?? null,
+
+            // Rate before GST
+            'shipping_rate' => $shippingRate,
+
+            // GST returned by Shadowfax
+            'gst' => $gst,
+
+            // Total rate including GST
+            'total_amount' => $totalAmount,
+
+            'raw_response' => $data,
+            'message' => 'Shadowfax shipping rate fetched successfully.',
+        ];
+
+    } catch (\Throwable $e) {
+        log_message(
+            'error',
+            'Shadowfax rate API exception: ' . $e->getMessage()
+        );
+
+        return [
+            'success' => false,
+            'serviceable' => false,
+            'courier' => 'shadowfax',
+            'message' => 'Unable to connect to Shadowfax rate API.',
+        ];
+    }
+}
+
 
     public function createShipment(array $shipment): array
     {

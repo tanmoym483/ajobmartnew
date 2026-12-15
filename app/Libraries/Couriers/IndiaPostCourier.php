@@ -3,6 +3,7 @@
 namespace App\Libraries\Couriers;
 
 use App\Models\ShippingModel;
+use Throwable;
 
 class IndiaPostCourier implements CourierInterface
 {
@@ -16,7 +17,7 @@ class IndiaPostCourier implements CourierInterface
     /**
      * Get an India Post quote using the existing rate model.
      *
-     * Required shipment fields:
+     * Required:
      * origin_pincode, destination_pincode, weight_grams
      *
      * Optional:
@@ -34,78 +35,113 @@ class IndiaPostCourier implements CourierInterface
 
         $weightGrams = (int) ($shipment['weight_grams'] ?? 0);
 
+        // Invalid input is an error, not confirmed unserviceability.
         if (
-            !preg_match('/^\d{6}$/', $originPin) ||
-            !preg_match('/^\d{6}$/', $destinationPin) ||
+            !preg_match('/^[1-9][0-9]{5}$/', $originPin) ||
+            !preg_match('/^[1-9][0-9]{5}$/', $destinationPin) ||
             $weightGrams <= 0
         ) {
             return [
-                'success' => false,
-                'serviceable' => false,
-                'courier' => 'india_post',
-                'message' => 'Invalid PIN code or shipment weight.',
+                'success'      => false,
+                'status'       => 'error',
+                'serviceable'  => false,
+                'courier'      => 'india_post',
+                'message'      => 'Invalid PIN code or shipment weight.',
             ];
         }
 
-        $zone = $this->shippingModel->resolveZone(
-            $originPin,
-            $destinationPin
-        );
+        try {
+            $zone = $this->shippingModel->resolveZone(
+                $originPin,
+                $destinationPin
+            );
 
-        if (!$zone) {
+            // A missing zone means the local system could not determine
+            // a valid rate zone. It does not prove India Post cannot deliver.
+            if (!$zone) {
+                return [
+                    'success'     => false,
+                    'status'      => 'error',
+                    'serviceable' => false,
+                    'courier'     => 'india_post',
+                    'message'     => 'India Post shipping zone could not be determined. Please review the zone configuration.',
+                ];
+            }
+
+            $rate = $this->shippingModel->calculateRate(
+                $zone,
+                $weightGrams
+            );
+
+            if (
+                !is_array($rate) ||
+                !isset($rate['shipping']) ||
+                !is_numeric($rate['shipping'])
+            ) {
+                return [
+                    'success'     => false,
+                    'status'      => 'error',
+                    'serviceable' => false,
+                    'courier'     => 'india_post',
+                    'message'     => 'No valid India Post rate is configured for this shipment.',
+                ];
+            }
+
+            $shipping = (float) $rate['shipping'];
+
+            if (!is_finite($shipping) || $shipping < 0) {
+                return [
+                    'success'     => false,
+                    'status'      => 'error',
+                    'serviceable' => false,
+                    'courier'     => 'india_post',
+                    'message'     => 'India Post returned an invalid shipping rate.',
+                ];
+            }
+
+            $allowance = max(
+                0,
+                (float) ($shipment['shipping_allowance'] ?? 0)
+            );
+
             return [
-                'success' => false,
-                'serviceable' => false,
-                'courier' => 'india_post',
-                'message' => 'India Post shipping zone could not be determined.',
+                'success'           => true,
+                'status'            => 'serviceable',
+                'serviceable'       => true,
+                'courier'           => 'india_post',
+                'courier_name'      => $rate['courier_name'] ?? 'India Post',
+                'service_type'      => $rate['service_type'] ?? null,
+                'zone_code'         => $rate['zone_code'] ?? null,
+                'weight_grams'      => $weightGrams,
+                'base_charge'       => $rate['base_charge'] ?? null,
+                'gst_amount'        => $rate['gst_amount'] ?? null,
+                'shipping'          => round($shipping, 2),
+                'shipping_allowance'=> round($allowance, 2),
+                'customer_cost'     => round(
+                    max(0, $shipping - $allowance),
+                    2
+                ),
+                'message'           => 'India Post estimate calculated.',
             ];
-        }
 
-        $rate = $this->shippingModel->calculateRate(
-            $zone,
-            $weightGrams
-        );
+        } catch (Throwable $e) {
+            log_message(
+                'error',
+                'India Post quote error: ' . $e->getMessage()
+            );
 
-        if (!$rate) {
             return [
-                'success' => false,
+                'success'     => false,
+                'status'      => 'error',
                 'serviceable' => false,
-                'courier' => 'india_post',
-                'message' => 'No India Post rate is configured for this shipment.',
+                'courier'     => 'india_post',
+                'message'     => 'India Post quote could not be calculated due to a system error.',
             ];
         }
-
-        $shipping = (float) $rate['shipping'];
-
-        // Allowance is optional. Existing cart logic can continue
-        // applying it separately if it already does so.
-        $allowance = max(
-            0,
-            (float) ($shipment['shipping_allowance'] ?? 0)
-        );
-
-        return [
-            'success' => true,
-            'serviceable' => true,
-            'courier' => 'india_post',
-            'courier_name' => $rate['courier_name'],
-            'service_type' => $rate['service_type'],
-            'zone_code' => $rate['zone_code'],
-            'weight_grams' => $weightGrams,
-            'base_charge' => $rate['base_charge'],
-            'gst_amount' => $rate['gst_amount'],
-            'shipping' => $shipping,
-            'shipping_allowance' => $allowance,
-            'customer_cost' => round(
-                max(0, $shipping - $allowance),
-                2
-            ),
-            'message' => 'India Post estimate calculated.',
-        ];
     }
 
     /**
-     * India Post booking is not implemented in the existing system.
+     * India Post booking is not implemented yet.
      */
     public function createShipment(array $shipment): array
     {

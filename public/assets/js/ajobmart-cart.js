@@ -199,6 +199,9 @@ function syncCardControls() {
 
         const wrapper = $(this);
         const productId = Number(wrapper.data('product-id'));
+
+        if (!productId) return;
+
         const item = findItem(productId);
 
         // PRODUCT DETAILS PAGE
@@ -218,33 +221,36 @@ function syncCardControls() {
             return;
         }
 
-        // PRODUCT LISTING CARDS
+        // PRODUCT NOT IN CART
         if (!item) {
 
             wrapper.html(`
                 <button type="button"
-                        class="aj-add-cart"
-                        data-product-id="${productId}">
+                        class="aj-add-cart aj-category-add-cart wowofferbtn"
+                        data-product-id="${productId}"
+                        data-wow-offer-applied="0">
+
+                    <span>Add to Cart</span>
                     <i class="bi bi-cart-plus"></i>
-                    Add to Cart
+
                 </button>
             `);
 
             return;
         }
 
-        const minimum = Math.max(
-            1, Number(item.min_order_quantity) || 1
-        );
-
+        // PRODUCT ALREADY IN CART
         wrapper.html(`
             <div class="aj-cart-quantity"
                  data-product-id="${productId}">
+
                 <button type="button"
                         class="aj-cart-qty-btn"
                         data-action="decrement"
                         data-product-id="${productId}"
-                        aria-label="Decrease quantity">−</button>
+                        aria-label="Decrease quantity">
+                    −
+                </button>
 
                 <span class="aj-cart-qty-value">
                     ${Number(item.quantity)}
@@ -254,9 +260,13 @@ function syncCardControls() {
                         class="aj-cart-qty-btn"
                         data-action="increment"
                         data-product-id="${productId}"
-                        aria-label="Increase quantity">+</button>
+                        aria-label="Increase quantity">
+                    +
+                </button>
+
             </div>
         `);
+
     });
 }
 

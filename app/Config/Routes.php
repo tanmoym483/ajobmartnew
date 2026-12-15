@@ -157,6 +157,11 @@ $routes->get(
     'my-reference-customers/(:num)/purchases',
     'CustomerReference::purchases/$1'
 );
+
+$routes->get(
+    'categories',
+    'ProductDetails::categoryListing'
+);
 // Homepage section-wise product listing
 $routes->get(
     'products/section/(:segment)',

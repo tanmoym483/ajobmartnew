@@ -216,6 +216,20 @@ class ProductModel extends Model
     /**
      * Get category products with pagination.
      */
+
+    /**
+ * Get categories for the customer category listing page.
+ */
+    public function getCustomerCategories(): array
+    {
+        return $this->db->table('ajobmart_categories')
+            ->select('id, name, slug')
+            ->orderBy('name', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+
+
     public function getProductsByCategory(
         int $categoryId,
         int $limit = 12,

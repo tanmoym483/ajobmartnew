@@ -6,79 +6,298 @@ class CourierManager
 {
     private array $couriers = [];
 
+    private array $quoteOutcomes = [];
+
+    private array $quotes = [];
+
+    private array $priority = [
+        'dtdc',
+        'shadowfax',
+    ];
+
     public function register(
         string $name,
         CourierInterface $courier
     ): void {
-        $this->couriers[$name] = $courier;
+        $this->couriers[strtolower(trim($name))] = $courier;
     }
 
+    /**
+     * Check DTDC and Shadowfax first.
+     *
+     * Rules:
+     * 1. If one or both primary couriers return valid quotes,
+     *    use the cheapest valid primary quote.
+     * 2. If neither returns a valid quote for any reason,
+     *    attempt India Post.
+     * 3. If India Post also fails, return no quote.
+     */
     public function getQuotes(array $shipment): array
     {
-        $quotes = [];
+        $this->quotes = [];
+        $this->quoteOutcomes = [];
 
-        foreach ($this->couriers as $name => $courier) {
-            try {
-                $result = $courier->quote($shipment);
+        // Check both primary courier providers.
+        foreach ($this->priority as $name) {
 
-                if (
-                    !is_array($result) ||
-                    empty($result['success']) ||
-                    empty($result['serviceable']) ||
-                    !isset($result['shipping']) ||
-                    !is_numeric($result['shipping']) ||
-                    !isset($result['customer_cost']) ||
-                    !is_numeric($result['customer_cost'])
-                ) {
-                    continue;
-                }
-
-                $shipping = (float) $result['shipping'];
-                $customerCost = (float) $result['customer_cost'];
-
-                if (
-                    !is_finite($shipping) ||
-                    !is_finite($customerCost) ||
-                    $shipping < 0 ||
-                    $customerCost < 0 ||
-                    $customerCost > $shipping
-                ) {
-                    continue;
-                }
-
-                $result['courier'] = $name;
-                $result['shipping'] = round($shipping, 2);
-                $result['customer_cost'] = round($customerCost, 2);
-
-                $quotes[] = $result;
-
-            } catch (\Throwable $e) {
-                log_message(
-                    'error',
-                    "Courier quote failed [{$name}]: " . $e->getMessage()
+            if (!isset($this->couriers[$name])) {
+                $this->setOutcome(
+                    $name,
+                    'not_enabled',
+                    'Courier provider is not enabled for quoting.'
                 );
+
+                continue;
+            }
+
+            $this->checkCourier($name, $shipment);
+        }
+
+        // If at least one primary courier has a valid quote,
+        // do not need India Post.
+        foreach ($this->quotes as $quote) {
+
+            if (
+                in_array(
+                    strtolower($quote['courier'] ?? ''),
+                    $this->priority,
+                    true
+                )
+            ) {
+                return $this->quotes;
             }
         }
 
-        return $quotes;
-    }
+        // No usable DTDC or Shadowfax quote.
+        // Attempt India Post regardless of primary API errors.
+        if (!isset($this->couriers['india_post'])) {
 
-    public function selectAutomatic(array $quotes): ?array
-    {
-        if (empty($quotes)) {
-            return null;
+            $this->setOutcome(
+                'india_post',
+                'not_enabled',
+                'India Post quote provider is not enabled.'
+            );
+
+            return $this->quotes;
         }
 
-        usort($quotes, function ($a, $b) {
-            return (float) $a['customer_cost']
-                <=> (float) $b['customer_cost'];
-        });
+        $this->checkCourier('india_post', $shipment);
 
-        return $quotes[0];
+        return $this->quotes;
+    }
+
+    /**
+     * Safely execute and validate a courier quote.
+     */
+    private function checkCourier(
+        string $name,
+        array $shipment
+    ): void {
+
+        try {
+
+            $result = $this->couriers[$name]->quote($shipment);
+
+            if (!is_array($result)) {
+
+                $this->setOutcome(
+                    $name,
+                    'error',
+                    'Courier returned an invalid response.'
+                );
+
+                return;
+            }
+
+            $status = strtolower(
+                trim((string) ($result['status'] ?? 'error'))
+            );
+
+            // Confirmed unserviceability.
+            if ($status === 'unserviceable') {
+
+                $this->setOutcome(
+                    $name,
+                    'unserviceable',
+                    $result['message'] ?? 'Courier service is unavailable.'
+                );
+
+                return;
+            }
+
+            // API, configuration or technical error.
+            if (
+                $status === 'error' ||
+                $status === 'not_enabled'
+            ) {
+
+                $this->setOutcome(
+                    $name,
+                    $status,
+                    $result['message'] ?? 'Courier quote failed.'
+                );
+
+                return;
+            }
+
+            // A usable quote must have all required fields.
+            if (
+                $status !== 'serviceable' ||
+                empty($result['success']) ||
+                empty($result['serviceable']) ||
+                !isset($result['shipping']) ||
+                !is_numeric($result['shipping']) ||
+                !isset($result['customer_cost']) ||
+                !is_numeric($result['customer_cost'])
+            ) {
+
+                $this->setOutcome(
+                    $name,
+                    'error',
+                    'Courier response failed validation.'
+                );
+
+                return;
+            }
+
+            $shipping = (float) $result['shipping'];
+
+            $customerCost = (float) $result['customer_cost'];
+
+            if (
+                !is_finite($shipping) ||
+                !is_finite($customerCost) ||
+                $shipping < 0 ||
+                $customerCost < 0 ||
+                $customerCost > $shipping
+            ) {
+
+                $this->setOutcome(
+                    $name,
+                    'error',
+                    'Courier returned invalid shipping amounts.'
+                );
+
+                return;
+            }
+
+            // Normalize the valid quote.
+            $result['courier'] = $name;
+
+            $result['shipping'] = round($shipping, 2);
+
+            $result['customer_cost'] = round(
+                $customerCost,
+                2
+            );
+
+            $this->quotes[] = $result;
+
+            $this->setOutcome(
+                $name,
+                'serviceable',
+                'Courier returned a valid shipping quote.'
+            );
+
+        } catch (\Throwable $e) {
+
+            $this->setOutcome(
+                $name,
+                'error',
+                'Courier quote failed due to a system error.'
+            );
+
+            log_message(
+                'error',
+                "Courier quote failed [{$name}]: "
+                . $e->getMessage()
+            );
+        }
+    }
+
+    /**
+     * Save courier result for admin diagnostics.
+     */
+    private function setOutcome(
+        string $name,
+        string $status,
+        string $message
+    ): void {
+
+        $this->quoteOutcomes[$name] = [
+            'status' => $status,
+            'message' => $message,
+        ];
+    }
+
+    /**
+     * Select the cheapest valid primary quote.
+     *
+     * If no primary quote exists, select India Post
+     * when its local rate calculation is successful.
+     */
+    public function selectAutomatic(array $quotes): ?array
+    {
+        $primaryQuotes = [];
+
+        foreach ($quotes as $quote) {
+
+            $courier = strtolower(
+                trim((string) ($quote['courier'] ?? ''))
+            );
+
+            if (in_array($courier, $this->priority, true)) {
+                $primaryQuotes[] = $quote;
+            }
+        }
+
+        // Primary courier has at least one valid quotation.
+        if (!empty($primaryQuotes)) {
+
+            usort(
+                $primaryQuotes,
+                static fn($a, $b) =>
+                    (float) $a['shipping'] <=> (float) $b['shipping']
+            );
+
+            $selected = $primaryQuotes[0];
+
+            $selected['selection_reason'] =
+                'Lowest actual shipping price among available DTDC and Shadowfax quotes.';
+
+            return $selected;
+        }
+
+        // No usable primary quotation.
+        // Select India Post if it returned a valid quote.
+        foreach ($quotes as $quote) {
+
+            if (
+                strtolower(
+                    trim((string) ($quote['courier'] ?? ''))
+                ) === 'india_post'
+            ) {
+
+                $selected = $quote;
+
+                $selected['selection_reason'] =
+                    'DTDC and Shadowfax did not provide a usable quote. India Post fallback selected.';
+
+                return $selected;
+            }
+        }
+
+        // No valid courier quotation.
+        return null;
     }
 
     public function getCourier(string $name): ?CourierInterface
     {
-        return $this->couriers[$name] ?? null;
+        return $this->couriers[strtolower(trim($name))] ?? null;
+    }
+
+    public function getQuoteOutcomes(): array
+    {
+        return $this->quoteOutcomes;
     }
 }

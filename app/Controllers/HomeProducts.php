@@ -73,6 +73,8 @@ class HomeProducts extends BaseController
         );
     }
 
+    
+
     public function byCategory($categoryId)
     {
         $categoryId = (int) $categoryId;
