@@ -183,5 +183,45 @@ class HomeProducts extends BaseController
                 'page'     => $page
             ]);
     }
+
+
+
+/**
+ * Live customer product search.
+ * URL: home-products/search?q=face+wash
+ */
+public function search()
+{
+    $search = trim((string) $this->request->getGet('q'));
+
+    // Limit input length to avoid unnecessarily large queries.
+    $search = mb_substr($search, 0, 100);
+
+    if (mb_strlen($search) < 2) {
+        return $this->response
+            ->setContentType('application/json')
+            ->setJSON([
+                'status'   => true,
+                'products' => [],
+                'total'    => 0,
+                'message'  => 'Enter at least 2 characters.'
+            ]);
+    }
+
+    $result = $this->productModel->searchCustomerProducts(
+        $search,
+        12,
+        0
+    );
+
+    return $this->response
+        ->setContentType('application/json')
+        ->setJSON([
+            'status'   => true,
+            'products' => $result['products'] ?? [],
+            'total'    => (int) ($result['total'] ?? 0),
+        ]);
+}
+
     
 }

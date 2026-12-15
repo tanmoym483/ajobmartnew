@@ -162,6 +162,12 @@ $routes->get(
     'categories',
     'ProductDetails::categoryListing'
 );
+
+$routes->get(
+    'home-products/search',
+    'HomeProducts::search'
+);
+
 // Homepage section-wise product listing
 $routes->get(
     'products/section/(:segment)',

@@ -790,3 +790,67 @@ if ($isCustomerLoggedIn) {
     </div>
 
 </div>
+
+
+
+<!-- =========================================
+     AJOBMART LIVE PRODUCT SEARCH MODAL
+========================================= -->
+
+<div class="modal fade" id="ajSearchModal" tabindex="-1"
+     aria-labelledby="ajSearchModalTitle" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable aj-search-modal-dialog">
+
+        <div class="modal-content aj-search-modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="ajSearchModalTitle">
+                        <i class="bi bi-search me-2"></i>
+                        Search Products
+                    </h5>
+                    <small class="text-muted">
+                        Find products on Ajobmart
+                    </small>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="input-group mb-3">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input type="text"
+                           id="ajModalSearchInput"
+                           class="form-control"
+                           placeholder="Search products, brands and categories..."
+                           autocomplete="off">
+                </div>
+
+                <div id="ajSearchResultStatus"
+                     class="small text-muted mb-2">
+                    Start typing to search products.
+                </div>
+
+                <div id="ajSearchResults">
+
+                    <div class="aj-search-empty">
+                        <i class="bi bi-search"></i>
+                        <p>Search for your favourite products.</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -463,6 +463,17 @@ window.AJOBMART_CONFIG = <?= json_encode([
 ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
 </script>
 
+
+<script>
+window.AJ_SEARCH_CONFIG = {
+    searchUrl: <?= json_encode(site_url('home-products/search')) ?>,
+    imageBaseUrl: <?= json_encode(site_url('shared-images/')) ?>,
+    productDetailsUrl: <?= json_encode(site_url('product-details/')) ?>,
+    fallbackImageUrl: <?= json_encode(base_url('assets/images/default-product.png')) ?>
+};
+</script>
+
+
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -479,7 +490,7 @@ window.AJOBMART_CONFIG = <?= json_encode([
 <script src="<?= base_url('public/assets/js/headerbackground.js') ?>"></script>
 
 <script src="<?= base_url('public/assets/js/ajobmart-common.js') ?>"></script>
-
+<script src="<?= base_url('public/assets/js/aj-product-search.js') ?>"></script>
 
 </body>
 

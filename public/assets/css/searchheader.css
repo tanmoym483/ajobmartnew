@@ -136,3 +136,61 @@
     flex: 1;
     min-width: 0;
 }
+
+.aj-search-modal-dialog {
+    max-width: 650px;
+}
+
+.aj-search-modal-content {
+    border: 0;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+#ajSearchResults {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.aj-search-result-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 10px;
+    border: 1px solid #eee;
+    border-radius: 9px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.aj-search-result-item:hover {
+    background: #fff5f6;
+}
+
+.aj-search-result-image {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.aj-search-empty {
+    text-align: center;
+    padding: 30px 10px;
+    color: #888;
+}
+
+.aj-search-empty i {
+    font-size: 32px;
+}
+
+/* Hide header search input while modal is open */
+body.aj-search-modal-open #ajSearchForm {
+    visibility: hidden;
+}
+
+/* Keep the header search container in its original position */
+body.aj-search-modal-open #ajSearchForm {
+    pointer-events: none;
+}

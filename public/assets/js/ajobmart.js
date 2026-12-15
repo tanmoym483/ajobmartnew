@@ -173,53 +173,53 @@ if (categoryNav && categorySection && searchWrapper) {
        SEARCH FORM
     ================================================= */
 
-    const searchForm =
-        document.getElementById("ajSearchForm");
+    // const searchForm =
+    //     document.getElementById("ajSearchForm");
 
-    const searchInput =
-        document.getElementById("ajSearchInput");
-
-
-    if (searchForm && searchInput) {
-
-        searchForm.addEventListener(
-            "submit",
-            function (event) {
-
-                event.preventDefault();
+    // const searchInput =
+    //     document.getElementById("ajSearchInput");
 
 
-                const searchValue =
-                    searchInput.value.trim();
+    // if (searchForm && searchInput) {
+
+    //     searchForm.addEventListener(
+    //         "submit",
+    //         function (event) {
+
+    //             event.preventDefault();
 
 
-                if (searchValue === "") {
-
-                    searchInput.focus();
-
-                    return;
-
-                }
+    //             const searchValue =
+    //                 searchInput.value.trim();
 
 
-                /*
-                 * Later this can become:
-                 *
-                 * window.location.href =
-                 * base_url + "/products?search="
-                 * + encodeURIComponent(searchValue);
-                 */
+    //             if (searchValue === "") {
+
+    //                 searchInput.focus();
+
+    //                 return;
+
+    //             }
 
 
-                console.log(
-                    "Searching:",
-                    searchValue
-                );
+    //             /*
+    //              * Later this can become:
+    //              *
+    //              * window.location.href =
+    //              * base_url + "/products?search="
+    //              * + encodeURIComponent(searchValue);
+    //              */
 
-            }
-        );
 
-    }
+    //             console.log(
+    //                 "Searching:",
+    //                 searchValue
+    //             );
+
+    //         }
+    //     );
+
+    // }
 
 
     /* =================================================
