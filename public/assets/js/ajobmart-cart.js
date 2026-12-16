@@ -737,7 +737,7 @@ function updateCartWowOffer(productId, applied, celebrate = false) {
             );
         }
 
-        return;
+        return true;
     }
 
     // Logged-in customer
@@ -970,7 +970,7 @@ window.updateProductCartButton = function (isAdded) {
             renderCart();
         }
 
-        return;
+        return true;
     }
 
     // Logged-in customer: update the database through the controller.
@@ -1111,7 +1111,7 @@ function showCartFloatingMessage(message, type = 'success') {
             'This product is already in your cart!',
             'warning'
         );
-        return;
+        return true;
     }
 
         const minimum = Math.max(
@@ -1315,6 +1315,102 @@ function showCartFloatingMessage(message, type = 'success') {
         });
     }
 
+    // Public wishlist integration.
+
+window.ajCartMoveFromWishlist = function (product) {
+    return new Promise(function (resolve, reject) {
+
+        const productId = Number(
+            product?.product_id || product?.id
+        );
+
+        if (!productId) {
+            reject(new Error('Invalid product.'));
+            return;
+        }
+
+        // Register wishlist product information with the cart.
+        window.ajCartRegisterProducts([product]);
+
+        const catalogProduct = productCatalog[productId];
+
+        if (!catalogProduct) {
+            reject(new Error('Product information is not available.'));
+            return;
+        }
+
+        // Already in cart: no need to add it again.
+        if (findItem(productId)) {
+            resolve({
+                success: true,
+                alreadyInCart: true
+            });
+            return;
+        }
+
+        // Guest cart.
+        if (!config.loggedIn) {
+            const added = addGuestProduct(productId, 0);
+
+            if (!added) {
+                reject(new Error('Unable to add this product to cart.'));
+                return;
+            }
+
+            resolve({
+                success: true,
+                alreadyInCart: false
+            });
+
+            return;
+        }
+
+        // Logged-in cart.
+        if (cartRequestRunning) {
+            reject(new Error('Please wait for the current cart update.'));
+            return;
+        }
+
+        cartRequestRunning = true;
+
+        request(config.addUrl, {
+            product_id: productId,
+            wow_offer_applied: 0
+        })
+        .done(function (response) {
+
+            try {
+                applyServerCart(response);
+
+                if (typeof window.ajRefreshShippingAfterCartChange === 'function') {
+                    window.ajRefreshShippingAfterCartChange();
+                }
+
+                resolve({
+                    success: true,
+                    alreadyInCart: false
+                });
+
+            } catch (error) {
+                reject(error);
+            }
+
+        })
+        .fail(function (xhr) {
+
+            reject(new Error(
+                xhr.responseJSON?.message ||
+                'Unable to add this product to cart.'
+            ));
+
+        })
+        .always(function () {
+            cartRequestRunning = false;
+        });
+    });
+};
+
+
     
 
 
@@ -1345,7 +1441,7 @@ function showCartFloatingMessage(message, type = 'success') {
             item.quantity = next;
             saveGuestCart();
             renderCart();
-            return;
+            return true;
         }
 
         cartRequestRunning = true;
@@ -1376,7 +1472,7 @@ function showCartFloatingMessage(message, type = 'success') {
 
             saveGuestCart();
             renderCart();
-            return;
+            return true;
         }
 
         cartRequestRunning = true;

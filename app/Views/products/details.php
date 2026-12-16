@@ -113,11 +113,14 @@ foreach ($images ?? [] as $cartImage) {
                                 type="button"
                                 class="aj-image-action-btn aj-wishlist-btn"
                                 id="ajProductWishlist"
+                                data-product-id="<?= (int) $productId ?>"
                                 aria-label="Add to wishlist"
+                                aria-pressed="false"
                                 title="Add to wishlist">
 
                                 <i class="bi bi-heart"></i>
                             </button>
+
 
                             <!-- Share -->
                             <button
@@ -1331,26 +1334,26 @@ foreach ($images ?? [] as $cartImage) {
     document.addEventListener('DOMContentLoaded', function () {
 
     // Wishlist visual toggle
-    const wishlistBtn = document.getElementById('ajProductWishlist');
+    // const wishlistBtn = document.getElementById('ajProductWishlist');
 
-    if (wishlistBtn) {
-        wishlistBtn.addEventListener('click', function () {
+    // if (wishlistBtn) {
+    //     wishlistBtn.addEventListener('click', function () {
 
-            this.classList.toggle('active');
+    //         this.classList.toggle('active');
 
-            const icon = this.querySelector('i');
-            const active = this.classList.contains('active');
+    //         const icon = this.querySelector('i');
+    //         const active = this.classList.contains('active');
 
-            icon.className = active
-                ? 'bi bi-heart-fill'
-                : 'bi bi-heart';
+    //         icon.className = active
+    //             ? 'bi bi-heart-fill'
+    //             : 'bi bi-heart';
 
-            this.setAttribute(
-                'aria-label',
-                active ? 'Remove from wishlist' : 'Add to wishlist'
-            );
-        });
-    }
+    //         this.setAttribute(
+    //             'aria-label',
+    //             active ? 'Remove from wishlist' : 'Add to wishlist'
+    //         );
+    //     });
+    // }
 
     // const shareBtn = document.getElementById('ajProductShare');
 

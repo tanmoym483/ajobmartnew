@@ -305,6 +305,37 @@ console.log('Ajobmart search config:', window.AJ_SEARCH_CONFIG);
 <script src="<?= base_url('public/assets/js/aj-product-search.js') ?>?v=1"></script>
 
 
+<?php
+$isWishlistCustomerLoggedIn = (bool) session()->get(
+    'ajobmart_customer_logged_in'
+);
+?>
+
+<script>
+window.AJ_WISHLIST_CONFIG = {
+    loggedIn: <?= $isWishlistCustomerLoggedIn ? 'true' : 'false' ?>,
+
+    fetchUrl: <?= json_encode(site_url('wishlist/fetch')) ?>,
+    toggleUrl: <?= json_encode(site_url('wishlist/toggle')) ?>,
+    removeUrl: <?= json_encode(site_url('wishlist/remove')) ?>,
+
+    homeUrl: <?= json_encode(site_url('/')) ?>,
+
+    productUrlBase: <?= json_encode(site_url('product-details/')) ?>,
+
+    csrfName: <?= json_encode(csrf_token()) ?>,
+    csrfHash: <?= json_encode(csrf_hash()) ?>,
+
+    defaultImage: <?= json_encode(base_url('assets/images/default-product.png')) ?>,
+
+    sharedImageBase: <?= json_encode(site_url('shared-images/')) ?>,
+
+    guestProductsUrl: <?= json_encode(site_url('wishlist/guest-products')) ?>
+};
+</script>
+
+<script src="<?= base_url('public/assets/js/ajobmart-wishlist.js') ?>"></script>
+
  
 
 

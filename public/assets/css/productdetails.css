@@ -2230,3 +2230,50 @@
         border-radius: 7px;
     }
 }
+
+
+
+.aj-wishlist-btn {
+    transition: all 0.2s ease;
+}
+
+.aj-wishlist-btn.active {
+    color: #e53955;
+    border-color: #e53955;
+    background: #fff0f2;
+}
+
+.aj-wishlist-btn.active i {
+    color: #e53955;
+}
+
+.aj-wishlist-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+
+.aj-mobile-nav-icon-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.aj-mobile-wishlist-count {
+    position: absolute;
+    top: -8px;
+    right: -12px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e53955;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+}

@@ -197,3 +197,18 @@ $routes->get(
 
 $routes->get('order/qr/(:segment)', 'OrderQr::details/$1');
 
+
+/*
+|--------------------------------------------------------------------------
+| Customer Wishlist
+|--------------------------------------------------------------------------
+*/
+
+$routes->group('wishlist', static function ($routes) {
+    $routes->get('/', 'Wishlist::index');
+    $routes->get('fetch', 'Wishlist::fetch');
+    $routes->post('toggle', 'Wishlist::toggle');
+    $routes->post('sync', 'Wishlist::syncGuestWishlist');
+    $routes->post('remove', 'Wishlist::remove');
+    $routes->post('guest-products', 'Wishlist::guestProducts');
+});

@@ -34,29 +34,29 @@
 
 
     <!-- WISHLIST -->
-    <a
-        href="javascript:void(0);"
-        class="aj-mobile-nav-item aj-mobile-wishlist"
-        aria-label="Wishlist"
-        data-bs-toggle="modal"
-        data-bs-target="#wishlistModal"
-    >
+    <!-- WISHLIST -->
+<a
+    href="<?= site_url('wishlist/') ?>"
+    class="aj-mobile-nav-item aj-mobile-wishlist"
+    id="ajMobileWishlist"
+    aria-label="Wishlist"
+>
 
-        <div class="aj-mobile-nav-icon-wrapper">
+    <div class="aj-mobile-nav-icon-wrapper">
 
-            <i class="bi bi-heart"></i>
+        <i class="bi bi-heart"></i>
 
-            <span class="aj-mobile-wishlist-count">
-                0
-            </span>
+        <span
+            class="aj-mobile-wishlist-count"
+            id="ajMobileWishlistCount"
+            style="display: none;"
+        >0</span>
 
-        </div>
+    </div>
 
-        <span>
-            Wishlist
-        </span>
+    <span>Wishlist</span>
 
-    </a>
+</a>
 
 
     <!-- <a href="javascript:void(0);"
