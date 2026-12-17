@@ -230,7 +230,7 @@ function syncCardControls() {
                         data-product-id="${productId}"
                         data-wow-offer-applied="0">
 
-                    <span>Add to Cart</span>
+                    <span>Add</span>
                     <i class="bi bi-cart-plus"></i>
 
                 </button>
