@@ -905,7 +905,7 @@ foreach ($relatedProducts ?? [] as $related) {
                                 class="aj-add-cart aj-category-add-cart wowofferbtn"
                                 data-product-id="<?= $relatedId ?>"
                                 data-wow-offer-applied="0">
-                            <span>Add to Cart</span>
+                            <span>Add</span>
                             <i class="bi bi-cart-plus"></i>
                         </button>
 
