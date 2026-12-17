@@ -1,3 +1,8 @@
+# Environment configuration
+.env
+.env.*
+!.env.example
+
 # CodeIgniter generated files
 /writable/cache/*
 /writable/logs/*
