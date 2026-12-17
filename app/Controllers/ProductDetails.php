@@ -46,6 +46,15 @@ class ProductDetails extends BaseController
             ->orderBy('id', 'ASC')
             ->get()
             ->getResultArray();
+        
+        
+        // Fetch related products from the same category.
+        $relatedProducts = $this->productModel->getRelatedProducts(
+            $id,
+            (int) ($product['category_id'] ?? 0),
+            8
+        );
+
 
         // Fetch product attribute values and their attribute labels.
         $attributes = $this->db
@@ -180,6 +189,7 @@ class ProductDetails extends BaseController
             'attributes'        => $attributes,
             'wowOfferApplied'   => $wowOfferApplied,
             'referralShareUrl'  => $referralShareUrl,
+            'relatedProducts' => $relatedProducts,
 
             // Social sharing metadata
             'og_title'          => $ogTitle,

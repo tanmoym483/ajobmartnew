@@ -699,4 +699,43 @@ public function getProductsForSection(
 }
 
 
+/**
+ * Get related products from the same category.
+ * Only active, approved and in-stock products are displayed.
+ */
+public function getRelatedProducts(
+    int $productId,
+    int $categoryId,
+    int $limit = 8
+): array {
+    if ($productId <= 0 || $categoryId <= 0) {
+        return [];
+    }
+
+    return $this->db->table('ajobmart_products p')
+        ->select('p.*')
+        ->select("
+            (
+                SELECT pi.image_path
+                FROM ajobmart_product_images pi
+                WHERE pi.product_id = p.id
+                ORDER BY
+                    pi.is_primary DESC,
+                    pi.sort_order ASC,
+                    pi.id ASC
+                LIMIT 1
+            ) AS image_path
+        ", false)
+        ->where('p.category_id', $categoryId)
+        ->where('p.id !=', $productId)
+        ->where('p.status', 'active')
+        ->where('p.approval_status', 'approved')
+        ->where('p.stock_quantity >', 0)
+        ->orderBy('p.id', 'DESC')
+        ->limit(max(1, min(12, $limit)))
+        ->get()
+        ->getResultArray();
+}
+
+
 }
