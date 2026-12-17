@@ -12,7 +12,7 @@ class CourierManager
 
     private array $priority = [
         'dtdc',
-        'shadowfax',
+        // 'shadowfax',
     ];
 
     public function register(
@@ -32,59 +32,64 @@ class CourierManager
      *    attempt India Post.
      * 3. If India Post also fails, return no quote.
      */
-    public function getQuotes(array $shipment): array
-    {
-        $this->quotes = [];
-        $this->quoteOutcomes = [];
+    
 
-        // Check both primary courier providers.
-        foreach ($this->priority as $name) {
+public function getQuotes(array $shipment): array
+{
+    $this->quotes = [];
+    $this->quoteOutcomes = [];
 
-            if (!isset($this->couriers[$name])) {
-                $this->setOutcome(
-                    $name,
-                    'not_enabled',
-                    'Courier provider is not enabled for quoting.'
-                );
+    // Check enabled primary couriers.
+    foreach ($this->priority as $name) {
 
-                continue;
-            }
-
-            $this->checkCourier($name, $shipment);
-        }
-
-        // If at least one primary courier has a valid quote,
-        // do not need India Post.
-        foreach ($this->quotes as $quote) {
-
-            if (
-                in_array(
-                    strtolower($quote['courier'] ?? ''),
-                    $this->priority,
-                    true
-                )
-            ) {
-                return $this->quotes;
-            }
-        }
-
-        // No usable DTDC or Shadowfax quote.
-        // Attempt India Post regardless of primary API errors.
-        if (!isset($this->couriers['india_post'])) {
-
+        if (!isset($this->couriers[$name])) {
             $this->setOutcome(
-                'india_post',
+                $name,
                 'not_enabled',
-                'India Post quote provider is not enabled.'
+                'Courier provider is not enabled for quoting.'
             );
 
-            return $this->quotes;
+            continue;
         }
 
-        $this->checkCourier('india_post', $shipment);
+        $this->checkCourier($name, $shipment);
+    }
+
+    // If a primary courier returned a valid price,
+    // use its quotation(s).
+    foreach ($this->quotes as $quote) {
+
+        if (
+            in_array(
+                strtolower($quote['courier'] ?? ''),
+                $this->priority,
+                true
+            )
+        ) {
+            return $this->quotes;
+        }
+    }
+
+    // No valid primary quotation.
+    // Try India Post even if DTDC returned a technical error,
+    // serviceability-only response, or no quotation.
+    if (!isset($this->couriers['india_post'])) {
+
+        $this->setOutcome(
+            'india_post',
+            'not_enabled',
+            'India Post quote provider is not enabled.'
+        );
 
         return $this->quotes;
     }
+
+    $this->checkCourier('india_post', $shipment);
+
+    return $this->quotes;
+}
+
+
 
     /**
      * Safely execute and validate a courier quote.
@@ -112,6 +117,28 @@ class CourierManager
             $status = strtolower(
                 trim((string) ($result['status'] ?? 'error'))
             );
+
+            // DTDC confirms serviceability but has no shipping rate.
+            if (
+                $status === 'error' &&
+                !empty($result['serviceable'])
+            ) {
+
+                $this->setOutcome(
+                    $name,
+                    'serviceable_no_rate',
+                    $result['message'] ??
+                        'Courier is serviceable, but rate is unavailable.',
+                    [
+                        'origin_pincode' => $result['origin_pincode'] ?? null,
+                        'destination_pincode' => $result['destination_pincode'] ?? null,
+                        'cod_serviceable' => $result['cod_serviceable'] ?? false,
+                        'available_services' => $result['available_services'] ?? [],
+                    ]
+                );
+
+                return;
+            }
 
             // Confirmed unserviceability.
             if ($status === 'unserviceable') {
@@ -221,12 +248,14 @@ class CourierManager
     private function setOutcome(
         string $name,
         string $status,
-        string $message
+        string $message,
+        array $details = []
     ): void {
 
         $this->quoteOutcomes[$name] = [
             'status' => $status,
             'message' => $message,
+            'details' => $details,
         ];
     }
 

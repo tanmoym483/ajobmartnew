@@ -7,6 +7,7 @@ use App\Models\ShippingModel;
 use App\Libraries\Couriers\CourierManager;
 use App\Libraries\Couriers\IndiaPostCourier;
 use App\Libraries\Couriers\ShadowfaxCourier;
+use App\Libraries\Couriers\DtdcCourier;
 
 
 class Shipping extends BaseController
@@ -128,11 +129,13 @@ class Shipping extends BaseController
 
         switch ($provider['courier_code']) {
 
-            case 'india_post':
+            
+                
+            case 'dtdc':
 
                 $courierManager->register(
-                    'india_post',
-                    new IndiaPostCourier()
+                    'dtdc',
+                    new DtdcCourier()
                 );
 
                 break;
@@ -142,6 +145,15 @@ class Shipping extends BaseController
                 $courierManager->register(
                     'shadowfax',
                     new ShadowfaxCourier()
+                );
+
+                break;
+
+            case 'india_post':
+
+                $courierManager->register(
+                    'india_post',
+                    new IndiaPostCourier()
                 );
 
                 break;
@@ -655,14 +667,14 @@ public function saveDetectedAddress()
 
 
     public function testShadowfax()
-{
-    $courier = new ShadowfaxCourier();
+    {
+        $courier = new ShadowfaxCourier();
 
-    $result = $courier->checkServiceability([
-        'origin_pincode'      => '743165',
-        'destination_pincode' => '700001',
-    ]);
+        $result = $courier->checkServiceability([
+            'origin_pincode'      => '743165',
+            'destination_pincode' => '700001',
+        ]);
 
-    return $this->response->setJSON($result);
-}
+        return $this->response->setJSON($result);
+    }
 }
