@@ -293,7 +293,8 @@ window.AJ_SEARCH_CONFIG = {
 
 <script src="<?= base_url('public/assets/js/ajobmart-common.js') ?>"></script>
 <script src="<?= base_url('public/assets/js/aj-product-search.js') ?>"></script>
-
+<script>window.VAPID_PUBLIC_KEY = '<?= esc(env('vapid.publicKey')) ?>';</script>
+<script src="<?= base_url('public/assets/js/push.js') ?>"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

@@ -675,6 +675,19 @@ public function placeOrder()
                 );
             }
 
+                        // 7. Push notification (after commit; must never break the order)
+            try {
+                (new \App\Libraries\PushService())->sendToUser($customerId, [
+                    'title' => 'Order placed',
+                    'body'  => 'Your COD order ' . $orderNumber . ' of ₹'
+                               . number_format($totalAmount, 2) . ' is confirmed.',
+                    'url'   => '/my-orders',
+                    'tag'   => 'order-' . $orderNumber,
+                ]);
+            } catch (\Throwable $pushError) {
+                log_message('error', 'Order push failed: ' . $pushError->getMessage());
+            }
+
             return redirect()->to(site_url('my-orders'))
                 ->with(
                     'success',

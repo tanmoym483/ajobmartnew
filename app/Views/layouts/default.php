@@ -209,6 +209,20 @@ if ($isCustomerLoggedIn) {
     </div>
 </div>
 
+<?php if (session('ajobmart_customer_logged_in')): ?>
+<div id="push-banner" style="display:none;padding:10px 14px;background:#f3f0ff;border-bottom:1px solid #ddd;text-align:center;font-size:14px;">
+  Get order updates and offers on this device.
+  <button id="push-enable-btn" type="button"
+          style="margin-left:8px;padding:8px 16px;min-height:40px;border:0;border-radius:8px;background:#5b10f1;color:#fff;font-size:14px;">
+    Enable notifications
+  </button>
+  <button id="push-later-btn" type="button"
+          style="margin-left:4px;padding:8px 12px;min-height:40px;border:0;background:none;color:#555;font-size:14px;">
+    Not now
+  </button>
+</div>
+<?php endif; ?>
+
 
 
 
@@ -304,6 +318,8 @@ console.log('Ajobmart search config:', window.AJ_SEARCH_CONFIG);
 
 <script src="<?= base_url('public/assets/js/ajobmart-common.js') ?>"></script>
 <script src="<?= base_url('public/assets/js/aj-product-search.js') ?>?v=1"></script>
+<script>window.VAPID_PUBLIC_KEY = '<?= esc(env('vapid.publicKey')) ?>';</script>
+<script src="<?= base_url('public/assets/js/push.js') ?>"></script>
 
 
 <?php

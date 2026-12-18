@@ -11,7 +11,9 @@ class Push extends BaseController
         }
         $db = \Config\Database::connect();
         $row = [
-            'user_id'       => session()->get('user_id') ?: null,   // use your real session key
+            'user_id' => session('ajobmart_customer_logged_in')
+                 ? (int) session('ajobmart_customer_db_id')
+                 : null,   // use your real session key
             'endpoint'      => $d['endpoint'],
             'endpoint_hash' => hash('sha256', $d['endpoint']),
             'p256dh'        => $d['keys']['p256dh'],
