@@ -9,7 +9,7 @@ Options -Indexes
 
 	# 0) Serve /.well-known/ files as-is (assetlinks.json must never redirect)
 	# Serve PWA files from /public at the site root
-RewriteRule ^(\.well-known/.+|manifest\.webmanifest|sw\.js|offline\.html|icons/.+)$ public/$1 [L]
+RewriteRule ^(\.well-known/.+|manifest\.webmanifest|sw\.js|offline\.html|icons/.+|screenshots/.+)$ public/$1 [L]
 
 	# 1) Force HTTPS + non-www (single canonical https://ajobmart.com), skipped on localhost
 	RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1) [NC]

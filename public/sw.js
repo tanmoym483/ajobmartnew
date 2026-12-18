@@ -63,3 +63,36 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; }
+  catch (e) { data = { body: event.data ? event.data.text() : '' }; }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'AjobMart', {
+      body: data.body || '',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/badge-72.png',   // small white-on-transparent PNG, 72x72
+      image: data.image || undefined,
+      tag: data.tag || undefined,     // same tag replaces the older notification
+      data: { url: data.url || '/' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data.url || '/', self.location.origin).href;
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.startsWith(self.location.origin) && 'focus' in c) {
+          c.navigate(target);
+          return c.focus();
+        }
+      }
+      return clients.openWindow(target);
+    })
+  );
+});
