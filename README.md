@@ -59,3 +59,47 @@ Additionally, make sure that the following extensions are enabled in your PHP:
 - json (enabled by default - don't turn it off)
 - [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
 - [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+
+
+
+
+# AjobMart PWA + Play Store setup
+
+## 1. Copy files
+Copy everything in `public/` into your live web root (the folder that serves https://ajobmart.com/).
+Result must work at:
+- https://ajobmart.com/manifest.webmanifest
+- https://ajobmart.com/sw.js
+- https://ajobmart.com/offline.html
+- https://ajobmart.com/.well-known/assetlinks.json
+- https://ajobmart.com/icons/icon-192.png, icon-512.png, maskable-512.png  (you create these from your logo)
+
+Note: your pages reference /public/assets/..., so check whether your real web root is the project folder or /public.
+These files must be reachable at the domain ROOT, not under /public/ or /ajobmartnew/.
+
+## 2. Edit
+- manifest.webmanifest: theme_color, shortcut URLs (/orders etc.) to match your real routes.
+- sw.js: BYPASS list must contain your real cart/checkout/login/account/payment URLs.
+- head-snippet.html: paste into your layout.
+- htaccess-additions.txt: merge into .htaccess (Apache). On nginx, ask me for the equivalent.
+
+## 3. Icons
+Make PNGs from your logo: 192x192, 512x512, and a maskable 512x512 (logo inside the centre 80%, full-bleed background).
+
+## 4. Verify (Chrome on desktop)
+DevTools > Application > Manifest (no errors, installable) and Service Workers (activated).
+Lighthouse > PWA / Best Practices.
+
+## 5. Build the app
+Go to https://www.pwabuilder.com, enter https://ajobmart.com, Package for Android (Google Play).
+Package ID: com.ajobmart.app (or your own; it must match assetlinks.json). Download the .aab.
+
+## 6. Play Console
+Create app > upload .aab to Internal testing > Setup > App signing > copy the SHA-256 of the
+"App signing key certificate" > paste into .well-known/assetlinks.json > redeploy.
+Install from Internal testing: no browser address bar = verified.
+Then Closed testing (12 testers x 14 days for new personal accounts) > Production.
+
+## Policy checklist before submitting
+Privacy Policy URL, account deletion URL, Data safety form, content rating, store icon 512x512,
+feature graphic 1024x500, 2-8 phone screenshots.

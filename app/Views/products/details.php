@@ -660,10 +660,10 @@ foreach ($relatedProducts ?? [] as $related) {
 
                                 <tbody>
 
-                                    <tr>
+                                    <!-- <tr>
                                         <th>Category</th>
                                         <td><?= esc($product['category'] ?: 'Not specified') ?></td>
-                                    </tr>
+                                    </tr> -->
 
                                     <tr>
                                         <th>Brand</th>
@@ -720,7 +720,7 @@ foreach ($relatedProducts ?? [] as $related) {
                                         <td><?= esc($product['model_number_general'] ?: 'Not specified') ?></td>
                                     </tr>
 
-                                    <tr>
+                                    <!-- <tr>
                                         <th>Package length</th>
                                         <td><?= $formatDimension($product['package_length'] ?? null) ?></td>
                                     </tr>
@@ -733,7 +733,7 @@ foreach ($relatedProducts ?? [] as $related) {
                                     <tr>
                                         <th>Package height</th>
                                         <td><?= $formatDimension($product['package_height'] ?? null) ?></td>
-                                    </tr>
+                                    </tr> -->
 
                                     <tr>
                                         <th>Shipping weight</th>
@@ -746,14 +746,14 @@ foreach ($relatedProducts ?? [] as $related) {
                                         </td>
                                     </tr>
 
-                                    <tr>
+                                    <!-- <tr>
                                         <th>Stock</th>
                                         <td>
                                             <?= $stock > 0
                                                 ? $stock . ' available'
                                                 : 'Out of stock' ?>
                                         </td>
-                                    </tr>
+                                    </tr> -->
 
                                 </tbody>
 

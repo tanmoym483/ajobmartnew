@@ -1,0 +1,19 @@
+# Add near the TOP of your root/public .htaccess (before the CodeIgniter index.php rewrite
+# and before any rule that blocks dot-folders).
+
+# 1) Let /.well-known/ be served as real files
+RewriteEngine On
+RewriteRule ^\.well-known/ - [L]
+
+# 2) Correct content types
+AddType application/manifest+json .webmanifest
+<Files "assetlinks.json">
+  ForceType application/json
+  Header set Access-Control-Allow-Origin "*"
+</Files>
+
+# 3) Service worker must never be cached long-term
+<Files "sw.js">
+  Header set Cache-Control "no-cache, max-age=0"
+  Header set Service-Worker-Allowed "/"
+</Files>
