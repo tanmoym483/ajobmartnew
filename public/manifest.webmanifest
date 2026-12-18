@@ -20,5 +20,10 @@
   "shortcuts": [
     { "name": "Mega Deals", "url": "/?source=shortcut#mega-deals", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "My Orders", "url": "/orders?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/home-wide.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide", "label": "AjobMart home" },
+    { "src": "/screenshots/home-mobile.png", "sizes": "1080x1920", "type": "image/png", "label": "AjobMart home on mobile" },
+    { "src": "/screenshots/mega-deals-mobile.png", "sizes": "1080x1920", "type": "image/png", "label": "Mega Deals" }
   ]
 }
