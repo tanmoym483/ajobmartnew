@@ -25,10 +25,11 @@ if ($isCustomerLoggedIn) {
 
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d6efd">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
         <!-- Open Graph / Facebook / WhatsApp -->
         <?php
     $shareTitle = $og_title ?? 'Ajobmart';
@@ -298,6 +299,14 @@ window.AJ_SEARCH_CONFIG = {
 <script src="<?= base_url('public/assets/js/aj-product-search.js') ?>"></script>
 
  
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+  });
+}
+</script>
 
 
 </body>
