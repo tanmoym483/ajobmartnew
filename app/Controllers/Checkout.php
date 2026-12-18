@@ -991,6 +991,19 @@ public function verifyRazorpayPayment()
             );
         }
 
+                // Push notification (after commit; must never break the order)
+        try {
+            (new \App\Libraries\PushService())->sendToUser($customerId, [
+                'title' => 'Payment received',
+                'body'  => 'Payment received for order ' . $order['order_number']
+                           . '. Your order is confirmed.',
+                'url'   => '/my-orders',
+                'tag'   => 'order-' . $order['order_number'],
+            ]);
+        } catch (\Throwable $pushError) {
+            log_message('error', 'Payment push failed: ' . $pushError->getMessage());
+        }
+
         return redirect()->to(site_url('checkout/payment-success'));
             } catch (\Throwable $e) {
 

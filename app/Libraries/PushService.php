@@ -7,13 +7,14 @@ use Minishlink\WebPush\WebPush;
 
 class PushService
 {
-    /** Sends a push to every saved device of one customer. Returns how many were queued. */
+    /** Sends a push to every saved device of one customer. Returns how many were delivered. */
     public function sendToUser(int $userId, array $payload): int
     {
         $db   = \Config\Database::connect();
         $subs = $db->table('push_subscriptions')->where('user_id', $userId)->get()->getResultArray();
 
         if (!$subs) {
+            log_message('error', "PUSH: no subscriptions for user {$userId}");
             return 0;
         }
 
@@ -23,7 +24,7 @@ class PushService
                 'publicKey'  => env('vapid.publicKey'),
                 'privateKey' => env('vapid.privateKey'),
             ],
-        ], [], 5); // 5-second timeout so checkout is never slowed down
+        ], [], 5);
 
         foreach ($subs as $s) {
             $webPush->queueNotification(
@@ -35,7 +36,16 @@ class PushService
             );
         }
 
+        $delivered = 0;
+
         foreach ($webPush->flush() as $report) {
+            if ($report->isSuccess()) {
+                $delivered++;
+            } else {
+                log_message('error', 'PUSH failed: ' . $report->getReason()
+                    . ' | endpoint: ' . substr($report->getEndpoint(), 0, 60));
+            }
+
             if ($report->isSubscriptionExpired()) {
                 $db->table('push_subscriptions')
                    ->where('endpoint_hash', hash('sha256', $report->getEndpoint()))
@@ -43,6 +53,8 @@ class PushService
             }
         }
 
-        return count($subs);
+        log_message('error', "PUSH: user {$userId} delivered {$delivered}/" . count($subs));
+
+        return $delivered;
     }
 }
