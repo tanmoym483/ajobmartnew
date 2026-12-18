@@ -319,7 +319,6 @@ console.log('Ajobmart search config:', window.AJ_SEARCH_CONFIG);
 <script src="<?= base_url('public/assets/js/ajobmart-common.js') ?>"></script>
 <script src="<?= base_url('public/assets/js/aj-product-search.js') ?>?v=1"></script>
 <script>window.VAPID_PUBLIC_KEY = '<?= esc(env('vapid.publicKey')) ?>';</script>
-<script src="<?= base_url('public/assets/js/push.js') ?>"></script>
 
 
 <?php
@@ -354,13 +353,21 @@ window.AJ_WISHLIST_CONFIG = {
 <script src="<?= base_url('public/assets/js/ajobmart-wishlist.js') ?>"></script>
 
  
+<?php $swBase = parse_url(base_url('/'), PHP_URL_PATH) ?: '/'; ?>
 <script>
+window.AJ_PUSH = {
+  base: <?= json_encode($swBase) ?>,
+  subscribeUrl: <?= json_encode(site_url('api/push/subscribe')) ?>
+};
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+    navigator.serviceWorker.register(window.AJ_PUSH.base + 'sw.js', { scope: window.AJ_PUSH.base })
+      .catch(function (e) { console.error('SW registration failed:', e); });
   });
 }
 </script>
+<script src="<?= base_url('public/assets/js/push.js') ?>"></script>
+
 
 
 </body>

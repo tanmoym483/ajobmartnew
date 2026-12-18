@@ -25,10 +25,11 @@ if ($isCustomerLoggedIn) {
 
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d6efd">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
         <!-- Open Graph / Facebook / WhatsApp -->
         <?php
     $shareTitle = $og_title ?? 'Ajobmart';
@@ -298,6 +299,22 @@ window.AJ_WISHLIST_CONFIG = {
 
 <script src="<?= base_url('public/assets/js/ajobmart-wishlist.js') ?>"></script>
 
+<script>window.VAPID_PUBLIC_KEY = '<?= esc(env('vapid.publicKey')) ?>';</script>
+ 
+<?php $swBase = parse_url(base_url('/'), PHP_URL_PATH) ?: '/'; ?>
+<script>
+window.AJ_PUSH = {
+  base: <?= json_encode($swBase) ?>,
+  subscribeUrl: <?= json_encode(site_url('api/push/subscribe')) ?>
+};
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register(window.AJ_PUSH.base + 'sw.js', { scope: window.AJ_PUSH.base })
+      .catch(function (e) { console.error('SW registration failed:', e); });
+  });
+}
+</script>
+<script src="<?= base_url('public/assets/js/push.js') ?>"></script>
 
 </body>
 

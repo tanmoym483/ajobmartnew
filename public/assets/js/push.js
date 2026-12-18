@@ -5,12 +5,17 @@ function b64ToUint8(b64) {
 }
 
 async function sendSubscription(sub) {
-  const r = await fetch('/api/push/subscribe', {
+  const cfg = window.AJ_CART_CONFIG || {};
+  const headers = { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+  if (cfg.csrfHeader && cfg.csrfHash) headers[cfg.csrfHeader] = cfg.csrfHash;
+
+  const r = await fetch((window.AJ_PUSH && window.AJ_PUSH.subscribeUrl) || '/api/push/subscribe', {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    headers: headers,
     body: JSON.stringify(sub)
   });
+  if (!r.ok) console.error('Push subscribe failed:', r.status);
   return r.ok;
 }
 
