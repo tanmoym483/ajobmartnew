@@ -168,6 +168,9 @@ $routes->get(
     'HomeProducts::search'
 );
 
+
+$routes->post('api/push/subscribe', 'Push::subscribe');
+
 // Homepage section-wise product listing
 $routes->get(
     'products/section/(:segment)',
