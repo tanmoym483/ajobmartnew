@@ -403,6 +403,20 @@ body {
     </div>
 </div>
 
+<?php if ($isCustomerLoggedIn): ?>
+<div id="push-banner" style="display:none;padding:10px 14px;background:#f3f0ff;border-bottom:1px solid #ddd;text-align:center;font-size:14px;">
+  Get order updates and offers on this device.
+  <button id="push-enable-btn" type="button"
+          style="margin-left:8px;padding:8px 16px;min-height:40px;border:0;border-radius:8px;background:#5b10f1;color:#fff;font-size:14px;">
+    Enable notifications
+  </button>
+  <button id="push-later-btn" type="button"
+          style="margin-left:4px;padding:8px 12px;min-height:40px;border:0;background:none;color:#555;font-size:14px;">
+    Not now
+  </button>
+</div>
+<?php endif; ?>
+
 <script>
 const site_url = <?= json_encode(rtrim(site_url(), '/') . '/') ?>;
 
