@@ -160,6 +160,35 @@ self.addEventListener('sync', (event) => {
   if (event.tag === SYNC_TAG) event.waitUntil(flushOutbox());
 });
 
+/* ---------- Periodic background sync ---------- */
+// Chromium only, and only for an installed PWA. The browser decides the real timing
+// (minInterval is a floor, not a schedule). Registered from the page, see the snippet.
+// Refreshes assets into the static cache. Don't list pages or price/stock/cart data here.
+const PERIODIC_TAG = 'aj-refresh';
+const PERIODIC_URLS = [
+  '/offline.html'
+  // '/css/megadeals.css', '/img/deals-banner.jpg'
+];
+
+async function refreshStatic() {
+  const cache = await caches.open(STATIC_CACHE);
+  await Promise.all(PERIODIC_URLS.map(async (u) => {
+    try {
+      const res = await fetch(u, { cache: 'no-store' });
+      if (res && res.status === 200) await cache.put(u, res);
+    } catch (e) { /* keep the old copy */ }
+  }));
+}
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === PERIODIC_TAG) {
+    event.waitUntil(Promise.all([
+      refreshStatic(),
+      flushOutbox().catch(() => {})   // also clears anything left in the outbox
+    ]));
+  }
+});
+
 // Fallback for browsers without Background Sync (Safari, Firefox): the page asks for a flush.
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'flush-outbox') {
