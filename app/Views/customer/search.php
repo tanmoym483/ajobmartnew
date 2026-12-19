@@ -362,11 +362,11 @@ document.addEventListener('DOMContentLoaded', function () {
         indicator.id = 'ajSearchPageLoadMore';
         indicator.className = 'col-12 text-center py-4';
 
-        indicator.innerHTML = `
-            <span class="spinner-border spinner-border-sm me-2"
-                  role="status"></span>
-            <span class="small text-muted">Loading more products...</span>
-        `;
+        // indicator.innerHTML = `
+        //     <span class="spinner-border spinner-border-sm me-2"
+        //           role="status"></span>
+        //     // <span class="small text-muted">Loading more products...</span>
+        // `;
 
         resultsContainer.appendChild(indicator);
 
