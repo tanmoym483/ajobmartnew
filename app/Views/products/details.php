@@ -658,102 +658,49 @@ foreach ($relatedProducts ?? [] as $related) {
 
                             <table class="table aj-details-spec-table">
 
+                                <?php
+                                $specifications = [
+                                    'Brand' => $product['brand'] ?? '',
+                                    'Sub-brand' => $product['sub_brand'] ?? '',
+                                    'SKU' => $product['sku'] ?? '',
+                                    'Condition' => $product['product_condition'] ?? '',
+                                    'Pack of' => $product['pack_of'] ?? '',
+                                    'Minimum order quantity' => $moq ?? '',
+                                    'Manufacturer' => $product['manufacturer_name'] ?? '',
+                                    'Packer' => $product['packer_name'] ?? '',
+                                    'Country of origin' => $product['country_of_origin'] ?? '',
+                                    'HSN code' => $product['hsn_code'] ?? '',
+                                    'Model number' => $product['model_number_general'] ?? '',
+                                    'Shipping weight' => !empty($product['shipping_weight'])
+                                        ? $formatDimension($product['shipping_weight']) . ' kg'
+                                        : '',
+                                ];
+
+                                $specifications = array_filter(
+                                    $specifications,
+                                    function ($value) {
+                                        $value = trim((string) $value);
+
+                                        return $value !== ''
+                                            && !in_array(
+                                                strtolower($value),
+                                                ['not specified', 'n/a', 'na', '-'],
+                                                true
+                                            );
+                                    }
+                                );
+                                ?>
+
                                 <tbody>
 
-                                    <!-- <tr>
-                                        <th>Category</th>
-                                        <td><?= esc($product['category'] ?: 'Not specified') ?></td>
-                                    </tr> -->
+                                    <?php foreach ($specifications as $label => $value): ?>
 
-                                    <tr>
-                                        <th>Brand</th>
-                                        <td><?= esc($product['brand'] ?: 'Not specified') ?></td>
-                                    </tr>
+                                        <tr>
+                                            <th><?= esc($label) ?></th>
+                                            <td><?= esc((string) $value) ?></td>
+                                        </tr>
 
-                                    <tr>
-                                        <th>Sub-brand</th>
-                                        <td><?= esc($product['sub_brand'] ?: 'Not specified') ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>SKU</th>
-                                        <td><?= esc($product['sku'] ?: 'Not specified') ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Condition</th>
-                                        <td><?= esc($product['product_condition'] ?: 'Not specified') ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Pack of</th>
-                                        <td><?= esc($product['pack_of'] ?: 'Not specified') ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Minimum order quantity</th>
-                                        <td><?= $moq ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Manufacturer</th>
-                                        <td><?= esc($product['manufacturer_name'] ?: 'Not specified') ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Packer</th>
-                                        <td><?= esc($product['packer_name'] ?: 'Not specified') ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Country of origin</th>
-                                        <td><?= esc($product['country_of_origin'] ?: 'Not specified') ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>HSN code</th>
-                                        <td><?= esc($product['hsn_code'] ?: 'Not specified') ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Model number</th>
-                                        <td><?= esc($product['model_number_general'] ?: 'Not specified') ?></td>
-                                    </tr>
-
-                                    <!-- <tr>
-                                        <th>Package length</th>
-                                        <td><?= $formatDimension($product['package_length'] ?? null) ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Package width</th>
-                                        <td><?= $formatDimension($product['package_width'] ?? null) ?></td>
-                                    </tr>
-
-                                    <tr>
-                                        <th>Package height</th>
-                                        <td><?= $formatDimension($product['package_height'] ?? null) ?></td>
-                                    </tr> -->
-
-                                    <tr>
-                                        <th>Shipping weight</th>
-                                        <td>
-                                            <?= $formatDimension($product['shipping_weight'] ?? null) ?>
-
-                                            <?php if (($product['shipping_weight'] ?? '') !== ''): ?>
-                                                kg
-                                            <?php endif; ?>
-                                        </td>
-                                    </tr>
-
-                                    <!-- <tr>
-                                        <th>Stock</th>
-                                        <td>
-                                            <?= $stock > 0
-                                                ? $stock . ' available'
-                                                : 'Out of stock' ?>
-                                        </td>
-                                    </tr> -->
+                                    <?php endforeach; ?>
 
                                 </tbody>
 
