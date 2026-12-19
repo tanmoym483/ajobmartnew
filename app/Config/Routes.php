@@ -171,6 +171,10 @@ $routes->get(
 
 $routes->post('api/push/subscribe', 'Push::subscribe');
 
+$routes->get('share-target', 'Pwa::share');
+$routes->get('protocol', 'Pwa::protocol');
+
+
 // Homepage section-wise product listing
 $routes->get(
     'products/section/(:segment)',

@@ -25,5 +25,21 @@
     { "src": "/screenshots/home-wide.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide", "label": "AjobMart home" },
     { "src": "/screenshots/home-mobile.png", "sizes": "1080x1920", "type": "image/png", "label": "AjobMart home on mobile" },
     { "src": "/screenshots/mega-deals-mobile.png", "sizes": "1080x1920", "type": "image/png", "label": "Mega Deals" }
+  ],
+
+
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  },
+
+  "share_target": {
+    "action": "/share-target",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
+
+  "protocol_handlers": [
+    { "protocol": "web+ajobmart", "url": "/protocol?url=%s" }
   ]
 }
+
