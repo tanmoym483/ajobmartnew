@@ -1483,15 +1483,15 @@ $(document).on(
 
         }
 
-        if (!/^[0-9]{10}$/.test(referenceNumber)) {
+        // if (!/^[0-9]{10}$/.test(referenceNumber)) {
 
-            Swal.showValidationMessage(
-                'Please enter a valid 10-digit reference mobile number'
-            );
+        //     Swal.showValidationMessage(
+        //         'Please enter a valid 10-digit reference mobile number'
+        //     );
 
-            return;
+        //     return;
 
-        }
+        // }
 
 
         const button =
