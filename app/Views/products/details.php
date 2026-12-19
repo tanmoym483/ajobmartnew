@@ -1102,6 +1102,69 @@ foreach ($relatedProducts ?? [] as $related) {
 </div>
 
 
+<!-- =========================================
+     RECENTLY VIEWED PRODUCTS
+========================================== -->
+
+<section
+    class="aj-home-section aj-recently-viewed-section"
+    id="ajRecentlyViewedSection"
+    style="display:none;">
+
+    <div class="aj-related-products-heading mb-3">
+        <div>
+            <h2>Recently Viewed Products</h2>
+            <p>Continue exploring products you viewed recently.</p>
+        </div>
+    </div>
+
+    <div
+        class="aj-related-products-track"
+        id="ajRecentlyViewed">
+    </div>
+
+</section>
+
+<section class="aj-v3-section aj-home-section" id="moreproducts">
+
+            <div class="aj-moreproducts-heading">
+                <!-- <img src="<?= base_url('public/assets/images/moreproducts.webp') ?>"
+                alt="More Products"
+                class="aj-moreproducts-heading-img"> -->
+                <h3>More Products </h3>
+            </div>
+
+            <div id="moreProductsContainer"
+                class="aj-v3-product-grid">
+
+            </div>
+
+            <!-- Loading indicator -->
+            <div id="ajMoreProductsLoader"
+                class="text-center py-4"
+                style="display:none;">
+
+                <span class="spinner-border spinner-border-sm"></span>
+                <span class="ms-2">Loading more products...</span>
+
+            </div>
+
+            <!-- End message -->
+            <div id="ajMoreProductsEnd"
+                class="text-center py-4 text-muted small"
+                style="display:none;">
+
+                You've viewed all available products.
+
+            </div>
+
+            <!-- Scroll detection target -->
+            <div id="ajMoreProductsSentinel"
+                style="height:20px;">
+            </div>
+
+        </section>
+
 </div>
 
 <!-- =========================================

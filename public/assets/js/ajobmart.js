@@ -2356,3 +2356,103 @@ loadRecentlyViewedProducts();
     });
 
 })();
+
+
+/* =========================================
+   AJOBMART - RECENTLY VIEWED ON PRODUCT PAGE
+========================================= */
+
+(function () {
+    'use strict';
+
+    function loadProductPageRecentlyViewed() {
+
+        const section = document.getElementById(
+            'ajRecentlyViewedSection'
+        );
+
+        const container = document.getElementById(
+            'ajRecentlyViewed'
+        );
+
+        if (!section || !container) return;
+
+        let recentlyViewed = [];
+
+        try {
+            recentlyViewed = JSON.parse(
+                localStorage.getItem('aj_recently_viewed') || '[]'
+            );
+        } catch (error) {
+            recentlyViewed = [];
+        }
+
+        if (!Array.isArray(recentlyViewed)) {
+            recentlyViewed = [];
+        }
+
+        // Exclude the product currently being viewed.
+        const currentProductId = Number(
+            window.AJ_CURRENT_PRODUCT?.id || 0
+        );
+
+        recentlyViewed = recentlyViewed.filter(function (product) {
+            return product &&
+                Number(product.id) > 0 &&
+                Number(product.id) !== currentProductId;
+        });
+
+        if (recentlyViewed.length === 0) {
+            section.style.display = 'none';
+            return;
+        }
+
+        // Register products for existing cart functionality.
+        if (typeof window.ajCartRegisterProducts === 'function') {
+            window.ajCartRegisterProducts(recentlyViewed);
+        }
+
+        // Use your existing Ajobmart product card renderer.
+        if (typeof renderHomeProductCard !== 'function') {
+            console.error(
+                'Recently Viewed: Product card renderer unavailable.'
+            );
+            return;
+        }
+
+        let html = '';
+
+        recentlyViewed.forEach(function (product) {
+            html += renderHomeProductCard(product, 'recent');
+        });
+
+        container.innerHTML = html;
+
+        section.style.display = '';
+
+        // Refresh existing cart buttons.
+        if (typeof window.ajCartRefresh === 'function') {
+            window.ajCartRefresh();
+        }
+
+        // Notify existing carousel functionality.
+        document.dispatchEvent(
+            new Event('aj:recently-viewed-updated')
+        );
+    }
+
+    if (document.readyState === 'loading') {
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            loadProductPageRecentlyViewed,
+            { once: true }
+        );
+
+    } else {
+
+        loadProductPageRecentlyViewed();
+
+    }
+
+})();
