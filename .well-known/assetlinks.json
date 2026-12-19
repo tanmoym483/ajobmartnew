@@ -4,7 +4,7 @@
     "namespace": "android_app",
     "package_name": "com.ajobmart.app",
     "sha256_cert_fingerprints": [
-      "REPLACE:WITH:SHA256:FROM:PLAY:CONSOLE:APP:SIGNING:KEY"
+      "5B:25:87:ED:5F:47:D8:4B:1C:A0:CC:7A:CD:93:9C:50:FF:0A:D3:8D:9C:AA:CB:41:F8:2C:68:4C:95:FE:F4:01"
     ]
   }
 }]
