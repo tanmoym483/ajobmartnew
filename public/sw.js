@@ -1,5 +1,5 @@
 /* AjobMart service worker. Bump VERSION on every release to refresh caches. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const STATIC_CACHE = 'aj-static-' + VERSION;
 const PAGE_CACHE = 'aj-pages-' + VERSION;
 const OFFLINE_URL = '/offline.html';
@@ -10,6 +10,18 @@ const BYPASS = [
   '/cart', '/checkout', '/buy-now', '/login', '/register', '/logout',
   '/account', '/orders', '/payment', '/pay', '/api', '/admin', '/csrf'
 ];
+
+/* ---------- Background sync config ---------- */
+const SYNC_TAG = 'aj-outbox';
+// Only POSTs to these paths may be queued and replayed later.
+// Keep payments, checkout and orders OUT of this list. Replaying them is unsafe.
+const SYNC_ALLOW = ['/wishlist', '/api/wishlist', '/api/reviews', '/api/notify-me', '/contact'];
+const SYNC_MAX_AGE = 24 * 60 * 60 * 1000; // drop queued items older than 24h
+const SYNC_MAX_ATTEMPTS = 5;              // server-error retries before giving up
+// Optional: endpoint returning {"token":"..."} so replays get a fresh CSRF token.
+// Leave null if your forms don't need one.
+const CSRF_URL = null;                    // e.g. '/csrf'
+const CSRF_HEADER = 'X-CSRF-Token';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -34,9 +46,140 @@ function bypass(url) {
   return BYPASS.some((p) => url.pathname === p || url.pathname.startsWith(p + '/') || url.pathname.startsWith(p + '?'));
 }
 
+function syncAllowed(url) {
+  return SYNC_ALLOW.some((p) => url.pathname === p || url.pathname.startsWith(p + '/'));
+}
+
+/* ---------- Outbox (IndexedDB) ---------- */
+function openDb() {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open('aj-sync', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('outbox', { keyPath: 'id', autoIncrement: true });
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+function outbox(mode, fn) {
+  return openDb().then((db) => new Promise((resolve, reject) => {
+    const tx = db.transaction('outbox', mode);
+    const req = fn(tx.objectStore('outbox'));
+    tx.oncomplete = () => { db.close(); resolve(req.result); };
+    tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+  }));
+}
+
+const outboxAdd = (item) => outbox('readwrite', (s) => s.add(item));
+const outboxPut = (item) => outbox('readwrite', (s) => s.put(item));
+const outboxDelete = (id) => outbox('readwrite', (s) => s.delete(id));
+const outboxAll = () => outbox('readonly', (s) => s.getAll());
+
+async function registerSync() {
+  if (self.registration.sync) {
+    try { await self.registration.sync.register(SYNC_TAG); } catch (e) { /* flushed on 'online' instead */ }
+  }
+}
+
+async function broadcast(msg) {
+  const list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+  list.forEach((c) => c.postMessage(msg));
+}
+
+// Opt-in: the page sends the header "X-AJ-Sync: 1". If the network call fails,
+// the request is queued and the page gets a 202 {"queued":true}.
+async function handleSyncable(req) {
+  const copy = req.clone();
+  try {
+    return await fetch(req);
+  } catch (err) {
+    const headers = {};
+    copy.headers.forEach((v, k) => { if (k !== 'x-aj-sync') headers[k] = v; });
+    await outboxAdd({
+      url: copy.url,
+      method: 'POST',
+      headers,
+      body: await copy.text(),   // JSON or urlencoded. File uploads are not supported.
+      queuedAt: Date.now(),
+      attempts: 0
+    });
+    await registerSync();
+    return new Response(JSON.stringify({ queued: true }), {
+      status: 202,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+}
+
+let flushing = null;
+function flushOutbox() {
+  if (!flushing) flushing = doFlush().finally(() => { flushing = null; });
+  return flushing;
+}
+
+async function doFlush() {
+  const items = await outboxAll();
+  let retry = false;
+  let csrf = null;
+
+  for (const item of items) {
+    if (Date.now() - item.queuedAt > SYNC_MAX_AGE || item.attempts >= SYNC_MAX_ATTEMPTS) {
+      await outboxDelete(item.id);
+      await broadcast({ type: 'aj-sync-failed', url: item.url });
+      continue;
+    }
+    try {
+      const headers = Object.assign({}, item.headers);
+      if (CSRF_URL) {
+        if (!csrf) {
+          const r = await fetch(CSRF_URL, { credentials: 'same-origin', cache: 'no-store' });
+          csrf = (await r.json()).token;
+        }
+        headers[CSRF_HEADER] = csrf;
+      }
+      const res = await fetch(item.url, {
+        method: item.method, headers, body: item.body, credentials: 'same-origin'
+      });
+      const clientError = res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429;
+      if (res.ok || clientError) {
+        // Done, or the server rejected it for good (validation, auth). Retrying won't help.
+        await outboxDelete(item.id);
+        await broadcast({ type: 'aj-sync-done', url: item.url, status: res.status });
+      } else {
+        item.attempts++;                // 5xx, 408, 429: try again later
+        await outboxPut(item);
+        retry = true;
+      }
+    } catch (err) {
+      retry = true;                     // still offline: keep it, don't count an attempt
+    }
+  }
+  if (retry) throw new Error('outbox-retry'); // makes the browser reschedule the sync
+}
+
+self.addEventListener('sync', (event) => {
+  if (event.tag === SYNC_TAG) event.waitUntil(flushOutbox());
+});
+
+// Fallback for browsers without Background Sync (Safari, Firefox): the page asks for a flush.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'flush-outbox') {
+    event.waitUntil(flushOutbox().catch(() => {}));
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;                 // never touch POST (forms, payments)
+
+  // Queueable POSTs (opt-in via header, allowlisted paths only).
+  if (req.method === 'POST' && req.headers.get('X-AJ-Sync') === '1') {
+    const u = new URL(req.url);
+    if (u.origin === self.location.origin && syncAllowed(u)) {
+      event.respondWith(handleSyncable(req));
+      return;
+    }
+  }
+
+  if (req.method !== 'GET') return;                 // never touch other POSTs (forms, payments)
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;  // ignore gateways, CDNs, analytics
   if (url.pathname === '/sw.js' || bypass(url)) return;
