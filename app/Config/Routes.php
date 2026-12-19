@@ -168,6 +168,8 @@ $routes->get(
     'HomeProducts::search'
 );
 
+$routes->get('search', 'CustomerSearch::index');
+
 
 $routes->post('api/push/subscribe', 'Push::subscribe');
 

@@ -285,11 +285,16 @@ window.AJOBMART_CONFIG = <?= json_encode([
 <script>
 window.AJ_SEARCH_CONFIG = {
     searchUrl: <?= json_encode(site_url('home-products/search')) ?>,
+    searchPageUrl: <?= json_encode(site_url('search')) ?>,
     imageBaseUrl: <?= json_encode(site_url('shared-images/')) ?>,
     productDetailsUrl: <?= json_encode(site_url('product-details/')) ?>,
-    fallbackImageUrl: <?= json_encode(base_url('assets/images/default-product.png')) ?>
+    fallbackImageUrl: <?= json_encode(base_url('public/assets/images/default-user.png')) ?>
 };
+
+console.log('Ajobmart search config:', window.AJ_SEARCH_CONFIG);
 </script>
+
+
 
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>

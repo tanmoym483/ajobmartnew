@@ -200,17 +200,22 @@
 
     // Open modal when typing in header.
     // Open search modal immediately when header search is clicked.
-headerInput.addEventListener('click', function () {
-    modalInput.value = headerInput.value;
-    searchModal.show();
-});
+// headerInput.addEventListener('click', function () {
+//     modalInput.value = headerInput.value;
+//     searchModal.show();
+// });
 
-// Also support keyboard focus.
-headerInput.addEventListener('focus', function () {
-    if (!modalElement.classList.contains('show')) {
-        modalInput.value = headerInput.value;
-        searchModal.show();
-    }
+// headerInput.addEventListener('focus', function () {
+//     if (!modalElement.classList.contains('show')) {
+//         modalInput.value = headerInput.value;
+//         searchModal.show();
+//     }
+// });
+
+headerInput.addEventListener('click', function () {
+
+    window.location.href = config.searchPageUrl;
+
 });
 
     // Submit header search.
