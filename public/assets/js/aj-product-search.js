@@ -212,24 +212,34 @@
 //     }
 // });
 
-headerInput.addEventListener('click', function () {
+// Navigate to the separate search page.
+function openSearchPage() {
 
-    window.location.href = config.searchPageUrl;
+    const query = headerInput.value.trim();
 
-});
+    const url = new URL(
+        config.searchPageUrl,
+        window.location.origin
+    );
 
-    // Submit header search.
-    const searchForm = document.getElementById('ajSearchForm');
-
-    if (searchForm) {
-        searchForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-
-            modalInput.value = headerInput.value;
-            searchModal.show();
-            scheduleSearch(modalInput.value);
-        });
+    if (query) {
+        url.searchParams.set('q', query);
     }
+
+    window.location.href = url.toString();
+}
+
+headerInput.addEventListener('click', openSearchPage);
+
+// Submit header search.
+const searchForm = document.getElementById('ajSearchForm');
+
+if (searchForm) {
+    searchForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        openSearchPage();
+    });
+}
 
     // Search inside modal.
     modalInput.addEventListener('input', function () {

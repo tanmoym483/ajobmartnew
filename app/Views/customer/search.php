@@ -187,30 +187,34 @@ $searchQuery = trim((string) ($searchQuery ?? $this->request->getGet('q') ?? '')
 
 
 <script>
+
 document.addEventListener('DOMContentLoaded', function () {
 
     const config = window.AJ_SEARCH_CONFIG;
 
-    const searchInput =
-        document.getElementById('ajSearchPageInput');
-
-    const searchForm =
-        document.getElementById('ajSearchPageForm');
-
-    const resultsContainer =
-        document.getElementById('ajSearchPageResults');
-
-    const statusElement =
-        document.getElementById('ajSearchPageStatus');
-
+    const searchInput = document.getElementById('ajSearchPageInput');
+    const searchForm = document.getElementById('ajSearchPageForm');
+    const resultsContainer = document.getElementById('ajSearchPageResults');
+    const statusElement = document.getElementById('ajSearchPageStatus');
 
     if (!config || !searchInput || !resultsContainer || !statusElement) {
         console.error('Ajobmart search page configuration is missing.');
         return;
     }
 
+    const searchLimit = 12;
+
     let debounceTimer = null;
     let searchSequence = 0;
+    let activeController = null;
+
+    let currentQuery = '';
+    let searchOffset = 0;
+    let totalProducts = 0;
+    let isLoading = false;
+    let hasMoreProducts = false;
+
+    let loadMoreObserver = null;
 
 
     function escapeHtml(value) {
@@ -228,15 +232,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function getImageUrl(path) {
 
-        if (!path) {
-            return config.fallbackImageUrl;
-        }
+        if (!path) return config.fallbackImageUrl;
 
         path = String(path).trim();
 
-        if (/^https?:\/\//i.test(path)) {
-            return path;
-        }
+        if (/^https?:\/\//i.test(path)) return path;
 
         return config.imageBaseUrl + path.replace(/^\/+/, '');
     }
@@ -255,40 +255,45 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    function renderProducts(products) {
+    function disconnectObserver() {
+
+        if (loadMoreObserver) {
+            loadMoreObserver.disconnect();
+            loadMoreObserver = null;
+        }
+    }
+
+
+    function renderProducts(products, append = false) {
 
         if (!Array.isArray(products) || products.length === 0) {
-            showMessage('No matching products found.', 'bi-emoji-frown');
+
+            if (!append) {
+                showMessage('No matching products found.', 'bi-emoji-frown');
+            }
+
             return;
         }
 
-        resultsContainer.innerHTML = products.map(function (product) {
+        const html = products.map(function (product) {
 
             const id = Number(product.id);
 
-            if (!id) {
-                return '';
-            }
+            if (!id) return '';
 
             const name = escapeHtml(product.product_name);
-
-            const image = escapeHtml(
-                getImageUrl(product.image_path)
-            );
+            const image = escapeHtml(getImageUrl(product.image_path));
 
             const price = Number(product.listing_price || 0);
             const mrp = Number(product.mrp || 0);
 
-            const productUrl =
-                config.productDetailsUrl + id;
+            const productUrl = config.productDetailsUrl + id;
 
             return `
                 <div class="col-6 col-md-4 col-lg-3">
 
-                    <a
-                        href="${escapeHtml(productUrl)}"
-                        class="text-decoration-none"
-                    >
+                    <a href="${escapeHtml(productUrl)}"
+                       class="text-decoration-none">
 
                         <div class="aj-search-page-product">
 
@@ -333,42 +338,87 @@ document.addEventListener('DOMContentLoaded', function () {
             `;
 
         }).join('');
+
+        if (append) {
+            resultsContainer.insertAdjacentHTML('beforeend', html);
+        } else {
+            resultsContainer.innerHTML = html;
+        }
     }
 
 
-    async function performSearch(query) {
+    function updateLoadMoreIndicator() {
 
-        query = String(query || '').trim();
+        const oldIndicator = document.getElementById('ajSearchPageLoadMore');
 
-        const sequence = ++searchSequence;
+        if (oldIndicator) oldIndicator.remove();
 
-        if (query.length < 2) {
-            statusElement.textContent =
-                'Enter at least 2 characters to search.';
+        disconnectObserver();
 
-            showMessage('Search for your favourite products.');
-            return;
+        if (!hasMoreProducts) return;
+
+        const indicator = document.createElement('div');
+
+        indicator.id = 'ajSearchPageLoadMore';
+        indicator.className = 'col-12 text-center py-4';
+
+        indicator.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2"
+                  role="status"></span>
+            <span class="small text-muted">Loading more products...</span>
+        `;
+
+        resultsContainer.appendChild(indicator);
+
+        loadMoreObserver = new IntersectionObserver(function (entries) {
+
+            if (entries[0].isIntersecting) {
+                loadMoreProducts();
+            }
+
+        }, {
+            root: null,
+            rootMargin: '300px',
+            threshold: 0
+        });
+
+        loadMoreObserver.observe(indicator);
+    }
+
+
+    async function loadProducts(query, append = false, sequence = searchSequence) {
+
+        if (isLoading) return;
+        if (append && !hasMoreProducts) return;
+        if (append && query !== currentQuery) return;
+
+        isLoading = true;
+
+        const offset = append ? searchOffset : 0;
+
+        if (!append) {
+            statusElement.textContent = 'Searching products...';
+            showMessage('Please wait...', 'bi-hourglass-split');
         }
 
-        statusElement.textContent = 'Searching products...';
-
-        showMessage('Please wait...', 'bi-hourglass-split');
+        const controller = new AbortController();
+        activeController = controller;
 
         try {
 
-            const url = new URL(
-                config.searchUrl,
-                window.location.origin
-            );
+            const url = new URL(config.searchUrl, window.location.origin);
 
             url.searchParams.set('q', query);
+            url.searchParams.set('offset', offset);
+            url.searchParams.set('limit', searchLimit);
 
             const response = await fetch(url.toString(), {
                 method: 'GET',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json'
-                }
+                },
+                signal: controller.signal
             });
 
             if (!response.ok) {
@@ -377,44 +427,116 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const result = await response.json();
 
-            // Ignore outdated responses.
-            if (sequence !== searchSequence) {
-                return;
-            }
+            if (sequence !== searchSequence) return;
 
             if (!result.status) {
                 throw new Error(result.message || 'Search failed.');
             }
 
             const products = result.products || [];
-            const total = Number(result.total || 0);
+
+            totalProducts = Number(result.total || 0);
+
+            renderProducts(products, append);
+
+            searchOffset += products.length;
+
+            hasMoreProducts =
+                searchOffset < totalProducts && products.length > 0;
 
             statusElement.textContent =
-                total + (total === 1
-                    ? ' product found'
-                    : ' products found');
+                totalProducts + (
+                    totalProducts === 1
+                        ? ' product found'
+                        : ' products found'
+                );
 
-            renderProducts(products);
+            if (hasMoreProducts) {
+                updateLoadMoreIndicator();
+            } else {
+                disconnectObserver();
+            }
 
         } catch (error) {
 
-            if (sequence !== searchSequence) {
-                return;
-            }
+            if (error.name === 'AbortError') return;
+            if (sequence !== searchSequence) return;
 
             console.error('Search page error:', error);
 
-            statusElement.textContent = 'Search error';
+            if (append) {
 
-            showMessage(
-                error.message || 'Unable to load products.',
-                'bi-exclamation-circle'
-            );
+                statusElement.textContent =
+                    'Unable to load more products.';
+
+                hasMoreProducts = true;
+
+                updateLoadMoreIndicator();
+
+            } else {
+
+                statusElement.textContent = 'Search error';
+
+                showMessage(
+                    error.message || 'Unable to load products.',
+                    'bi-exclamation-circle'
+                );
+            }
+
+        } finally {
+
+            if (sequence === searchSequence) {
+                isLoading = false;
+                activeController = null;
+            }
         }
     }
 
 
-    // Keep the address bar (?q=...) in sync without reloading.
+    function loadMoreProducts() {
+
+        if (isLoading || !hasMoreProducts || currentQuery.length < 2) {
+            return;
+        }
+
+        loadProducts(currentQuery, true, searchSequence);
+    }
+
+
+    function performSearch(query) {
+
+        query = String(query || '').trim();
+
+        const sequence = ++searchSequence;
+
+        if (activeController) {
+            activeController.abort();
+            activeController = null;
+        }
+
+        disconnectObserver();
+
+        isLoading = false;
+        searchOffset = 0;
+        totalProducts = 0;
+        hasMoreProducts = false;
+
+        currentQuery = query;
+
+        if (query.length < 2) {
+
+            statusElement.textContent =
+                'Enter at least 2 characters to search.';
+
+            showMessage('Search for your favourite products.');
+
+            return;
+        }
+
+        loadProducts(query, false, sequence);
+    }
+
+
     function updateUrl(query) {
 
         const url = new URL(window.location.href);
@@ -429,7 +551,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // Search while typing.
     searchInput.addEventListener('input', function () {
 
         clearTimeout(debounceTimer);
@@ -445,7 +566,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // Enter key / submit.
     if (searchForm) {
 
         searchForm.addEventListener('submit', function (event) {
@@ -464,14 +584,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // Focus the field with the cursor at the end, like a real search screen.
     searchInput.focus();
 
     const valueLength = searchInput.value.length;
+
     searchInput.setSelectionRange(valueLength, valueLength);
 
-
-    // Automatically load results when the page opens.
     const initialQuery = searchInput.value.trim();
 
     if (initialQuery.length >= 2) {
@@ -479,4 +597,5 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 });
+
 </script>
