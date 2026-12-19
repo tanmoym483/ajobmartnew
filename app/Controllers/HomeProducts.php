@@ -193,9 +193,10 @@ class HomeProducts extends BaseController
 public function search()
 {
     $search = trim((string) $this->request->getGet('q'));
-
-    // Limit input length to avoid unnecessarily large queries.
     $search = mb_substr($search, 0, 100);
+
+    $limit = 12;
+    $offset = max(0, (int) $this->request->getGet('offset'));
 
     if (mb_strlen($search) < 2) {
         return $this->response
@@ -209,12 +210,6 @@ public function search()
             ]);
     }
 
-    // Pagination: the page sends ?page=2&limit=12
-    $page   = max(1, (int) $this->request->getGet('page'));
-    $limit  = (int) ($this->request->getGet('limit') ?: 12);
-    $limit  = max(1, min(48, $limit));
-    $offset = ($page - 1) * $limit;
-
     $result = $this->productModel->searchCustomerProducts(
         $search,
         $limit,
@@ -222,7 +217,7 @@ public function search()
     );
 
     $products = $result['products'] ?? [];
-    $total    = (int) ($result['total'] ?? 0);
+    $total = (int) ($result['total'] ?? 0);
 
     return $this->response
         ->setContentType('application/json')
@@ -230,7 +225,8 @@ public function search()
             'status'   => true,
             'products' => $products,
             'total'    => $total,
-            'page'     => $page,
+            'offset'   => $offset,
+            'limit'    => $limit,
             'has_more' => ($offset + count($products)) < $total,
         ]);
 }
