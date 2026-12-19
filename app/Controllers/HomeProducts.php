@@ -204,22 +204,34 @@ public function search()
                 'status'   => true,
                 'products' => [],
                 'total'    => 0,
+                'has_more' => false,
                 'message'  => 'Enter at least 2 characters.'
             ]);
     }
 
+    // Pagination: the page sends ?page=2&limit=12
+    $page   = max(1, (int) $this->request->getGet('page'));
+    $limit  = (int) ($this->request->getGet('limit') ?: 12);
+    $limit  = max(1, min(48, $limit));
+    $offset = ($page - 1) * $limit;
+
     $result = $this->productModel->searchCustomerProducts(
         $search,
-        12,
-        0
+        $limit,
+        $offset
     );
+
+    $products = $result['products'] ?? [];
+    $total    = (int) ($result['total'] ?? 0);
 
     return $this->response
         ->setContentType('application/json')
         ->setJSON([
             'status'   => true,
-            'products' => $result['products'] ?? [],
-            'total'    => (int) ($result['total'] ?? 0),
+            'products' => $products,
+            'total'    => $total,
+            'page'     => $page,
+            'has_more' => ($offset + count($products)) < $total,
         ]);
 }
 
