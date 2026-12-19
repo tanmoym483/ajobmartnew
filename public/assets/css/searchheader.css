@@ -205,3 +205,26 @@ body.aj-search-modal-open #ajSearchForm {
     text-decoration-thickness: 1.5px;
     text-decoration-color: #888;
 }
+
+
+/* Sticky search input click and focus fix */
+#ajSearchWrapper.aj-search-fixed {
+    z-index: 1055 !important;
+    pointer-events: auto !important;
+}
+
+#ajSearchWrapper.aj-search-fixed .aj-search-container,
+#ajSearchWrapper.aj-search-fixed .aj-search-box,
+#ajSearchWrapper.aj-search-fixed #ajSearchInput {
+    pointer-events: auto !important;
+}
+
+#ajSearchWrapper.aj-search-fixed #ajSearchInput {
+    cursor: text;
+    position: relative;
+    z-index: 2;
+}
+
+#ajSearchPlaceholder {
+    pointer-events: none !important;
+}
