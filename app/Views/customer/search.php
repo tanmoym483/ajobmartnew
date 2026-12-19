@@ -360,7 +360,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const indicator = document.createElement('div');
 
         indicator.id = 'ajSearchPageLoadMore';
-        indicator.className = 'col-12 text-center py-4';
+        indicator.className = 'col-12 text-center';
 
         // indicator.innerHTML = `
         //     <span class="spinner-border spinner-border-sm me-2"
