@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Controllers;
+use App\Controllers\BaseController;
 
 class CustomerReference extends BaseController
 {

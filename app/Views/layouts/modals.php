@@ -191,11 +191,9 @@ if ($isCustomerLoggedIn) {
 
 
                 <a
-                    href="javascript:void(0);"
+                    href="<?= site_url('wishlist/') ?>"
                     class="aj-profile-option"
-                    data-bs-dismiss="modal"
-                    data-bs-toggle="modal"
-                    data-bs-target="#wishlistModal"
+                    
                 >
 
                     <div class="aj-profile-option-icon">
@@ -219,7 +217,7 @@ if ($isCustomerLoggedIn) {
                 </a>
 
 
-                <a href="#" class="aj-profile-option">
+                <!-- <a href="#" class="aj-profile-option">
 
                     <div class="aj-profile-option-icon">
                         <i class="bi bi-geo-alt"></i>
@@ -235,7 +233,7 @@ if ($isCustomerLoggedIn) {
 
                     <i class="bi bi-chevron-right"></i>
 
-                </a>
+                </a> -->
 
                 <?php if ($isCustomerLoggedIn && $referenceStatus === 'approved'): ?>
 
