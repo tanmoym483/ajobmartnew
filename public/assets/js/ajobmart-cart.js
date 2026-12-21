@@ -1145,12 +1145,14 @@ function showCartFloatingMessage(message, type = 'success') {
         const wowPercent = wowApplied === 1 ? 20 : 0;
 
         const wowDiscount = wowApplied === 1
-            ? Math.floor(
-                Number(product.listing_price) * wowPercent / 100
-            )
+            ? Math.floor(Number(product.listing_price) * 20 / 100)
             : 0;
 
-            const totalsaving = wowDiscount * newQuantity;
+        const totalsaving = wowDiscount * minimum;
+
+        if (wowApplied === 1) {
+            window.showWowCelebration(totalsaving);
+        }
 
         if (!item) {
             item = normalizeGuestItem({
@@ -1249,9 +1251,9 @@ function showCartFloatingMessage(message, type = 'success') {
             ? listingPrice * 0.80
             : listingPrice;
 
-        const savingPerItem = mrp > 0
-            ? Math.max(0, mrp - wowPrice)
-            : listingPrice * (wowApplied === 1 ? 0.20 : 0);
+        const savingPerItem = wowApplied === 1
+            ? Math.floor(listingPrice * 20 / 100)
+            : 0;
 
         const totalSaving = savingPerItem * minimum;
 
