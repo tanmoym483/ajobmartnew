@@ -113,27 +113,23 @@ $searchQuery = trim((string) ($searchQuery ?? $this->request->getGet('q') ?? '')
 
         <?php if ($productId <= 0) continue; ?>
 
+                
         <div class="aj-search-horizontal-item">
 
-            <a href="<?= site_url('product-details/' . $productId) ?>"
-               class="text-decoration-none">
+            <div class="aj-search-page-product">
 
-                <div class="aj-search-page-product">
+                <a href="<?= site_url('product-details/' . $productId) ?>"
+                class="text-decoration-none">
 
                     <div class="aj-search-page-product-image">
 
                         <?php if ($imageUrl !== ''): ?>
-
                             <img
                                 src="<?= esc($imageUrl) ?>"
                                 alt="<?= esc($productName) ?>"
-                                loading="lazy"
-                            >
-
+                                loading="lazy">
                         <?php else: ?>
-
                             <i class="bi bi-image fs-1 text-muted"></i>
-
                         <?php endif; ?>
 
                     </div>
@@ -151,22 +147,26 @@ $searchQuery = trim((string) ($searchQuery ?? $this->request->getGet('q') ?? '')
                             </span>
 
                             <?php if ($mrp > $price): ?>
-
                                 <span class="aj-search-page-product-mrp">
                                     ₹<?= number_format($mrp, 2) ?>
                                 </span>
-
                             <?php endif; ?>
 
                         </div>
 
                     </div>
 
+                </a>
+
+                <!-- CART BUTTON / QUANTITY CONTROL -->
+                <div class="aj-product-cart-action"
+                    data-product-id="<?= $productId ?>">
                 </div>
 
-            </a>
+            </div>
 
         </div>
+
 
     <?php endforeach; ?>
 
@@ -320,6 +320,24 @@ $searchQuery = trim((string) ($searchQuery ?? $this->request->getGet('q') ?? '')
 
 document.addEventListener('DOMContentLoaded', function () {
 
+
+    // Register PHP-rendered discovery products with the cart system.
+    const discoveryProducts = <?= json_encode(
+        array_merge(
+            $trendingProducts ?? [],
+            $bestDeals ?? [],
+            $newArrivals ?? []
+        ),
+        JSON_HEX_TAG |
+        JSON_HEX_APOS |
+        JSON_HEX_AMP |
+        JSON_HEX_QUOT
+    ) ?>;
+
+    if (typeof window.ajCartRegisterProducts === 'function') {
+        window.ajCartRegisterProducts(discoveryProducts);
+    }
+
     const config = window.AJ_SEARCH_CONFIG;
 
     const searchInput = document.getElementById('ajSearchPageInput');
@@ -408,6 +426,11 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        // Register AJAX search products with the existing cart system.
+        if (typeof window.ajCartRegisterProducts === 'function') {
+            window.ajCartRegisterProducts(products);
+        }
+
         const html = products.map(function (product) {
 
             const id = Number(product.id);
@@ -425,10 +448,10 @@ document.addEventListener('DOMContentLoaded', function () {
             return `
                 <div class="col-6 col-md-4 col-lg-3">
 
-                    <a href="${escapeHtml(productUrl)}"
-                       class="text-decoration-none">
+                    <div class="aj-search-page-product">
 
-                        <div class="aj-search-page-product">
+                        <a href="${escapeHtml(productUrl)}"
+                        class="text-decoration-none">
 
                             <div class="aj-search-page-product-image">
 
@@ -463,12 +486,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
                             </div>
 
+                        </a>
+
+                        <div class="aj-product-cart-action"
+                            data-product-id="${id}">
                         </div>
 
-                    </a>
+                    </div>
 
                 </div>
             `;
+
 
         }).join('');
 

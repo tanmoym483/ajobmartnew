@@ -423,3 +423,24 @@ body.aj-search-modal-open #ajSearchForm {
     }
 
 }
+
+
+
+/* Search page Add to Cart button */
+.aj-search-page-product .aj-product-cart-action {
+    padding: 0 12px 12px;
+}
+
+.aj-search-page-product .aj-product-cart-action .aj-add-cart {
+    width: 100%;
+    justify-content: center;
+}
+
+/* Quantity controls */
+.aj-search-page-product .aj-cart-quantity {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
