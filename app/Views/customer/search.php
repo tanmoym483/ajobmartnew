@@ -61,6 +61,152 @@ $searchQuery = trim((string) ($searchQuery ?? $this->request->getGet('q') ?? '')
             <?php endif; ?>
         </div>
 
+        <?php
+        $renderDiscoverySection = static function (
+            string $title,
+            string $sectionUrl,
+            array $products
+        ): string {
+
+            if (empty($products)) {
+                return '';
+            }
+
+            ob_start();
+            ?>
+
+            <section class="aj-search-discovery-section mb-5">
+
+                <div class="d-flex align-items-center justify-content-between mb-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <?= esc($title) ?>
+                    </h5>
+
+                    <a href="<?= esc($sectionUrl) ?>"
+                    class="text-decoration-none small fw-semibold">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
+                
+<div class="aj-search-horizontal-scroll">
+
+    <?php foreach ($products as $product): ?>
+
+        <?php
+        $productId = (int) ($product['id'] ?? 0);
+
+        $productName = $product['product_name'] ?? 'Product';
+
+        $imagePath = trim((string) ($product['image_path'] ?? ''));
+
+        $imageUrl = $imagePath !== ''
+            ? base_url('shared-images/' . ltrim($imagePath, '/'))
+            : '';
+
+        $price = (float) ($product['listing_price'] ?? 0);
+
+        $mrp = (float) ($product['mrp'] ?? 0);
+        ?>
+
+        <?php if ($productId <= 0) continue; ?>
+
+        <div class="aj-search-horizontal-item">
+
+            <a href="<?= site_url('product-details/' . $productId) ?>"
+               class="text-decoration-none">
+
+                <div class="aj-search-page-product">
+
+                    <div class="aj-search-page-product-image">
+
+                        <?php if ($imageUrl !== ''): ?>
+
+                            <img
+                                src="<?= esc($imageUrl) ?>"
+                                alt="<?= esc($productName) ?>"
+                                loading="lazy"
+                            >
+
+                        <?php else: ?>
+
+                            <i class="bi bi-image fs-1 text-muted"></i>
+
+                        <?php endif; ?>
+
+                    </div>
+
+                    <div class="aj-search-page-product-details">
+
+                        <div class="aj-search-page-product-name">
+                            <?= esc($productName) ?>
+                        </div>
+
+                        <div class="mt-2">
+
+                            <span class="aj-search-page-product-price">
+                                ₹<?= number_format($price, 2) ?>
+                            </span>
+
+                            <?php if ($mrp > $price): ?>
+
+                                <span class="aj-search-page-product-mrp">
+                                    ₹<?= number_format($mrp, 2) ?>
+                                </span>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    <?php endforeach; ?>
+
+</div>
+
+
+            </section>
+
+            <?php
+
+            return ob_get_clean();
+        };
+        ?>
+
+        <div
+            id="ajSearchDiscoverSections"
+            style="<?= $searchQuery !== '' ? 'display:none;' : '' ?>"
+        >
+
+            <?= $renderDiscoverySection(
+                'Trending Products',
+                site_url('home-products/trending'),
+                $trendingProducts ?? []
+            ) ?>
+
+            <?= $renderDiscoverySection(
+                'Best Deals',
+                site_url('home-products/best-deals'),
+                $bestDeals ?? []
+            ) ?>
+
+            <?= $renderDiscoverySection(
+                'New Arrivals',
+                site_url('home-products/new-arrivals'),
+                $newArrivals ?? []
+            ) ?>
+
+        </div>
+
+
 
         <!-- SEARCH RESULTS -->
         <div
@@ -68,23 +214,7 @@ $searchQuery = trim((string) ($searchQuery ?? $this->request->getGet('q') ?? '')
             id="ajSearchPageResults"
         >
 
-            <?php if ($searchQuery === ''): ?>
-
-                <div class="col-12">
-                    <div class="aj-search-page-empty text-center py-5">
-                        <i class="bi bi-search fs-1 text-muted"></i>
-
-                        <h5 class="mt-3">
-                            What are you looking for?
-                        </h5>
-
-                        <p class="text-muted mb-0">
-                            Enter a product name to find products on Ajobmart.
-                        </p>
-                    </div>
-                </div>
-
-            <?php endif; ?>
+            
 
         </div>
 
@@ -196,6 +326,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const searchForm = document.getElementById('ajSearchPageForm');
     const resultsContainer = document.getElementById('ajSearchPageResults');
     const statusElement = document.getElementById('ajSearchPageStatus');
+    const discoverySections = document.getElementById(
+    'ajSearchDiscoverSections'
+);
 
     if (!config || !searchInput || !resultsContainer || !statusElement) {
         console.error('Ajobmart search page configuration is missing.');
@@ -503,6 +636,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
+        
     function performSearch(query) {
 
         query = String(query || '').trim();
@@ -523,6 +657,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
         currentQuery = query;
 
+        // EMPTY SEARCH: SHOW DISCOVERY SECTIONS
+        if (query.length === 0) {
+
+            if (discoverySections) {
+                discoverySections.style.display = '';
+            }
+
+            resultsContainer.innerHTML = '';
+
+            statusElement.textContent =
+                'Explore trending products, best deals and new arrivals.';
+
+            return;
+        }
+
+        // USER HAS STARTED TYPING
+        if (discoverySections) {
+            discoverySections.style.display = 'none';
+        }
+
         if (query.length < 2) {
 
             statusElement.textContent =
@@ -533,8 +687,10 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        // PERFORM AJAX SEARCH
         loadProducts(query, false, sequence);
     }
+
 
 
     function updateUrl(query) {
@@ -592,8 +748,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const initialQuery = searchInput.value.trim();
 
-    if (initialQuery.length >= 2) {
+    if (initialQuery.length > 0) {
+
         performSearch(initialQuery);
+
+    } else {
+
+        if (discoverySections) {
+            discoverySections.style.display = '';
+        }
+
+        statusElement.textContent =
+            'Explore trending products, best deals and new arrivals.';
+
     }
 
 });

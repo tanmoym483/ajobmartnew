@@ -304,3 +304,122 @@ body.aj-search-modal-open #ajSearchForm {
     padding: 14px 20px; */
     background: #39174a;
 }
+
+
+/* SEARCH DISCOVERY SECTIONS */
+
+.aj-search-discovery-section {
+    width: 100%;
+}
+
+.aj-search-discovery-section h5 {
+    font-size: 19px;
+    color: #222;
+}
+
+.aj-search-discovery-section > div:first-child a {
+    color: #198754;
+}
+
+.aj-search-page-product {
+    height: 100%;
+    border: 1px solid #eeeeee;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+    transition: 0.2s ease;
+}
+
+.aj-search-page-product:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 575px) {
+
+    .aj-search-discovery-section h5 {
+        font-size: 16px;
+    }
+
+    .aj-search-discovery-section {
+        margin-bottom: 30px !important;
+    }
+
+}
+
+
+
+/* =========================================
+   SEARCH PAGE HORIZONTAL PRODUCT SCROLL
+========================================= */
+
+.aj-search-horizontal-scroll {
+
+    display: flex;
+    gap: 12px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    padding: 3px 2px 12px;
+
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+
+    -webkit-overflow-scrolling: touch;
+
+    scrollbar-width: thin;
+    scrollbar-color: #cccccc transparent;
+}
+
+.aj-search-horizontal-scroll::-webkit-scrollbar {
+    height: 5px;
+}
+
+.aj-search-horizontal-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.aj-search-horizontal-scroll::-webkit-scrollbar-thumb {
+    background: #cccccc;
+    border-radius: 10px;
+}
+
+.aj-search-horizontal-item {
+
+    flex: 0 0 165px;
+
+    width: 165px;
+    min-width: 0;
+
+    scroll-snap-align: start;
+}
+
+.aj-search-horizontal-item .aj-search-page-product {
+    height: 100%;
+}
+
+.aj-search-horizontal-item .aj-search-page-product-image {
+    height: 155px;
+}
+
+/* Mobile */
+
+@media (max-width: 575px) {
+
+    .aj-search-horizontal-scroll {
+        gap: 10px;
+        margin-right: -12px;
+        padding-right: 12px;
+    }
+
+    .aj-search-horizontal-item {
+        flex: 0 0 145px;
+        width: 145px;
+    }
+
+    .aj-search-horizontal-item .aj-search-page-product-image {
+        height: 135px;
+    }
+
+}
