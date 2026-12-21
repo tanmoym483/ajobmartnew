@@ -188,19 +188,19 @@ $searchQuery = trim((string) ($searchQuery ?? $this->request->getGet('q') ?? '')
 
             <?= $renderDiscoverySection(
                 'Trending Products',
-                site_url('home-products/trending'),
+                site_url('products/section/trending'),
                 $trendingProducts ?? []
             ) ?>
 
             <?= $renderDiscoverySection(
                 'Best Deals',
-                site_url('home-products/best-deals'),
+                site_url('products/section/mega-deals'),
                 $bestDeals ?? []
             ) ?>
 
             <?= $renderDiscoverySection(
                 'New Arrivals',
-                site_url('home-products/new-arrivals'),
+                site_url('products/section/new-arrivals'),
                 $newArrivals ?? []
             ) ?>
 

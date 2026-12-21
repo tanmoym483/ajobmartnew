@@ -492,7 +492,6 @@ console.log('Ajobmart search config:', window.AJ_SEARCH_CONFIG);
 </script>
 
 
-
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -509,9 +508,42 @@ console.log('Ajobmart search config:', window.AJ_SEARCH_CONFIG);
 <script src="<?= base_url('public/assets/js/headerbackground.js') ?>"></script>
 
 <script src="<?= base_url('public/assets/js/ajobmart-common.js') ?>"></script>
-<script src="<?= base_url('public/assets/js/aj-product-search.js') ?>"></script>
+<script src="<?= base_url('public/assets/js/aj-product-search.js') ?>?v=1"></script>
 <script>window.VAPID_PUBLIC_KEY = '<?= esc(env('vapid.publicKey')) ?>';</script>
 
+
+<?php
+$isWishlistCustomerLoggedIn = (bool) session()->get(
+    'ajobmart_customer_logged_in'
+);
+?>
+
+<script>
+window.AJ_WISHLIST_CONFIG = {
+    loggedIn: <?= $isWishlistCustomerLoggedIn ? 'true' : 'false' ?>,
+
+    fetchUrl: <?= json_encode(site_url('wishlist/fetch')) ?>,
+    toggleUrl: <?= json_encode(site_url('wishlist/toggle')) ?>,
+    removeUrl: <?= json_encode(site_url('wishlist/remove')) ?>,
+
+    homeUrl: <?= json_encode(site_url('/')) ?>,
+
+    productUrlBase: <?= json_encode(site_url('product-details/')) ?>,
+
+    csrfName: <?= json_encode(csrf_token()) ?>,
+    csrfHash: <?= json_encode(csrf_hash()) ?>,
+
+    defaultImage: <?= json_encode(base_url('assets/images/default-product.png')) ?>,
+
+    sharedImageBase: <?= json_encode(site_url('shared-images/')) ?>,
+
+    guestProductsUrl: <?= json_encode(site_url('wishlist/guest-products')) ?>
+};
+</script>
+
+<script src="<?= base_url('public/assets/js/ajobmart-wishlist.js') ?>"></script>
+
+ 
 <?php $swBase = parse_url(base_url('/'), PHP_URL_PATH) ?: '/'; ?>
 <script>
 window.AJ_PUSH = {
@@ -525,8 +557,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-
 <script src="<?= base_url('public/assets/js/push.js') ?>"></script>
+
 
 
 </body>
