@@ -524,14 +524,9 @@ function renderCart() {
                                         data-product-id="${id}">+</button>
 
                             </div>
-                            <!--
-                            <button type="button"
-                                    class="aj-cart-remove"
-                                    data-product-id="${id}"
-                                    aria-label="Remove product">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                            -->
+                            
+                            
+                            
                         </div>
 
                         <strong class="aj-cart-line-total">
@@ -555,8 +550,8 @@ function renderCart() {
 
                                 <span>
                                     ${Number(item.wow_offer_applied) === 1
-                                        ? 'WOW OFFER APPLIED'
-                                        : 'SPECIAL WOW OFFER'}
+                                        ? 'WOW APPLIED'
+                                        : 'WOW'}
                                 </span>
                             </span>
 
@@ -582,7 +577,7 @@ function renderCart() {
                                                 class="aj-cart-wow-remove text-danger"
                                                 data-product-id="${id}">
                                             <i class="bi bi-check-circle-fill"></i>
-                                            Remove Offer
+                                            Remove
                                         </button>
                                     `
                                     : `
@@ -590,7 +585,7 @@ function renderCart() {
                                                 class="aj-cart-wow-apply"
                                                 data-product-id="${id}">
                                             <i class="bi bi-lightning-fill"></i>
-                                            Apply WOW Offer
+                                            Apply
                                         </button>
                                     `
                                 }
@@ -599,6 +594,14 @@ function renderCart() {
 
                         </div>
 
+                    </div>
+                    <div class="d-flex">
+                    <button type="button"
+                                    class="aj-cart-remove"
+                                    data-product-id="${id}"
+                                    aria-label="Remove product">
+                                <i class="bi bi-trash"></i>
+                            </button>
                     </div>
 
                 </div>

@@ -5312,7 +5312,7 @@ input {
     position: relative;
     overflow: hidden;
     min-width: 0;
-    padding: 12px;
+    padding: 4px;
     border-radius: 13px;
     isolation: isolate;
     animation: ajWowCardEnter .5s ease both;
@@ -5440,7 +5440,7 @@ input {
     }
 
     .aj-cart-wow-item {
-        padding: 8px;
+        padding: 5px;
     }
 
     .aj-wow-card-info strong {
@@ -5532,7 +5532,7 @@ input {
 }
 
 .aj-cart-wow-item.is-open .aj-wow-expand-inner {
-    padding: 0 11px 11px;
+    padding: 0 5px 5px;
     opacity: 1;
 }
 
