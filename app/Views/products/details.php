@@ -307,6 +307,10 @@ foreach ($relatedProducts ?? [] as $related) {
 
             $wowOfferApplied = (bool) ($wowOfferApplied ?? false);
 
+            $initialProductPrice = $wowOfferApplied
+                ? $onlineOfferPrice
+                : $price;
+
             $formatOfferPrice = static function ($value) {
                 return number_format((float) $value, 0);
             };
@@ -481,60 +485,7 @@ foreach ($relatedProducts ?? [] as $related) {
             </div>
 
             <!-- CART ACTIONS -->
-            <div
-                class="aj-product-cart-action"
-                id="ajProductCartAction"
-                data-product-id="<?= $productId ?>">
-
-                <div class="aj-product-action-buttons mb-3">
-
-                    <button
-                        type="button"
-                        class="aj-add-cart"
-                        id="ajProductAddCart"
-                        data-product-id="<?= $productId ?>"
-                        <?= $stock <= 0 ? 'disabled' : '' ?>>
-
-                        <i class="bi bi-cart-plus"></i>
-                        <span>Add to Cart</span>
-
-                        <strong id="ajAddCartAmount">
-                            ₹<?= $formatOfferPrice($price) ?>
-                        </strong>
-
-                    </button>
-
-                    <a
-                        href="<?= site_url('cart') ?>"
-                        class="aj-go-to-cart"
-                        id="ajProductGoToCart"
-                        hidden>
-
-                        <i class="bi bi-cart-check"></i>
-                        Go to Cart
-
-                    </a>
-
-                    <button
-                        type="button"
-                        class="aj-buy-now"
-                        id="ajProductBuyNow"
-                        <?= $stock <= 0 ? 'disabled' : '' ?>>
-
-                        <i class="bi bi-lightning-fill"></i>
-
-                        <span>
-                            Buy At
-                            <strong id="ajBuyAmount">
-                                ₹<?= $formatOfferPrice($price) ?>
-                            </strong>
-                        </span>
-
-                    </button>
-
-                </div>
-
-            </div>
+            
 
         </div>
 
@@ -1114,6 +1065,61 @@ foreach ($relatedProducts ?? [] as $related) {
 
 </div>
 
+<div
+                class="aj-product-cart-action"
+                id="ajProductCartAction"
+                data-product-id="<?= $productId ?>">
+
+                <div class="aj-product-action-buttons mb-3">
+
+                    <button
+                        type="button"
+                        class="aj-add-cart"
+                        id="ajProductAddCart"
+                        data-product-id="<?= $productId ?>"
+                        <?= $stock <= 0 ? 'disabled' : '' ?>>
+
+                        <i class="bi bi-cart-plus"></i>
+                        <span>Add Cart at</span>
+
+                        <strong id="ajAddCartAmount">
+                            ₹<?= $formatOfferPrice($price) ?>
+                        </strong>
+
+                    </button>
+
+                    <a
+                        href="<?= site_url('cart') ?>"
+                        class="aj-go-to-cart"
+                        id="ajProductGoToCart"
+                        hidden>
+
+                        <i class="bi bi-cart-check"></i>
+                        Go to Cart
+
+                    </a>
+
+                    <button
+                        type="button"
+                        class="aj-buy-now"
+                        id="ajProductBuyNow"
+                        <?= $stock <= 0 ? 'disabled' : '' ?>>
+
+                        <i class="bi bi-lightning-fill"></i>
+
+                        <span>
+                            Buy At
+                            <strong id="ajBuyAmount">
+                                ₹<?= $formatOfferPrice($initialProductPrice) ?>
+                            </strong>
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
 <!-- =========================================
      PRODUCT PAGE JAVASCRIPT
 ========================================== -->
@@ -1381,10 +1387,29 @@ foreach ($relatedProducts ?? [] as $related) {
     const wowsave = originalPrice - offerPrice;
 
     function updateAddCartAmount(amount) {
-        if (typeof window.ajUpdateProductAddCartAmount === 'function') {
-            window.ajUpdateProductAddCartAmount(amount);
-        }
+    const formattedAmount = '₹' + Number(amount).toLocaleString('en-IN', {
+        maximumFractionDigits: 0
+    });
+
+    // Update Add to Cart amount
+    const addCartAmount = document.getElementById('ajAddCartAmount');
+
+    if (addCartAmount) {
+        addCartAmount.textContent = formattedAmount;
     }
+
+    // Update Buy Now amount
+    const buyAmount = document.getElementById('ajBuyAmount');
+
+    if (buyAmount) {
+        buyAmount.textContent = formattedAmount;
+    }
+
+    // Keep your existing cart JavaScript synchronized
+    if (typeof window.ajUpdateProductAddCartAmount === 'function') {
+        window.ajUpdateProductAddCartAmount(amount);
+    }
+}
 
     function setOfferApplied(applied) {
         offer.dataset.applied = applied ? '1' : '0';

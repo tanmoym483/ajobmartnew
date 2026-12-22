@@ -30,6 +30,21 @@
         });
     }
 
+    function getPlatformFee() {
+        const config = window.AJ_CART_CONFIG || {};
+
+        if (!config.platformFeeActive) {
+            return 0;
+        }
+
+        const fee = Number(config.platformFee);
+
+        return Math.max(
+            0,
+            Number.isFinite(fee) ? fee : 0
+        );
+    }
+
     function readGuestCart() {
         try {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -673,10 +688,12 @@ function renderCart() {
 
     } else {
 
+        const platformFee = getPlatformFee();
+
         $('#ajCartDeliveryFee').text('Not calculated');
         $('#ajCartCouponDiscount').text('-' + money(0));
-        $('#ajCartPlatformFee').text(money(5));
-        $('#ajCartTotal').text(money(subtotal + 5));
+        $('#ajCartPlatformFee').text(money(platformFee));
+        $('#ajCartTotal').text(money(subtotal + platformFee));
 
         window.AJ_SHIPPING_CHARGE = 0;
     }

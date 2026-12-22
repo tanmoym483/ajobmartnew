@@ -2727,3 +2727,128 @@
         padding: 14px;
     }
 }
+
+/* =================================
+   FIXED BOTTOM PRODUCT ACTION BAR
+================================= */
+
+.aj-product-cart-action {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 1050;
+
+    background: #ffffff;
+    padding: 12px 16px;
+    box-shadow: 0 -3px 15px rgba(0, 0, 0, 0.12);
+
+    border-top: 1px solid #e9edf2;
+}
+
+/* BUTTON CONTAINER */
+
+.aj-product-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 1200px;
+    margin: 0 auto !important;
+}
+
+/* COMMON BUTTON */
+
+.aj-product-action-buttons .aj-add-cart,
+.aj-product-action-buttons .aj-buy-now,
+.aj-product-action-buttons .aj-go-to-cart {
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* ADD CART */
+
+.aj-product-action-buttons .aj-add-cart {
+    background: #ffffff;
+    color: #198754;
+    border: 1px solid #198754;
+}
+
+/* BUY NOW */
+
+.aj-product-action-buttons .aj-buy-now {
+    background: #198754;
+    color: #ffffff;
+    border: 1px solid #198754;
+}
+
+/* GO TO CART */
+
+.aj-product-action-buttons .aj-go-to-cart {
+    background: #198754;
+    color: #ffffff;
+    border: 1px solid #198754;
+}
+
+/* PRICE */
+
+.aj-product-action-buttons strong {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* DISABLED */
+
+.aj-product-action-buttons button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* HIDE BOOTSTRAP BOTTOM MARGIN */
+
+.aj-product-cart-action .mb-3 {
+    margin-bottom: 0 !important;
+}
+
+/* PREVENT PAGE CONTENT FROM HIDING BEHIND FIXED BAR */
+
+body {
+    padding-bottom: 85px;
+}
+
+/* MOBILE */
+
+@media (max-width: 576px) {
+    .aj-product-cart-action {
+        padding: 10px 12px;
+        padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .aj-product-action-buttons {
+        gap: 8px;
+    }
+
+    .aj-product-action-buttons .aj-add-cart,
+    .aj-product-action-buttons .aj-buy-now,
+    .aj-product-action-buttons .aj-go-to-cart {
+        height: 48px;
+        font-size: 12px;
+        gap: 5px;
+        padding: 0 8px;
+    }
+
+    .aj-product-action-buttons strong {
+        font-size: 13px;
+    }
+}

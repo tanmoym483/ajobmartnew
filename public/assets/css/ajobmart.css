@@ -7351,3 +7351,9 @@ input {
 .aj-header-top {
     z-index: 900;
 }
+
+.aj-platform-fee-inactive {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    color: #dc3545;
+}

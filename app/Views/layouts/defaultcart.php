@@ -209,6 +209,9 @@ window.AJ_CART_CONFIG = {
     
     wowOfferUrl: <?= json_encode(site_url('cart/update-wow-offer')) ?>,
     // cartUrl: '<?= site_url("cart") ?>',
+    platformFee: <?= json_encode((float) ($effectivePlatformFee ?? 0)) ?>,
+    platformFeeDisplay: <?= json_encode((float) ($platformFee ?? 0)) ?>,
+    platformFeeActive: <?= json_encode((bool) ($platformFeeActive ?? false)) ?>,
 
     googleMapsApiKey:
     <?= json_encode(env('GOOGLE_MAPS_BROWSER_KEY') ?: '') ?>,

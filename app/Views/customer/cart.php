@@ -971,7 +971,12 @@
                                 <i class="bi bi-shop"></i>
                                 <span>Platform Fee</span>
                             </div>
-                            <strong id="ajCartPlatformFee">₹5.00</strong>
+                            <strong
+                                id="ajCartPlatformFee"
+                                class="<?= empty($platformFeeActive) ? 'aj-platform-fee-inactive' : '' ?>"
+                            >
+                                ₹<?= number_format((float) ($platformFee ?? 0), 2) ?>
+                            </strong>
                         </div>
 
                     </div>

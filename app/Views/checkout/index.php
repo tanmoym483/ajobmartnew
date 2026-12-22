@@ -475,8 +475,11 @@
                                 Platform Fee
                             </span>
 
-                            <strong>
-                                ₹<?= number_format($platformFee, 2) ?>
+                            <strong
+                                id="ajCheckoutPlatformFee"
+                                class="<?= empty($platformFeeActive) ? 'aj-platform-fee-inactive' : '' ?>"
+                            >
+                                ₹<?= number_format((float) $platformFeeDisplay, 2) ?>
                             </strong>
                         </div>
 

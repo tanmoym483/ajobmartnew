@@ -35,6 +35,34 @@ class Checkout extends BaseController
         );
     }
 
+    /**
+     * Get the current platform fee settings.
+     *
+     * Assumed table columns:
+     * platform_fee, is_active
+     */
+    private function getPlatformFeeSettings(): array
+    {
+        $settings = $this->db
+            ->table('ajobmart_platform_settings')
+            ->select('platform_fee, is_active')
+            ->get()
+            ->getRowArray();
+
+        $displayFee = max(
+            0,
+            (float) ($settings['platform_fee'] ?? 0)
+        );
+
+        $isActive = (int) ($settings['is_active'] ?? 0) === 1;
+
+        return [
+            'display_fee' => round($displayFee, 2),
+            'is_active'   => $isActive,
+            'effective_fee' => $isActive ? round($displayFee, 2) : 0.00,
+        ];
+    }
+
 
     private function checkoutContext(): array
 {
@@ -192,10 +220,12 @@ private function getCheckoutItems(int $customerId, string $mode, int $productId)
         // );
 
         // Platform fee
-        $platformFee = max(
-            0,
-            (float) ($breakdown['platformFee'] ?? 5)
-        );
+        // Platform fee from database
+        $platformSettings = $this->getPlatformFeeSettings();
+
+        $platformFeeDisplay = $platformSettings['display_fee'];
+        $platformFeeActive  = $platformSettings['is_active'];
+        $platformFee        = $platformSettings['effective_fee'];
 
         // Shipping needs to be recalculated for this address.
         // Replace this placeholder with your ShippingModel quote result.
@@ -269,7 +299,9 @@ private function getCheckoutItems(int $customerId, string $mode, int $productId)
             'actualShipping'   => round($actualShipping, 2),
             'deliveryFee'      => round($deliveryFee, 2),
             'couponDiscount'   => round($couponDiscount, 2),
-            'platformFee'      => round($platformFee, 2),
+            'platformFee'       => round($platformFee, 2),
+            'platformFeeDisplay' => round($platformFeeDisplay, 2),
+            'platformFeeActive'  => $platformFeeActive,
             'sellsTotal'       => round($sellingTotal, 2),
             'finalTotal'       => round($finalTotal, 2),
             'totalMrp'            => round($totalMrp, 2),
@@ -466,8 +498,12 @@ public function placeOrder()
     );
 
     
-    // Platform fee
-    $platformFee = 5.00;
+    // Get current platform fee directly from database
+    $platformSettings = $this->getPlatformFeeSettings();
+
+    $platformFeeDisplay = $platformSettings['display_fee'];
+    $platformFeeActive  = $platformSettings['is_active'];
+    $platformFee        = $platformSettings['effective_fee'];
 
     // ========================================
     // WOW DISCOUNT CALCULATION

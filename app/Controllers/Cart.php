@@ -112,17 +112,40 @@ class Cart extends BaseController
 
 
     public function index()
-    {
-        $data = [
-            'title' => 'My Cart',
-            'isCustomerLoggedIn' => (bool) session()->get('ajobmart_customer_logged_in'),
-            'customerName' => session()->get('ajobmart_customer_name') ?? '',
-            'customerImage' => session()->get('ajobmart_customer_image')
-                ?: base_url('assets/images/default-user.png'),
-        ];
+{
+    $platformSettings = $this->db
+    ->table('ajobmart_platform_settings')
+    ->get()
+    ->getRow();
 
-        return $this->view('customer/cart', $data);
-    }
+    $platformFee = (float) ($platformSettings->platform_fee ?? 0);
+    $platformFeeActive = (int) ($platformSettings->is_active ?? 0);
+
+    
+
+    $data = [
+        'title' => 'My Cart',
+
+        'isCustomerLoggedIn' => (bool) session()->get(
+            'ajobmart_customer_logged_in'
+        ),
+
+        'customerName' => session()->get(
+            'ajobmart_customer_name'
+        ) ?? '',
+
+        'customerImage' => session()->get(
+            'ajobmart_customer_image'
+        ) ?: base_url('assets/images/default-user.png'),
+
+    ];
+
+    $data['platformFee'] = $platformFee;
+    $data['platformFeeActive'] = $platformFeeActive;
+    $data['effectivePlatformFee'] = $platformFeeActive ? $platformFee : 0;
+
+    return $this->view('customer/cart', $data);
+}
 
     public function fetch()
     {

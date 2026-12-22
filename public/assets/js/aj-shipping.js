@@ -645,21 +645,21 @@ function updateCartTotals(actualShippingAmount) {
         window.ajUpdateHeaderCashback(remainingCashback);
     }
     // 6. PLATFORM FEE
+    const cartConfig = window.AJ_CART_CONFIG || {};
 
-    const configuredPlatformFee = Number(
-        breakdown.platformFee
-    );
+    const platformFeeActive = cartConfig.platformFeeActive === true;
 
-    const platformFee = Math.max(
+    const platformFeeDisplay = Math.max(
         0,
-        Number.isFinite(configuredPlatformFee)
-            ? configuredPlatformFee
-            : 5
+        Number(cartConfig.platformFeeDisplay) || 0
     );
+
+    const platformFee = platformFeeActive
+        ? platformFeeDisplay
+        : 0;
 
 
     // 7. FINAL TOTAL
-
     const finalTotal = Math.max(
         0,
         subtotal -
@@ -671,20 +671,21 @@ function updateCartTotals(actualShippingAmount) {
 
 
     // 8. UPDATE CART DISPLAY
-
     subtotalElement.textContent = money(subtotal);
 
-    // deliveryElement.textContent = deliveryFee > 0
-    //     ? money(deliveryFee)
-    //     : 'FREE';
-
     deliveryFeeElement.textContent = deliveryFee > 0
-    ? money(deliveryFee)
-    : 'FREE';
+        ? money(deliveryFee)
+        : 'FREE';
 
     couponElement.textContent = '−' + money(couponDiscount);
 
-    platformElement.textContent = money(platformFee);
+    // Show original fee even when inactive.
+    platformElement.textContent = money(platformFeeDisplay);
+
+    platformElement.classList.toggle(
+        'aj-platform-fee-inactive',
+        !platformFeeActive
+    );
 
     totalElement.textContent = money(finalTotal);
 
