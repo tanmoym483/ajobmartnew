@@ -2852,3 +2852,293 @@ body {
         font-size: 13px;
     }
 }
+
+
+/* =========================================
+   COMPACT PRODUCT DETAILS PAGE
+========================================= */
+
+.aj-product-details-page {
+    padding-top: 12px !important;
+    padding-bottom: 90px !important;
+}
+
+/* Reduce Bootstrap row and column gaps */
+.aj-product-details-page .row.g-4 {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 0.75rem;
+}
+
+/* Reduce default Bootstrap spacing */
+.aj-product-details-page .mb-3 {
+    margin-bottom: 0.6rem !important;
+}
+
+.aj-product-details-page .mt-5 {
+    margin-top: 1.5rem !important;
+}
+
+.aj-product-details-page .mt-3 {
+    margin-top: 0.75rem !important;
+}
+
+.aj-product-details-page .py-4 {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+}
+
+/* =========================================
+   PRODUCT IMAGE AND INFORMATION
+========================================= */
+
+.aj-details-gallery {
+    margin-bottom: 5px;
+}
+
+.aj-details-main-image {
+    margin-bottom: 8px;
+}
+
+.aj-details-thumbnails {
+    margin-top: 6px;
+    gap: 6px;
+}
+
+.aj-details-heading {
+    margin-bottom: 10px;
+}
+
+.aj-details-heading h1 {
+    margin-bottom: 6px;
+    font-size: 22px;
+    line-height: 1.3;
+}
+
+.aj-details-brand {
+    margin-bottom: 4px;
+}
+
+.aj-details-meta {
+    margin-top: 4px;
+}
+
+.aj-details-price-block {
+    margin-bottom: 10px;
+}
+
+.aj-details-price {
+    margin-bottom: 3px;
+}
+
+.aj-details-tax-note {
+    margin-top: 4px;
+}
+
+/* =========================================
+   WOW OFFER
+========================================= */
+
+.aj-wow-offer {
+    margin-bottom: 10px;
+}
+
+.aj-wow-offer-header {
+    padding: 10px 12px;
+}
+
+.aj-wow-offer-content {
+    padding: 10px 12px;
+}
+
+.aj-wow-offer-details {
+    margin-bottom: 8px;
+}
+
+.aj-wow-offer-details p {
+    margin-bottom: 6px;
+}
+
+/* =========================================
+   AVAILABILITY AND DELIVERY
+========================================= */
+
+.aj-details-availability {
+    margin-top: 8px;
+    margin-bottom: 10px;
+    gap: 10px;
+}
+
+.aj-details-availability > div {
+    margin-bottom: 0;
+}
+
+.aj-product-details-page .border.rounded.p-3 {
+    padding: 10px !important;
+    margin-bottom: 10px !important;
+}
+
+/* =========================================
+   PRODUCT ACCORDION
+========================================= */
+
+.aj-details-accordion {
+    margin-top: 8px;
+}
+
+.aj-details-accordion-item {
+    margin-bottom: 6px;
+}
+
+.aj-details-accordion-header {
+    padding: 12px 14px;
+}
+
+.aj-details-accordion-panel {
+    padding: 10px 14px;
+}
+
+.aj-details-section {
+    margin-bottom: 12px;
+}
+
+.aj-details-section h2 {
+    margin-bottom: 8px;
+}
+
+.aj-details-description {
+    line-height: 1.5;
+}
+
+.aj-details-features {
+    margin-bottom: 8px;
+    padding-left: 20px;
+}
+
+.aj-details-spec-table {
+    margin-bottom: 5px;
+}
+
+.aj-details-spec-table th,
+.aj-details-spec-table td {
+    padding: 7px 10px;
+}
+
+/* =========================================
+   RELATED PRODUCTS
+========================================= */
+
+.aj-related-products {
+    margin-top: 20px !important;
+}
+
+.aj-related-products-heading {
+    margin-bottom: 10px;
+}
+
+.aj-related-products-heading h2 {
+    margin-bottom: 4px;
+}
+
+.aj-related-products-heading p {
+    margin-bottom: 0;
+}
+
+.aj-related-products-track {
+    gap: 10px;
+}
+
+.aj-related-product-card {
+    padding: 8px;
+}
+
+.aj-related-product-info {
+    padding-top: 6px;
+}
+
+.aj-related-product-name {
+    margin-bottom: 5px;
+}
+
+/* =========================================
+   CUSTOMER REVIEWS
+========================================= */
+
+.aj-review-scroll-wrapper {
+    margin-top: 12px !important;
+}
+
+.aj-review-demo-notice {
+    margin-bottom: 10px;
+}
+
+.aj-review-summary {
+    margin-bottom: 12px;
+    padding: 10px;
+}
+
+.aj-review-card {
+    padding: 12px;
+}
+
+.aj-review-user {
+    margin-bottom: 8px;
+}
+
+.aj-review-stars {
+    margin-bottom: 5px;
+}
+
+.aj-review-card h6 {
+    margin-bottom: 5px;
+}
+
+.aj-review-card p {
+    margin-bottom: 0;
+}
+
+/* =========================================
+   RECENTLY VIEWED AND MORE PRODUCTS
+========================================= */
+
+.aj-recently-viewed-section,
+#moreproducts {
+    margin-top: 20px !important;
+    margin-bottom: 15px !important;
+}
+
+.aj-recently-viewed-section .aj-related-products-heading {
+    margin-bottom: 10px;
+}
+
+.aj-moreproducts-heading {
+    margin-bottom: 10px;
+}
+
+.aj-moreproducts-heading h3 {
+    margin-bottom: 0;
+}
+
+#ajMoreProductsLoader,
+#ajMoreProductsEnd {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+}
+
+/* =========================================
+   FIXED PRODUCT ACTION BAR
+========================================= */
+
+.aj-product-cart-action.aj-mobile-floating {
+    padding: 8px 10px;
+}
+
+.aj-product-action-buttons {
+    gap: 8px;
+    margin-bottom: 0 !important;
+}
+
+.aj-product-action-buttons .aj-add-cart,
+.aj-product-action-buttons .aj-buy-now {
+    height: 44px;
+    padding: 6px 10px;
+}
