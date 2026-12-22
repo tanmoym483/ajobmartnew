@@ -1080,7 +1080,7 @@ foreach ($relatedProducts ?? [] as $related) {
                         <?= $stock <= 0 ? 'disabled' : '' ?>>
 
                         <i class="bi bi-cart-plus"></i>
-                        <span>Add Cart at</span>
+                        <span>Add at</span>
 
                         <strong id="ajAddCartAmount">
                             ₹<?= $formatOfferPrice($price) ?>
