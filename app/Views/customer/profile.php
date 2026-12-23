@@ -196,6 +196,56 @@ $referenceStatus = strtolower($customer['reference_status'] ?? 'pending');
     }
 }
 
+
+
+.aj-contact-verification-item {
+    padding: 5px 0;
+}
+
+.aj-contact-verify-btn {
+    background: #fff7ed;
+    border: 1px solid #f28c28;
+    color: #e47b17;
+    border-radius: 8px;
+    padding: 8px 15px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.aj-contact-verify-btn:hover {
+    background: #f28c28;
+    color: #fff;
+}
+
+.aj-contact-otp-input {
+    height: 48px;
+    border-radius: 9px;
+    letter-spacing: 5px;
+    font-size: 20px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.aj-contact-modal-btn {
+    background: #f28c28;
+    border: none;
+    color: #fff;
+    border-radius: 9px;
+    padding: 10px 20px;
+    font-weight: 650;
+}
+
+.aj-contact-modal-btn:hover {
+    background: #df7717;
+    color: #fff;
+}
+
+.aj-contact-message {
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+
 </style>
 
 <div class="aj-profile-page">
@@ -380,6 +430,148 @@ $referenceStatus = strtolower($customer['reference_status'] ?? 'pending');
 
     </div>
 
+
+<?php
+$mobileValue = trim((string) ($customer['mobile'] ?? ''));
+$emailValue = trim((string) ($customer['email'] ?? ''));
+
+$mobileVerified = (int) ($customer['mobile_verified'] ?? 0) === 1;
+$emailVerified = (int) ($customer['email_verified'] ?? 0) === 1;
+?>
+
+<!-- CONTACT VERIFICATION -->
+<div class="aj-profile-card">
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h5 class="fw-bold mb-1">Contact Verification</h5>
+            <small class="text-muted">
+                Verify your mobile number and email address.
+            </small>
+        </div>
+
+        <i class="bi bi-shield-check fs-3 text-secondary"></i>
+    </div>
+
+    <!-- MOBILE VERIFICATION -->
+    <div class="aj-contact-verification-item">
+
+        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+
+            <div>
+                <div class="fw-semibold">
+                    <i class="bi bi-phone me-2"></i>
+                    Mobile Number
+                </div>
+
+                <div class="text-muted small mt-1">
+                    <?= $mobileValue !== ''
+                        ? esc($mobileValue)
+                        : 'No mobile number added' ?>
+                </div>
+            </div>
+
+            <?php if ($mobileVerified): ?>
+
+                <span class="badge bg-success">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    Verified
+                </span>
+
+            <?php else: ?>
+
+                <span class="badge bg-warning text-dark">
+                    Not Verified
+                </span>
+
+            <?php endif; ?>
+
+        </div>
+
+        <?php if (!$mobileVerified): ?>
+
+            <button
+                type="button"
+                class="btn aj-contact-verify-btn mt-3"
+                data-type="mobile"
+                data-value="<?= esc($mobileValue, 'attr') ?>"
+                data-bs-toggle="modal"
+                data-bs-target="#ajContactVerificationModal">
+
+                <i class="bi bi-shield-check me-1"></i>
+
+                <?= $mobileValue !== ''
+                    ? 'Verify Mobile'
+                    : 'Add & Verify Mobile' ?>
+
+            </button>
+
+        <?php endif; ?>
+
+    </div>
+
+    <hr>
+
+    <!-- EMAIL VERIFICATION -->
+    <div class="aj-contact-verification-item">
+
+        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+
+            <div>
+                <div class="fw-semibold">
+                    <i class="bi bi-envelope me-2"></i>
+                    Email Address
+                </div>
+
+                <div class="text-muted small mt-1">
+                    <?= $emailValue !== ''
+                        ? esc($emailValue)
+                        : 'No email address added' ?>
+                </div>
+            </div>
+
+            <?php if ($emailVerified): ?>
+
+                <span class="badge bg-success">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    Verified
+                </span>
+
+            <?php else: ?>
+
+                <span class="badge bg-warning text-dark">
+                    Not Verified
+                </span>
+
+            <?php endif; ?>
+
+        </div>
+
+        <?php if (!$emailVerified): ?>
+
+            <button
+                type="button"
+                class="btn aj-contact-verify-btn mt-3"
+                data-type="email"
+                data-value="<?= esc($emailValue, 'attr') ?>"
+                data-bs-toggle="modal"
+                data-bs-target="#ajContactVerificationModal">
+
+                <i class="bi bi-shield-check me-1"></i>
+
+                <?= $emailValue !== ''
+                    ? 'Verify Email'
+                    : 'Add & Verify Email' ?>
+
+            </button>
+
+        <?php endif; ?>
+
+    </div>
+
+</div>
+
+
     <!-- ACCOUNT INFORMATION -->
     <div class="aj-profile-card">
 
@@ -481,6 +673,114 @@ $referenceStatus = strtolower($customer['reference_status'] ?? 'pending');
 
             <i class="bi bi-chevron-right"></i>
         </a>
+
+    </div>
+
+</div>
+
+
+
+<!-- CONTACT VERIFICATION MODAL -->
+<div class="modal fade"
+     id="ajContactVerificationModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 rounded-4">
+
+            <div class="modal-header border-0">
+
+                <h5 class="modal-title fw-bold" id="ajContactModalTitle">
+                    Verify Contact
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <form id="ajContactVerificationForm">
+
+                    <?= csrf_field() ?>
+
+                    <input type="hidden"
+                           name="type"
+                           id="ajContactType">
+
+                    <div class="mb-3">
+
+                        <label class="aj-profile-label"
+                               id="ajContactIdentifierLabel">
+                            Contact Information
+                        </label>
+
+                        <input type="text"
+                               name="identifier"
+                               id="ajContactIdentifier"
+                               class="form-control aj-profile-input"
+                               required>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn aj-contact-modal-btn w-100"
+                            id="ajContactSendOtp">
+
+                        Send OTP
+
+                    </button>
+
+                    <div id="ajContactOtpSection" class="mt-4" hidden>
+
+                        <label class="aj-profile-label">
+                            Enter 6-Digit OTP
+                        </label>
+
+                        <input type="text"
+                               name="otp"
+                               id="ajContactOtp"
+                               class="form-control aj-contact-otp-input"
+                               maxlength="6"
+                               inputmode="numeric"
+                               autocomplete="one-time-code"
+                               placeholder="------">
+
+                        <button type="submit"
+                                class="btn aj-contact-modal-btn w-100 mt-3"
+                                id="ajContactVerifyBtn">
+
+                            Verify & Save
+
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-link w-100 mt-2"
+                                id="ajContactResendOtp"
+                                disabled>
+
+                            Resend OTP
+
+                        </button>
+
+                        <div class="text-center small text-muted"
+                             id="ajContactCountdown"></div>
+
+                    </div>
+
+                    <div id="ajContactMessage"
+                         class="aj-contact-message"
+                         role="status"></div>
+
+                </form>
+
+            </div>
+
+        </div>
 
     </div>
 
@@ -700,5 +1000,286 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 });
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const modal = document.getElementById('ajContactVerificationModal');
+    const form = document.getElementById('ajContactVerificationForm');
+
+    if (!modal || !form) return;
+
+    const typeInput = document.getElementById('ajContactType');
+    const identifierInput = document.getElementById('ajContactIdentifier');
+    const otpInput = document.getElementById('ajContactOtp');
+
+    const sendButton = document.getElementById('ajContactSendOtp');
+    const verifyButton = document.getElementById('ajContactVerifyBtn');
+    const resendButton = document.getElementById('ajContactResendOtp');
+
+    const otpSection = document.getElementById('ajContactOtpSection');
+    const messageBox = document.getElementById('ajContactMessage');
+    const countdownBox = document.getElementById('ajContactCountdown');
+
+    const title = document.getElementById('ajContactModalTitle');
+    const identifierLabel = document.getElementById('ajContactIdentifierLabel');
+
+    let countdownTimer = null;
+    let remainingSeconds = 0;
+
+    function showMessage(message, success = false) {
+        messageBox.textContent = message;
+        messageBox.className = 'aj-contact-message ' +
+            (success ? 'text-success' : 'text-danger');
+    }
+
+    function updateCsrfHash(hash) {
+        if (!hash) return;
+
+        document.querySelectorAll(
+            'input[name="<?= csrf_token() ?>"]'
+        ).forEach(function (input) {
+            input.value = hash;
+        });
+    }
+
+    function startCountdown(seconds = 60) {
+
+        clearInterval(countdownTimer);
+
+        remainingSeconds = seconds;
+        resendButton.disabled = true;
+
+        countdownBox.textContent =
+            'Resend available in ' + remainingSeconds + ' seconds';
+
+        countdownTimer = setInterval(function () {
+
+            remainingSeconds--;
+
+            if (remainingSeconds <= 0) {
+
+                clearInterval(countdownTimer);
+
+                resendButton.disabled = false;
+                countdownBox.textContent = 'You can request another OTP now.';
+
+                return;
+            }
+
+            countdownBox.textContent =
+                'Resend available in ' + remainingSeconds + ' seconds';
+
+        }, 1000);
+    }
+
+    async function postRequest(url, data) {
+
+        const csrfInput = form.querySelector(
+            'input[name="<?= csrf_token() ?>"]'
+        );
+
+        if (csrfInput) {
+            data.set(csrfInput.name, csrfInput.value);
+        }
+
+        const response = await fetch(url, {
+            method: 'POST',
+            body: data,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+
+        const result = await response.json();
+
+        updateCsrfHash(result.csrfHash);
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Request failed.');
+        }
+
+        return result;
+    }
+
+    // OPEN MODAL
+    modal.addEventListener('show.bs.modal', function (event) {
+
+        const button = event.relatedTarget;
+
+        if (!button) return;
+
+        const type = button.dataset.type;
+        const value = button.dataset.value || '';
+
+        typeInput.value = type;
+        identifierInput.value = value;
+
+        otpInput.value = '';
+        otpSection.hidden = true;
+
+        sendButton.hidden = false;
+        sendButton.disabled = false;
+
+        messageBox.textContent = '';
+        countdownBox.textContent = '';
+
+        clearInterval(countdownTimer);
+
+        if (type === 'mobile') {
+
+            title.textContent = 'Verify Mobile Number';
+            identifierLabel.textContent = '10-Digit Mobile Number';
+
+            identifierInput.type = 'tel';
+            identifierInput.maxLength = 10;
+            identifierInput.placeholder = 'Enter mobile number';
+
+        } else {
+
+            title.textContent = 'Verify Email Address';
+            identifierLabel.textContent = 'Email Address';
+
+            identifierInput.type = 'email';
+            identifierInput.maxLength = 150;
+            identifierInput.placeholder = 'Enter email address';
+
+        }
+
+    });
+
+    // SEND OTP
+    async function sendOtp() {
+
+        const type = typeInput.value;
+        const identifier = identifierInput.value.trim();
+
+        if (!identifier) {
+            showMessage('Please enter your contact information.');
+            identifierInput.focus();
+            return;
+        }
+
+        sendButton.disabled = true;
+        showMessage('Sending OTP...', true);
+
+        const data = new FormData();
+
+        data.set('type', type);
+        data.set('identifier', identifier);
+
+        try {
+
+            const result = await postRequest(
+                '<?= site_url('customer-profile/send-verification-otp') ?>',
+                data
+            );
+
+            if (!result.status) {
+                showMessage(result.message);
+                sendButton.disabled = false;
+                return;
+            }
+
+            showMessage(result.message, true);
+
+            otpSection.hidden = false;
+            identifierInput.readOnly = true;
+
+            startCountdown(60);
+
+            otpInput.focus();
+
+        } catch (error) {
+
+            showMessage(error.message);
+            sendButton.disabled = false;
+
+        }
+    }
+
+    sendButton.addEventListener('click', sendOtp);
+
+    // RESEND OTP
+    resendButton.addEventListener('click', function () {
+        sendOtp();
+    });
+
+    // ONLY NUMBERS IN OTP INPUT
+    otpInput.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 6);
+    });
+
+    // VERIFY OTP
+    form.addEventListener('submit', async function (event) {
+
+        event.preventDefault();
+
+        if (otpInput.value.length !== 6) {
+            showMessage('Please enter the complete six-digit OTP.');
+            return;
+        }
+
+        verifyButton.disabled = true;
+        showMessage('Verifying OTP...', true);
+
+        const data = new FormData();
+
+        data.set('type', typeInput.value);
+        data.set('identifier', identifierInput.value.trim());
+        data.set('otp', otpInput.value);
+
+        try {
+
+            const result = await postRequest(
+                '<?= site_url('customer-profile/verify-contact-otp') ?>',
+                data
+            );
+
+            if (!result.status) {
+                showMessage(result.message);
+                verifyButton.disabled = false;
+                return;
+            }
+
+            showMessage(result.message, true);
+
+            clearInterval(countdownTimer);
+
+            setTimeout(function () {
+                window.location.reload();
+            }, 1000);
+
+        } catch (error) {
+
+            showMessage(error.message);
+            verifyButton.disabled = false;
+
+        }
+
+    });
+
+    // RESET MODAL
+    modal.addEventListener('hidden.bs.modal', function () {
+
+        clearInterval(countdownTimer);
+
+        form.reset();
+
+        identifierInput.readOnly = false;
+        otpSection.hidden = true;
+
+        sendButton.hidden = false;
+        sendButton.disabled = false;
+        verifyButton.disabled = false;
+        resendButton.disabled = true;
+
+        messageBox.textContent = '';
+        countdownBox.textContent = '';
+
+    });
+
+});
+
 
 </script>

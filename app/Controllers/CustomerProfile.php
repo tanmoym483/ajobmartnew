@@ -213,4 +213,459 @@ public function update()
     return redirect()->to(site_url('customer-profile'))
         ->with('success', 'Your profile has been updated successfully.');
 }
+
+
+/**
+ * SEND PROFILE VERIFICATION OTP
+ */
+public function sendProfileVerificationOtp()
+{
+    if (!$this->session->get('ajobmart_customer_logged_in')) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Please login again.'
+        ]);
+    }
+
+    $customerId = (int) $this->session->get(
+        'ajobmart_customer_db_id'
+    );
+
+    $type = trim((string) $this->request->getPost('type'));
+    $identifier = trim((string) $this->request->getPost('identifier'));
+
+    if (!in_array($type, ['mobile', 'email'], true)) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Invalid verification type.'
+        ]);
+    }
+
+    if ($type === 'email') {
+        $identifier = strtolower($identifier);
+
+        if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Please enter a valid email address.'
+            ]);
+        }
+    } else {
+        $identifier = preg_replace('/\D+/', '', $identifier);
+
+        if (!preg_match('/^[0-9]{10}$/', $identifier)) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Please enter a valid 10-digit mobile number.'
+            ]);
+        }
+    }
+
+    $customer = $this->db->table('ajobmart_users')
+        ->where('id', $customerId)
+        ->get()
+        ->getRowArray();
+
+    if (!$customer) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Customer account not found.'
+        ]);
+    }
+
+    // Do not send OTP if this contact is already verified.
+    if (
+        $type === 'mobile' &&
+        ($customer['mobile'] ?? '') === $identifier &&
+        (int) ($customer['mobile_verified'] ?? 0) === 1
+    ) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'This mobile number is already verified.'
+        ]);
+    }
+
+    if (
+        $type === 'email' &&
+        strtolower((string) ($customer['email'] ?? '')) === $identifier &&
+        (int) ($customer['email_verified'] ?? 0) === 1
+    ) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'This email address is already verified.'
+        ]);
+    }
+
+    // Prevent using another customer's contact information.
+    $duplicateQuery = $this->db->table('ajobmart_users')
+        ->where($type, $identifier)
+        ->where('id !=', $customerId);
+
+    if ($duplicateQuery->countAllResults() > 0) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'This ' . $type . ' is already registered with another account.'
+        ]);
+    }
+
+    $purpose = $type === 'mobile'
+        ? 'profile_mobile'
+        : 'profile_email';
+
+    // Enforce 60-second resend cooldown.
+    $previous = $this->db->table('ajobmart_auth_otps')
+        ->where('identifier', $identifier)
+        ->where('identifier_type', $type)
+        ->where('purpose', $purpose)
+        ->where('verified_at', null)
+        ->orderBy('id', 'DESC')
+        ->get()
+        ->getRowArray();
+
+    if (
+        $previous &&
+        (time() - strtotime($previous['created_at'])) < 60
+    ) {
+        $remaining = 60 - (
+            time() - strtotime($previous['created_at'])
+        );
+
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Please wait ' . $remaining . ' seconds before requesting another OTP.'
+        ]);
+    }
+
+    // Invalidate previous pending OTPs for this identifier and purpose.
+    $this->db->table('ajobmart_auth_otps')
+        ->where('identifier', $identifier)
+        ->where('identifier_type', $type)
+        ->where('purpose', $purpose)
+        ->where('verified_at', null)
+        ->update([
+            'expires_at' => date('Y-m-d H:i:s')
+        ]);
+
+    $otp = (string) random_int(100000, 999999);
+    $now = time();
+
+    $inserted = $this->db->table('ajobmart_auth_otps')->insert([
+        'identifier'      => $identifier,
+        'identifier_type' => $type,
+        'otp_hash'        => password_hash($otp, PASSWORD_DEFAULT),
+        'purpose'         => $purpose,
+        'expires_at'      => date('Y-m-d H:i:s', $now + 300),
+        'verified_at'     => null,
+        'attempts'        => 0,
+        'created_at'      => date('Y-m-d H:i:s', $now)
+    ]);
+
+    $otpId = $this->db->insertID();
+
+    if (!$inserted || !$otpId) {
+        return $this->profileOtpJson([
+            'status' => false,
+            'message' => 'Unable to generate OTP.'
+        ]);
+    }
+
+    // Send OTP through existing Ajobmart services.
+    if ($type === 'email') {
+        $sent = $this->sendEmailOtp(
+            $identifier,
+            $otp,
+            'profile_verification',
+            'customer'
+        );
+    } else {
+        $sent = $this->sendProfileMobileOtp(
+            $identifier,
+            $otp
+        );
+    }
+
+    if (!$sent) {
+        $this->db->table('ajobmart_auth_otps')
+            ->where('id', $otpId)
+            ->delete();
+
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Unable to send OTP. Please try again.'
+        ]);
+    }
+
+    return $this->response->setJSON([
+        'status' => true,
+        'message' => 'OTP sent successfully.',
+        'type' => $type,
+        'identifier' => $identifier
+    ]);
+}
+
+
+/**
+ * VERIFY PROFILE OTP AND SAVE CONTACT
+ */
+public function verifyProfileContactOtp()
+{
+    if (!$this->session->get('ajobmart_customer_logged_in')) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Please login again.'
+        ]);
+    }
+
+    $customerId = (int) $this->session->get(
+        'ajobmart_customer_db_id'
+    );
+
+    $type = trim((string) $this->request->getPost('type'));
+    $identifier = trim((string) $this->request->getPost('identifier'));
+    $otp = trim((string) $this->request->getPost('otp'));
+
+    if (!in_array($type, ['mobile', 'email'], true)) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Invalid verification type.'
+        ]);
+    }
+
+    if (!preg_match('/^[0-9]{6}$/', $otp)) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Please enter the six-digit OTP.'
+        ]);
+    }
+
+    if ($type === 'email') {
+        $identifier = strtolower($identifier);
+
+        if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Invalid email address.'
+            ]);
+        }
+    } else {
+        $identifier = preg_replace('/\D+/', '', $identifier);
+
+        if (!preg_match('/^[0-9]{10}$/', $identifier)) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Invalid mobile number.'
+            ]);
+        }
+    }
+
+    $purpose = $type === 'mobile'
+        ? 'profile_mobile'
+        : 'profile_email';
+
+    $otpRow = $this->db->table('ajobmart_auth_otps')
+        ->where('identifier', $identifier)
+        ->where('identifier_type', $type)
+        ->where('purpose', $purpose)
+        ->where('verified_at', null)
+        ->orderBy('id', 'DESC')
+        ->get()
+        ->getRowArray();
+
+    if (!$otpRow) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Invalid OTP. Please request a new OTP.'
+        ]);
+    }
+
+    if (strtotime($otpRow['expires_at']) < time()) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'OTP expired. Please request a new OTP.'
+        ]);
+    }
+
+    if ((int) $otpRow['attempts'] >= 5) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Maximum verification attempts reached. Please request a new OTP.'
+        ]);
+    }
+
+    // Count this verification attempt.
+    $this->db->table('ajobmart_auth_otps')
+        ->set('attempts', 'attempts + 1', false)
+        ->where('id', (int) $otpRow['id'])
+        ->update();
+
+    if (!password_verify($otp, $otpRow['otp_hash'])) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Incorrect OTP.'
+        ]);
+    }
+
+    // Check duplicate contact again before saving.
+    $duplicate = $this->db->table('ajobmart_users')
+        ->where($type, $identifier)
+        ->where('id !=', $customerId)
+        ->countAllResults();
+
+    if ($duplicate > 0) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'This contact information is already registered.'
+        ]);
+    }
+
+    $this->db->transBegin();
+
+    $this->db->table('ajobmart_auth_otps')
+        ->where('id', (int) $otpRow['id'])
+        ->where('verified_at', null)
+        ->update([
+            'verified_at' => date('Y-m-d H:i:s')
+        ]);
+
+    $updateData = [
+        $type => $identifier,
+        $type . '_verified' => 1,
+        'updated_at' => date('Y-m-d H:i:s')
+    ];
+
+    $this->db->table('ajobmart_users')
+        ->where('id', $customerId)
+        ->update($updateData);
+
+    if ($this->db->transStatus() === false) {
+        $this->db->transRollback();
+
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Unable to save verified contact information.'
+        ]);
+    }
+
+    $this->db->transCommit();
+
+    // Refresh customer session.
+    if ($type === 'email') {
+        $this->session->set(
+            'ajobmart_customer_email',
+            $identifier
+        );
+    } else {
+        $this->session->set(
+            'ajobmart_customer_mobile',
+            $identifier
+        );
+    }
+
+    return $this->response->setJSON([
+        'status' => true,
+        'message' => ucfirst($type) . ' verified successfully.',
+        'type' => $type,
+        'identifier' => $identifier
+    ]);
+}
+
+
+/**
+ * SEND MOBILE OTP THROUGH SMSGATEWAYHUB
+ */
+private function sendProfileMobileOtp(
+    string $mobile,
+    string $otp
+): bool {
+    $apiKey = (string) env('SMSGATEWAYHUB_API_KEY');
+    $senderId = (string) env('SMSGATEWAYHUB_SENDER_ID');
+    $entityId = (string) env('SMSGATEWAYHUB_ENTITY_ID');
+    $templateId = (string) env('SMSGATEWAYHUB_TEMPLATE_ID');
+
+    if (!$apiKey || !$senderId || !$entityId || !$templateId) {
+        log_message('error', 'SMSGatewayHub configuration is incomplete.');
+        return false;
+    }
+
+    $number = preg_replace('/\D+/', '', $mobile);
+
+    if (strlen($number) === 10) {
+        $number = '91' . $number;
+    }
+
+    // Must match your approved DLT template.
+    $message = 'Your Ajobmart OTP is ' . $otp .
+        '. Valid for 5 minutes. Do not share it.';
+
+    $params = [
+        'APIKey' => $apiKey,
+        'senderid' => $senderId,
+        'channel' => env('SMSGATEWAYHUB_CHANNEL', '2'),
+        'DCS' => '0',
+        'flashsms' => '0',
+        'number' => $number,
+        'text' => $message,
+        'route' => env('SMSGATEWAYHUB_ROUTE', '1'),
+        'EntityId' => $entityId,
+        'dlttemplateid' => $templateId
+    ];
+
+    $url = 'https://www.smsgatewayhub.com/api/mt/SendSMS?' .
+        http_build_query($params);
+
+    $ch = curl_init($url);
+
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2
+    ]);
+
+    $response = curl_exec($ch);
+    $curlError = curl_error($ch);
+    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    curl_close($ch);
+
+    if (
+        $response === false ||
+        $curlError ||
+        $httpCode < 200 ||
+        $httpCode >= 300
+    ) {
+        log_message(
+            'error',
+            'SMSGatewayHub request failed. HTTP: ' . $httpCode
+        );
+
+        return false;
+    }
+
+    $result = json_decode($response, true);
+
+    // SMSGatewayHub success response uses ErrorCode 000.
+    if (
+        !is_array($result) ||
+        (string) ($result['ErrorCode'] ?? '') !== '000'
+    ) {
+        log_message(
+            'error',
+            'SMSGatewayHub rejected OTP request: ' . $response
+        );
+
+        return false;
+    }
+
+    return true;
+}
+
+private function profileOtpJson(array $data)
+{
+    $data['csrfHash'] = csrf_hash();
+
+    return $this->response->setJSON($data);
+}
+
 }

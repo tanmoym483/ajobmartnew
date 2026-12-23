@@ -233,6 +233,16 @@ $routes->get(
     'my-transactions',
     'CustomerTransactions::index'
 );
+
+$routes->post(
+    'customer-profile/send-verification-otp',
+    'CustomerProfile::sendProfileVerificationOtp'
+);
+
+$routes->post(
+    'customer-profile/verify-contact-otp',
+    'CustomerProfile::verifyProfileContactOtp'
+);
 /*
 |--------------------------------------------------------------------------
 | Customer Wishlist
