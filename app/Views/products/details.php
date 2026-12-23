@@ -1066,7 +1066,7 @@ foreach ($relatedProducts ?? [] as $related) {
 </div>
 
 <div
-                class="aj-product-cart-action floataction"
+                class="floataction"
                 id="ajProductCartAction"
                 data-product-id="<?= $productId ?>">
 

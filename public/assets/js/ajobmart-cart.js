@@ -359,7 +359,12 @@ function renderCart() {
     const container = $('#ajCartProducts');
 
     updateBadge();
+
+    // Synchronize product-card quantity controls.
     syncCardControls();
+
+    // Synchronize ONLY the currently viewed product's floating cart.
+    syncProductDetailsCartButton();
 
     const subtotalElement = document.getElementById('ajCartSubtotal');
     const deliveryElement = document.getElementById('ajCartDeliveryFee');
@@ -1198,7 +1203,7 @@ function showCartFloatingMessage(message, type = 'success') {
         saveGuestCart();
         renderCart();
         // Show Go to Cart button
-        updateProductCartButton(true);
+        // updateProductCartButton(true);
 
         if (wowApplied === 1) {
             window.showWowCelebration(totalsaving);
@@ -1296,7 +1301,7 @@ function showCartFloatingMessage(message, type = 'success') {
 
             applyServerCart(response);
 
-            updateProductCartButton(true);
+            // updateProductCartButton(true);
 
             if (typeof window.ajRefreshShippingAfterCartChange === 'function') {
                 window.ajRefreshShippingAfterCartChange();
