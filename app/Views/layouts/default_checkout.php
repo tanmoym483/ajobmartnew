@@ -464,16 +464,35 @@ window.AJOBMART_CONFIG = <?= json_encode([
     'csrfHash' => csrf_hash(),
 
     'urls' => [
-        'login'                   => site_url('auth/login'),
-        'home'                    => site_url('/'),
-        'checkout'                => site_url('checkout'),
-        'sendForgotPasswordOtp'   => site_url('auth/sendForgotPasswordOtp'),
+        // Existing password login
+        'login' => site_url('auth/login'),
+
+        // Unified authentication
+        'checkCustomer' => site_url('auth/check-customer'),
+
+        'sendLoginOtp' => site_url('auth/send-login-otp'),
+        'verifyLoginOtp' => site_url('auth/verify-login-otp'),
+
+        'sendUnifiedRegistrationOtp' => site_url('auth/send-registration-otp'),
+        'verifyUnifiedRegistrationOtp' => site_url('auth/verify-registration-otp'),
+        'completeUnifiedRegistration' => site_url('auth/complete-registration'),
+
+        // Existing forgot password
+        'sendForgotPasswordOtp' => site_url('auth/sendForgotPasswordOtp'),
         'verifyForgotPasswordOtp' => site_url('auth/verifyForgotPasswordOtp'),
-        'resetPassword'           => site_url('auth/resetPassword'),
-        'syncGuestCart'           => site_url('cart/sync-guest'),
-        'sendRegistrationOtp'     => site_url('auth/sendRegistrationOtp'),
-        'verifyRegistrationOtp'   => site_url('auth/verifyRegistrationOtp'),
-        'register'                => site_url('auth/register'),
+        'resetPassword' => site_url('auth/resetPassword'),
+
+        // Existing guest cart synchronization
+        'syncGuestCart' => site_url('cart/sync-guest'),
+
+        // Existing navigation
+        'home' => site_url('/'),
+        'checkout' => site_url('checkout'),
+
+        // Legacy registration endpoints (temporarily retained)
+        'sendRegistrationOtp' => site_url('auth/sendRegistrationOtp'),
+        'verifyRegistrationOtp' => site_url('auth/verifyRegistrationOtp'),
+        'register' => site_url('auth/register'),
     ]
 ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
 </script>
