@@ -177,6 +177,28 @@ $routes->get('share-target', 'Pwa::share');
 $routes->get('protocol', 'Pwa::protocol');
 
 
+// Unified customer authentication
+$routes->post('auth/check-customer', 'Auth::checkCustomer');
+
+$routes->post(
+    'auth/send-registration-otp',
+    'Auth::sendUnifiedRegistrationOtp'
+);
+
+$routes->post(
+    'auth/verify-registration-otp',
+    'Auth::verifyUnifiedRegistrationOtp'
+);
+
+$routes->post(
+    'auth/complete-registration',
+    'Auth::completeUnifiedRegistration'
+);
+
+$routes->post('auth/send-login-otp', 'Auth::sendLoginOtp');
+
+$routes->post('auth/verify-login-otp', 'Auth::verifyLoginOtp');
+
 // Homepage section-wise product listing
 $routes->get(
     'products/section/(:segment)',

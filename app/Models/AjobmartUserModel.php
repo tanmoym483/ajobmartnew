@@ -22,6 +22,7 @@ class AjobmartUserModel extends Model
         'referred_by_customer_id',
         'status',
         'email_verified',
+        'mobile_verified',
         'total_coupon_amount',
         'created_at',
         'updated_at',

@@ -4,16 +4,19 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\AjobmartUserModel;
 use App\Models\AjobmartEmailOtpModel;
+use App\Models\AjobmartAuthOtpModel;
 
 class Auth extends BaseController
 {
     protected AjobmartUserModel $userModel;
     protected AjobmartEmailOtpModel $otpModel;
+    protected AjobmartAuthOtpModel $authOtpModel;
 
     public function __construct()
     {
         $this->userModel = new AjobmartUserModel();
         $this->otpModel  = new AjobmartEmailOtpModel();
+        $this->authOtpModel = new AjobmartAuthOtpModel();
     }
 
     /**
@@ -358,62 +361,64 @@ log_message(
     }
 
     
+
 public function login()
 {
     $identifier = trim((string) $this->request->getPost('user'));
-    $password   = (string) $this->request->getPost('password');
+    $password = (string) $this->request->getPost('password');
 
     if ($identifier === '' || $password === '') {
         return $this->response->setJSON([
-            'status'  => false,
+            'status' => false,
             'message' => 'Please enter your login details.'
         ]);
     }
 
-    // Search only the Ajobmart customer table.
-    $db = \Config\Database::connect();
+    $type = $this->getIdentifierType($identifier);
 
-    $user = $db->table('ajobmart_users')
-        ->groupStart()
-            ->where('user_id', strtoupper($identifier))
-            ->orWhere('email', strtolower($identifier))
-            ->orWhere('mobile', $identifier)
-        ->groupEnd()
-        ->get()
-        ->getRowArray();
-
-        if (!$user) {
+    if (!$type) {
         return $this->response->setJSON([
-            'status'  => false,
-            'message' => 'Invalid User ID, email, mobile number.'
-        ]);
-    }
-    // Use the same password_hash() format as registration.
-    if (!password_verify($password, $user['password'])) {
-        return $this->response->setJSON([
-            'status'  => false,
-            'message' => 'Invalid password.'
+            'status' => false,
+            'message' => 'Invalid User ID, email or mobile number.'
         ]);
     }
 
-    // Reject inactive or unverified customer accounts.
+    $user = $this->findCustomerByIdentifier($identifier, $type);
+
+    if (!$user || !password_verify($password, $user['password'])) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Invalid login details.'
+        ]);
+    }
+
+    return $this->completeCustomerLogin($user);
+}
+
+
+/**
+ * COMPLETE CUSTOMER LOGIN
+ * Shared by password login and OTP login.
+ */
+private function completeCustomerLogin(array $user)
+{
     if (strtolower((string) ($user['status'] ?? '')) !== 'active') {
         return $this->response->setJSON([
-            'status'  => false,
+            'status' => false,
             'message' => 'Your customer account is inactive. Please contact support.'
         ]);
     }
 
-    if ((int) ($user['email_verified'] ?? 0) !== 1) {
+    // Allow accounts verified by either contact method.
+    if (
+        (int) ($user['email_verified'] ?? 0) !== 1 &&
+        (int) ($user['mobile_verified'] ?? 0) !== 1
+    ) {
         return $this->response->setJSON([
-            'status'  => false,
-            'message' => 'Please verify your email before logging in.'
+            'status' => false,
+            'message' => 'Please verify your email address or mobile number.'
         ]);
     }
-
-    // ------------------------------------------
-    // APPLY PENDING PRODUCT REFERRAL AFTER LOGIN
-    // ------------------------------------------
 
     $pendingReferrerId = (int) $this->session->get(
         'ajobmart_pending_referrer_id'
@@ -424,9 +429,7 @@ public function login()
         $pendingReferrerId !== (int) $user['id'] &&
         empty($user['referred_by_customer_id'])
     ) {
-
-        // Verify that the referrer is active and approved.
-        $referrer = $db->table('ajobmart_users')
+        $referrer = $this->db->table('ajobmart_users')
             ->select('id')
             ->where('id', $pendingReferrerId)
             ->where('status', 'active')
@@ -435,9 +438,7 @@ public function login()
             ->getRowArray();
 
         if ($referrer) {
-
-            // Assign referral only if the customer has no existing referrer.
-            $db->table('ajobmart_users')
+            $this->db->table('ajobmart_users')
                 ->where('id', (int) $user['id'])
                 ->where('referred_by_customer_id', null)
                 ->update([
@@ -445,48 +446,45 @@ public function login()
                     'updated_at' => date('Y-m-d H:i:s')
                 ]);
 
-            // Update local user data.
             $user['referred_by_customer_id'] = (int) $referrer['id'];
         }
     }
 
-    // Remove pending referral after successful login.
     $this->session->remove([
         'ajobmart_pending_referrer_id',
-        'ajobmart_pending_referrer_user_id'
+        'ajobmart_pending_referrer_user_id',
+        'ajobmart_login_otp_customer_id',
+        'ajobmart_login_otp_identifier',
+        'ajobmart_login_otp_type'
     ]);
 
-    // Regenerate session ID after successful authentication.
     $this->session->regenerate(true);
 
     $customerImageUrl = !empty($user['profile_image'])
-            ? site_url('shared-images/' . ltrim($user['profile_image'], '/'))
-            : base_url('assets/images/default-user.png');
+        ? site_url('shared-images/' . ltrim($user['profile_image'], '/'))
+        : base_url('assets/images/default-user.png');
 
-
-    // Create customer-specific session.
     $this->session->set([
         'ajobmart_customer_logged_in' => true,
-        'ajobmart_customer_db_id'     => (int) $user['id'],
-        'ajobmart_customer_user_id'   => $user['user_id'],
-        'ajobmart_customer_name'      => $user['name'],
-        'ajobmart_customer_email'     => $user['email'],
-        'ajobmart_customer_mobile'    => $user['mobile'],
+        'ajobmart_customer_db_id' => (int) $user['id'],
+        'ajobmart_customer_user_id' => $user['user_id'],
+        'ajobmart_customer_name' => $user['name'],
+        'ajobmart_customer_email' => $user['email'],
+        'ajobmart_customer_mobile' => $user['mobile'],
         'ajobmart_customer_coupon_amount' => $user['total_coupon_amount'],
         'ajobmart_customer_reference_status' => $user['reference_status'] ?? 'pending',
-        'ajobmart_customer_image'      => $customerImageUrl,
-
+        'ajobmart_customer_image' => $customerImageUrl
     ]);
 
-    // Keep customer logged in across browser sessions.
     $this->createCustomerRememberToken((int) $user['id']);
 
     return $this->response->setJSON([
-        'status'   => true,
-        'message'  => 'Login successful.',
+        'status' => true,
+        'message' => 'Login successful.',
         'redirect' => site_url('/')
     ]);
 }
+
 
 
 /**
@@ -822,4 +820,757 @@ public function resetPassword()
 
         $this->response->deleteCookie('ajobmart_remember', '', '/', '');
     }
+
+
+
+
+/**
+ * CHECK WHETHER CUSTOMER EXISTS
+ * Accepts User ID, email or mobile.
+ */
+public function checkCustomer()
+{
+    $identifier = trim((string) $this->request->getPost('identifier'));
+
+    if ($identifier === '') {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Please enter your User ID, mobile number or email.'
+        ]);
+    }
+
+    $type = $this->getIdentifierType($identifier);
+
+    if (!$type) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Please enter a valid email, 10-digit mobile number or User ID.'
+        ]);
+    }
+
+    $user = $this->findCustomerByIdentifier($identifier, $type);
+
+    if (!$user) {
+        return $this->response->setJSON([
+            'status' => true,
+            'exists' => false,
+            'identifier' => $identifier,
+            'identifier_type' => $type,
+            'message' => 'No account found. Please verify your contact to register.'
+        ]);
+    }
+
+    if (($user['status'] ?? '') !== 'active') {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Your customer account is inactive. Please contact support.'
+        ]);
+    }
+
+    return $this->response->setJSON([
+        'status' => true,
+        'exists' => true,
+        'identifier' => $identifier,
+        'identifier_type' => $type,
+        'message' => 'Welcome back to Ajobmart.'
+    ]);
+}
+
+
+/**
+ * SEND REGISTRATION OTP
+ * OTP is sent to the email/mobile initially entered.
+ */
+public function sendUnifiedRegistrationOtp()
+{
+    $identifier = trim((string) $this->request->getPost('identifier'));
+    $type = $this->getIdentifierType($identifier);
+
+    if (!$type) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Invalid email address or mobile number.'
+        ]);
+    }
+
+    // Registration must use a new contact.
+    $existing = $this->findCustomerByIdentifier($identifier, $type);
+
+    if ($existing) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'An account already exists with this contact.'
+        ]);
+    }
+
+    return $this->createAndSendAuthOtp(
+        $identifier,
+        $type,
+        'registration'
+    );
+}
+
+
+/**
+ * VERIFY REGISTRATION OTP
+ */
+public function verifyUnifiedRegistrationOtp()
+{
+    $identifier = trim((string) $this->request->getPost('identifier'));
+    $otp = trim((string) $this->request->getPost('otp'));
+    $type = $this->getIdentifierType($identifier);
+
+    if (
+        !$type ||
+        !preg_match('/^[0-9]{6}$/', $otp)
+    ) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Please enter a valid six-digit OTP.'
+        ]);
+    }
+
+    // Check again to prevent registering a contact that was
+    // registered by another customer after the OTP was sent.
+    if ($this->findCustomerByIdentifier($identifier, $type)) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'This contact is already registered.'
+        ]);
+    }
+
+    $result = $this->verifyAuthOtp(
+        $identifier,
+        $type,
+        'registration',
+        $otp
+    );
+
+    if (!$result['status']) {
+        return $this->response->setJSON($result);
+    }
+
+    $this->session->set([
+        'ajobmart_unified_registration_identifier' => $identifier,
+        'ajobmart_unified_registration_type' => $type,
+        'ajobmart_unified_registration_verified_at' => time()
+    ]);
+
+    return $this->response->setJSON([
+        'status' => true,
+        'message' => 'Contact verified successfully.'
+    ]);
+}
+
+
+/**
+ * COMPLETE UNIFIED REGISTRATION
+ */
+public function completeUnifiedRegistration()
+{
+    $identifier = (string) $this->session->get(
+        'ajobmart_unified_registration_identifier'
+    );
+
+    $type = (string) $this->session->get(
+        'ajobmart_unified_registration_type'
+    );
+
+    $verifiedAt = (int) $this->session->get(
+        'ajobmart_unified_registration_verified_at'
+    );
+
+    if (
+        !$identifier ||
+        !in_array($type, ['email', 'mobile'], true) ||
+        !$verifiedAt ||
+        (time() - $verifiedAt) > 600
+    ) {
+        $this->clearUnifiedRegistrationSession();
+
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Verification expired. Please verify your contact again.'
+        ]);
+    }
+
+    $name = trim((string) $this->request->getPost('name'));
+    $email = strtolower(trim((string) $this->request->getPost('email')));
+    $mobile = preg_replace('/\D+/', '', (string) $this->request->getPost('mobile'));
+    $password = (string) $this->request->getPost('password');
+    $reference = trim((string) $this->request->getPost('reference'));
+
+    if ($name === '') {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Name is required.'
+        ]);
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Please enter a valid email address.'
+        ]);
+    }
+
+    if (!preg_match('/^[0-9]{10}$/', $mobile)) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Please enter a valid 10-digit mobile number.'
+        ]);
+    }
+
+    if (strlen($password) < 6) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Password must contain at least 6 characters.'
+        ]);
+    }
+
+    // The verified contact must match the contact submitted.
+    if (
+        ($type === 'email' && $email !== $identifier) ||
+        ($type === 'mobile' && $mobile !== $identifier)
+    ) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'The verified contact cannot be changed.'
+        ]);
+    }
+
+    // Check both contact fields for duplicates.
+    if ($this->userModel->findByEmail($email)) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'This email is already registered.'
+        ]);
+    }
+
+    if ($this->userModel->findByMobile($mobile)) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'This mobile number is already registered.'
+        ]);
+    }
+
+    // Apply pending referral only if the referrer is valid.
+    $referredByCustomerId = null;
+
+    $pendingReferrerId = (int) $this->session->get(
+        'ajobmart_pending_referrer_id'
+    );
+
+    if ($pendingReferrerId > 0) {
+        $referrer = $this->db->table('ajobmart_users')
+            ->select('id')
+            ->where('id', $pendingReferrerId)
+            ->where('status', 'active')
+            ->where('reference_status', 'approved')
+            ->get()
+            ->getRowArray();
+
+        if ($referrer) {
+            $referredByCustomerId = (int) $referrer['id'];
+        }
+    }
+
+    $userId = 'AJM' . strtoupper(
+        substr(bin2hex(random_bytes(5)), 0, 7)
+    );
+
+    $now = date('Y-m-d H:i:s');
+
+    $inserted = $this->userModel->createAccount([
+        'user_id' => $userId,
+        'name' => $name,
+        'mobile' => $mobile,
+        'email' => $email,
+        'password' => password_hash($password, PASSWORD_DEFAULT),
+        'reference' => $reference ?: null,
+        'reference_status' => 'pending',
+        'referred_by_customer_id' => $referredByCustomerId,
+        'status' => 'active',
+        'email_verified' => $type === 'email' ? 1 : 0,
+        'mobile_verified' => $type === 'mobile' ? 1 : 0,
+        'created_at' => $now,
+        'updated_at' => $now
+    ]);
+
+    if (!$inserted) {
+        log_message('error', 'Unified customer registration failed: ' . json_encode($this->userModel->errors()));
+
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Unable to create account. Please try again.'
+        ]);
+    }
+
+    $this->clearUnifiedRegistrationSession();
+
+    $this->session->remove([
+        'ajobmart_pending_referrer_id',
+        'ajobmart_pending_referrer_user_id'
+    ]);
+
+    return $this->response->setJSON([
+        'status' => true,
+        'message' => 'Your Ajobmart account has been created successfully.',
+        'user_id' => $userId
+    ]);
+}
+
+
+/**
+ * SEND OTP FOR EXISTING CUSTOMER LOGIN
+ */
+public function sendLoginOtp()
+{
+    $identifier = trim((string) $this->request->getPost('user'));
+    $type = $this->getIdentifierType($identifier);
+
+    if (!$type) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Please enter a valid login identifier.'
+        ]);
+    }
+
+    $user = $this->findCustomerByIdentifier($identifier, $type);
+
+    if (!$user) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Customer account not found.'
+        ]);
+    }
+
+    if (($user['status'] ?? '') !== 'active') {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Your customer account is inactive.'
+        ]);
+    }
+
+    // For email login, send to the registered email.
+    // For mobile or User ID login, prefer verified mobile;
+    // otherwise use the verified registered email.
+    $contact = $this->getVerifiedLoginContact($user, $type);
+
+    if (!$contact) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'No verified email or mobile number is available for OTP login.'
+        ]);
+    }
+
+    $result = $this->createAndSendAuthOtp(
+        $contact['value'],
+        $contact['type'],
+        'login'
+    );
+
+    if ($result['status']) {
+        $this->session->set([
+            'ajobmart_login_otp_customer_id' => (int) $user['id'],
+            'ajobmart_login_otp_identifier' => $contact['value'],
+            'ajobmart_login_otp_type' => $contact['type']
+        ]);
+
+        $result['message'] = 'Login OTP sent to your registered ' .
+            ($contact['type'] === 'email' ? 'email address.' : 'mobile number.');
+    }
+
+    return $this->response->setJSON($result);
+}
+
+
+/**
+ * VERIFY LOGIN OTP AND LOG IN CUSTOMER
+ */
+public function verifyLoginOtp()
+{
+    $otp = trim((string) $this->request->getPost('otp'));
+
+    $customerId = (int) $this->session->get(
+        'ajobmart_login_otp_customer_id'
+    );
+
+    $identifier = (string) $this->session->get(
+        'ajobmart_login_otp_identifier'
+    );
+
+    $type = (string) $this->session->get(
+        'ajobmart_login_otp_type'
+    );
+
+    if (
+        !$customerId ||
+        !$identifier ||
+        !in_array($type, ['email', 'mobile'], true) ||
+        !preg_match('/^[0-9]{6}$/', $otp)
+    ) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Login verification session expired. Please request a new OTP.'
+        ]);
+    }
+
+    $result = $this->verifyAuthOtp(
+        $identifier,
+        $type,
+        'login',
+        $otp
+    );
+
+    if (!$result['status']) {
+        return $this->response->setJSON($result);
+    }
+
+    $user = $this->db->table('ajobmart_users')
+        ->where('id', $customerId)
+        ->get()
+        ->getRowArray();
+
+    $this->session->remove([
+        'ajobmart_login_otp_customer_id',
+        'ajobmart_login_otp_identifier',
+        'ajobmart_login_otp_type'
+    ]);
+
+    if (!$user || ($user['status'] ?? '') !== 'active') {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Customer account is unavailable.'
+        ]);
+    }
+
+    return $this->completeCustomerLogin($user);
+}
+
+
+
+/**
+ * DETERMINE IDENTIFIER TYPE
+ */
+private function getIdentifierType(string $identifier): ?string
+{
+    if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+        return 'email';
+    }
+
+    if (preg_match('/^[0-9]{10}$/', $identifier)) {
+        return 'mobile';
+    }
+
+    if (preg_match('/^AJM[A-Z0-9]{1,27}$/i', $identifier)) {
+        return 'user_id';
+    }
+
+    return null;
+}
+
+
+/**
+ * FIND CUSTOMER BY IDENTIFIER
+ */
+private function findCustomerByIdentifier(
+    string $identifier,
+    string $type
+): ?array {
+    $builder = $this->db->table('ajobmart_users');
+
+    if ($type === 'email') {
+        $builder->where('email', strtolower($identifier));
+    } elseif ($type === 'mobile') {
+        $builder->where('mobile', $identifier);
+    } else {
+        $builder->where('user_id', strtoupper($identifier));
+    }
+
+    $user = $builder->get()->getRowArray();
+
+    return $user ?: null;
+}
+
+
+/**
+ * SELECT VERIFIED CONTACT FOR LOGIN OTP
+ */
+private function getVerifiedLoginContact(
+    array $user,
+    string $inputType
+): ?array {
+    if (
+        $inputType === 'email' &&
+        (int) ($user['email_verified'] ?? 0) === 1 &&
+        !empty($user['email'])
+    ) {
+        return [
+            'type' => 'email',
+            'value' => strtolower($user['email'])
+        ];
+    }
+
+    if (
+        $inputType === 'mobile' &&
+        (int) ($user['mobile_verified'] ?? 0) === 1 &&
+        !empty($user['mobile'])
+    ) {
+        return [
+            'type' => 'mobile',
+            'value' => $user['mobile']
+        ];
+    }
+
+    // User ID login prefers verified mobile.
+    if (
+        (int) ($user['mobile_verified'] ?? 0) === 1 &&
+        !empty($user['mobile'])
+    ) {
+        return [
+            'type' => 'mobile',
+            'value' => $user['mobile']
+        ];
+    }
+
+    if (
+        (int) ($user['email_verified'] ?? 0) === 1 &&
+        !empty($user['email'])
+    ) {
+        return [
+            'type' => 'email',
+            'value' => strtolower($user['email'])
+        ];
+    }
+
+    return null;
+}
+
+
+/**
+ * CREATE AND SEND AUTHENTICATION OTP
+ */
+private function createAndSendAuthOtp(
+    string $identifier,
+    string $type,
+    string $purpose
+): array {
+    // Enforce 60-second resend cooldown.
+    $previous = $this->authOtpModel->findLatestPending(
+        $identifier,
+        $purpose
+    );
+
+    if (
+        $previous &&
+        (time() - strtotime($previous->created_at)) < 60
+    ) {
+        return [
+            'status' => false,
+            'message' => 'Please wait before requesting another OTP.'
+        ];
+    }
+
+    $this->authOtpModel->invalidatePreviousOtps(
+        $identifier,
+        $purpose
+    );
+
+    $otp = (string) random_int(100000, 999999);
+    $now = time();
+
+    $otpId = $this->authOtpModel->insert([
+        'identifier' => $identifier,
+        'identifier_type' => $type,
+        'otp_hash' => password_hash($otp, PASSWORD_DEFAULT),
+        'purpose' => $purpose,
+        'expires_at' => date('Y-m-d H:i:s', $now + 300),
+        'verified_at' => null,
+        'attempts' => 0,
+        'created_at' => date('Y-m-d H:i:s', $now)
+    ]);
+
+    if (!$otpId) {
+        return [
+            'status' => false,
+            'message' => 'Unable to generate OTP. Please try again.'
+        ];
+    }
+
+    if ($type === 'email') {
+        $sent = $this->sendEmailOtp(
+            $identifier,
+            $otp,
+            $purpose,
+            'customer'
+        );
+    } else {
+        $sent = $this->sendMobileOtp($identifier, $otp);
+    }
+
+    if (!$sent) {
+        $this->authOtpModel->delete((int) $otpId);
+
+        return [
+            'status' => false,
+            'message' => 'Unable to send OTP. Please try again.'
+        ];
+    }
+
+    return [
+        'status' => true,
+        'message' => 'OTP sent successfully.'
+    ];
+}
+
+
+/**
+ * VERIFY HASHED AUTHENTICATION OTP
+ */
+private function verifyAuthOtp(
+    string $identifier,
+    string $type,
+    string $purpose,
+    string $otp
+): array {
+    $row = $this->authOtpModel
+        ->where('identifier', $identifier)
+        ->where('identifier_type', $type)
+        ->where('purpose', $purpose)
+        ->where('verified_at', null)
+        ->orderBy('id', 'DESC')
+        ->first();
+
+    if (!$row) {
+        return [
+            'status' => false,
+            'message' => 'Invalid OTP. Please request a new OTP.'
+        ];
+    }
+
+    if (strtotime($row->expires_at) < time()) {
+        return [
+            'status' => false,
+            'message' => 'OTP has expired. Please request a new OTP.'
+        ];
+    }
+
+    if ((int) $row->attempts >= 5) {
+        return [
+            'status' => false,
+            'message' => 'Maximum OTP attempts reached. Please request a new OTP.'
+        ];
+    }
+
+    // Count every verification attempt.
+    $this->authOtpModel->incrementAttempts((int) $row->id);
+
+    if (!password_verify($otp, $row->otp_hash)) {
+        return [
+            'status' => false,
+            'message' => 'Invalid OTP.'
+        ];
+    }
+
+    if (!$this->authOtpModel->markVerified((int) $row->id)) {
+        return [
+            'status' => false,
+            'message' => 'Unable to verify OTP. Please try again.'
+        ];
+    }
+
+    return [
+        'status' => true,
+        'message' => 'OTP verified successfully.'
+    ];
+}
+
+
+/**
+ * SEND SMS THROUGH SMSGATEWAYHUB
+ *
+ * Configure credentials in .env.
+ * The message must match your approved DLT template.
+ */
+private function sendMobileOtp(string $mobile, string $otp): bool
+{
+    $apiKey = (string) env('SMSGATEWAYHUB_API_KEY');
+    $senderId = (string) env('SMSGATEWAYHUB_SENDER_ID');
+    $entityId = (string) env('SMSGATEWAYHUB_ENTITY_ID');
+    $templateId = (string) env('SMSGATEWAYHUB_TEMPLATE_ID');
+
+    if (!$apiKey || !$senderId || !$entityId || !$templateId) {
+        log_message('error', 'SMSGatewayHub configuration is incomplete.');
+        return false;
+    }
+
+    $number = preg_replace('/\D+/', '', $mobile);
+
+    if (strlen($number) === 10) {
+        $number = '91' . $number;
+    }
+
+    // Replace this text with the exact approved DLT template.
+    $message = 'Your Ajobmart OTP is ' . $otp .
+        '. Valid for 5 minutes. Do not share it.';
+
+    $params = [
+        'APIKey' => $apiKey,
+        'senderid' => $senderId,
+        'channel' => env('SMSGATEWAYHUB_CHANNEL', '2'),
+        'DCS' => '0',
+        'flashsms' => '0',
+        'number' => $number,
+        'text' => $message,
+        'route' => env('SMSGATEWAYHUB_ROUTE', '1'),
+        'EntityId' => $entityId,
+        'dlttemplateid' => $templateId
+    ];
+
+    $url = 'https://www.smsgatewayhub.com/api/mt/SendSMS?' .
+        http_build_query($params);
+
+    $ch = curl_init($url);
+
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2
+    ]);
+
+    $response = curl_exec($ch);
+    $curlError = curl_error($ch);
+    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    curl_close($ch);
+
+    if ($response === false || $curlError || $httpCode < 200 || $httpCode >= 300) {
+        log_message('error', 'SMSGatewayHub delivery request failed. HTTP: ' . $httpCode);
+        return false;
+    }
+
+    // Provider responses vary by account/API configuration.
+    // Inspect the response format against your SMSGatewayHub account
+    // before treating every HTTP 200 as a successful SMS delivery.
+    log_message('info', 'SMSGatewayHub returned HTTP ' . $httpCode);
+
+    return true;
+}
+
+
+/**
+ * CLEAR TEMPORARY REGISTRATION SESSION
+ */
+private function clearUnifiedRegistrationSession(): void
+{
+    $this->session->remove([
+        'ajobmart_unified_registration_identifier',
+        'ajobmart_unified_registration_type',
+        'ajobmart_unified_registration_verified_at'
+    ]);
+}
+
 }
