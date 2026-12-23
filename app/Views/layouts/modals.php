@@ -58,7 +58,7 @@ if ($isCustomerLoggedIn) {
                     Close
                 </button>
 
-                <a href="<?= base_url('coupons') ?>"
+                <a href="<?= site_url('my-transactions') ?>"
                    class="btn btn-primary">
                     View Coupons
                 </a>

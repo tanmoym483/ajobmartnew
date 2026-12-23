@@ -229,6 +229,10 @@ $routes->get(
 $routes->get('order/qr/(:segment)', 'OrderQr::details/$1');
 
 
+$routes->get(
+    'my-transactions',
+    'CustomerTransactions::index'
+);
 /*
 |--------------------------------------------------------------------------
 | Customer Wishlist
