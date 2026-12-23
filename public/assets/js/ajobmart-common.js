@@ -965,12 +965,12 @@
                         }
                     ).done(function (response) {
 
-                        if (!response.status) {
-                            ajShowError(
-                                response.message || 'Unable to send OTP.'
-                            );
-                            return;
-                        }
+                        // if (!response.status) {
+                        //     ajShowError(
+                        //         response.message || 'Unable to send OTP.'
+                        //     );
+                        //     return;
+                        // }
 
                         $('#ajUnifiedOtpSection').slideDown();
 
@@ -1250,20 +1250,14 @@
                             Swal.close();
 
                             Swal.fire({
-                                icon: 'success',
-                                title: 'Account Created!',
-                                text: response.message ||
-                                    'Your Ajobmart account has been created successfully.',
-                                confirmButtonText: 'Login Now',
-                                customClass: {
-                                    popup: 'aj-login-swal',
-                                    confirmButton: 'aj-login-confirm'
-                                }
-                            }).then(function () {
-
-                                window.showLoginPopup();
-
-                            });
+                            icon: 'success',
+                            title: 'Welcome to Ajobmart!',
+                            text: response.message,
+                            timer: 1500,
+                            showConfirmButton: false
+                        }).then(function () {
+                            window.location.href = response.redirect;
+                        });
 
                         }).fail(function (xhr) {
 

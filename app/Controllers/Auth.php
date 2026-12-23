@@ -400,7 +400,7 @@ public function login()
  * COMPLETE CUSTOMER LOGIN
  * Shared by password login and OTP login.
  */
-private function completeCustomerLogin(array $user)
+private function completeCustomerLogin(array $user, string $message = 'Login successful.')
 {
     if (strtolower((string) ($user['status'] ?? '')) !== 'active') {
         return $this->response->setJSON([
@@ -480,7 +480,7 @@ private function completeCustomerLogin(array $user)
 
     return $this->response->setJSON([
         'status' => true,
-        'message' => 'Login successful.',
+        'message' => $message,
         'redirect' => site_url('/')
     ]);
 }
@@ -881,34 +881,46 @@ public function checkCustomer()
  * SEND REGISTRATION OTP
  * OTP is sent to the email/mobile initially entered.
  */
+
 public function sendUnifiedRegistrationOtp()
 {
-    $identifier = trim((string) $this->request->getPost('identifier'));
+    $identifier = trim(
+        (string) $this->request->getPost('identifier')
+    );
+
     $type = $this->getIdentifierType($identifier);
 
     if (!$type) {
         return $this->response->setJSON([
-            'status' => false,
+            'status'  => false,
             'message' => 'Invalid email address or mobile number.'
         ]);
     }
 
     // Registration must use a new contact.
-    $existing = $this->findCustomerByIdentifier($identifier, $type);
+    $existing = $this->findCustomerByIdentifier(
+        $identifier,
+        $type
+    );
 
     if ($existing) {
         return $this->response->setJSON([
-            'status' => false,
+            'status'  => false,
             'message' => 'An account already exists with this contact.'
         ]);
     }
 
-    return $this->createAndSendAuthOtp(
+    // Generate and send OTP.
+    $result = $this->createAndSendAuthOtp(
         $identifier,
         $type,
         'registration'
     );
+
+    // Always return a proper JSON response.
+    return $this->response->setJSON($result);
 }
+
 
 
 /**
@@ -1113,11 +1125,38 @@ public function completeUnifiedRegistration()
         'ajobmart_pending_referrer_user_id'
     ]);
 
-    return $this->response->setJSON([
-        'status' => true,
-        'message' => 'Your Ajobmart account has been created successfully.',
-        'user_id' => $userId
-    ]);
+    // Get newly registered customer
+    // Get newly registered customer ID.
+    $customerId = (int) $this->userModel->getInsertID();
+
+    if ($customerId <= 0) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Account created, but customer ID could not be retrieved.'
+        ]);
+    }
+
+    // Retrieve newly registered customer.
+    $user = $this->userModel->find($customerId);
+
+    if (!$user) {
+        return $this->response->setJSON([
+            'status' => false,
+            'message' => 'Account created, but customer details could not be retrieved.'
+        ]);
+    }
+
+    // Convert model object into array because
+    // completeCustomerLogin() accepts an array.
+    $userData = (array) $user;
+
+    // Reuse the existing login functionality.
+    $this->clearUnifiedRegistrationSession();
+
+    return $this->completeCustomerLogin(
+        $userData,
+        'Registration successful! Welcome to Ajobmart.'
+    );
 }
 
 
