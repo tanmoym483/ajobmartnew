@@ -543,9 +543,9 @@ foreach ($relatedProducts ?? [] as $related) {
                                     'Country of origin' => $product['country_of_origin'] ?? '',
                                     // 'HSN code' => $product['hsn_code'] ?? '',
                                     'Model number' => $product['model_number_general'] ?? '',
-                                    'Shipping weight' => !empty($product['shipping_weight'])
-                                        ? $formatDimension($product['shipping_weight']) . ' kg'
-                                        : '',
+                                    // 'Shipping weight' => !empty($product['shipping_weight'])
+                                    //     ? $formatDimension($product['shipping_weight']) . ' kg'
+                                    //     : '',
                                 ];
 
                                 $specifications = array_filter(
