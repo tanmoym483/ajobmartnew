@@ -209,7 +209,7 @@
 
 .aj-details-price-block {
     margin-top: 0;
-    padding: 10px;
+    padding: 5px;
     border-bottom: 1px solid var(--aj-market-border);
 }
 
@@ -231,12 +231,12 @@
 
 .aj-details-discount {
     display: inline-block;
-    margin-left: 8px;
+    margin-left: 4px;
     padding: 5px 8px;
     border-radius: 5px;
     background: #12880a;
     color: #ffffff;
-    font-size: 20px;
+    font-size: 14px;
     font-weight: 750;
     vertical-align: 4px;
 }
@@ -579,7 +579,7 @@
     }
 
     .aj-details-price-block {
-        padding: 10px;
+        padding: 5px;
     }
 
     .aj-details-price {
@@ -934,7 +934,7 @@
 
 /* WOW Offer Card */
 .aj-wow-offer {
-    margin: 18px 0;
+    margin: 5px 0;
     border: 1px solid #f3d28b;
     border-radius: 13px;
     background: linear-gradient(135deg, #fffdf5, #fff7e6);
@@ -1312,7 +1312,7 @@
 ========================================= */
 
 .aj-wow-offer {
-    margin: 18px 0;
+    margin: 5px 0;
     border: 1px solid #315da8;
     border-radius: 13px;
     background:
@@ -2939,7 +2939,7 @@ body {
 ========================================= */
 
 .aj-wow-offer {
-    margin-bottom: 10px;
+    margin-bottom: 5px;
 }
 
 .aj-wow-offer-header {
