@@ -287,6 +287,7 @@ foreach ($relatedProducts ?? [] as $related) {
                         ₹<?= $formatPrice($mrp) ?>
                     </del>
 
+                    <strong><i class="fas fa"></i></strong>
                     <span class="aj-details-discount">
                         <?= (int) $discount ?>% OFF
                     </span>
@@ -497,87 +498,7 @@ foreach ($relatedProducts ?? [] as $related) {
                 id="ajProductDetailsAccordion">
 
                 <!-- PRODUCT DESCRIPTION -->
-                <div class="aj-details-accordion-item">
-
-                    <button
-                        type="button"
-                        class="aj-details-accordion-header"
-                        id="ajDescriptionToggle"
-                        aria-expanded="false"
-                        aria-controls="ajDescriptionPanel">
-
-                        <span class="aj-details-accordion-title">
-                            <i class="bi bi-card-text"></i>
-                            Product Description
-                        </span>
-
-                        <i class="bi bi-chevron-down aj-details-accordion-arrow"></i>
-
-                    </button>
-
-                    <div
-                        class="aj-details-accordion-panel"
-                        id="ajDescriptionPanel"
-                        role="region"
-                        aria-labelledby="ajDescriptionToggle"
-                        hidden>
-
-                        <div class="aj-details-section">
-
-                            <?php if (!empty($product['description'])): ?>
-
-                                <div class="aj-details-description">
-                                    <?= nl2br(esc($product['description'])) ?>
-                                </div>
-
-                            <?php else: ?>
-
-                                <p class="text-muted mb-0">
-                                    No description available.
-                                </p>
-
-                            <?php endif; ?>
-
-                        </div>
-
-                        <?php if (!empty($features)): ?>
-
-                            <div class="aj-details-section">
-
-                                <h2>Key Features</h2>
-
-                                <ul class="aj-details-features">
-
-                                    <?php foreach ($features as $feature): ?>
-
-                                        <?php
-                                        if (is_array($feature)) {
-                                            $feature = $feature['value']
-                                                ?? $feature['label']
-                                                ?? implode(': ', array_map('strval', $feature));
-                                        }
-
-                                        if (trim((string) $feature) === '') {
-                                            continue;
-                                        }
-                                        ?>
-
-                                        <li>
-                                            <i class="bi bi-check2-circle"></i>
-                                            <?= esc((string) $feature) ?>
-                                        </li>
-
-                                    <?php endforeach; ?>
-
-                                </ul>
-
-                            </div>
-
-                        <?php endif; ?>
-
-                    </div>
-
-                </div>
+                
 
                 <!-- PRODUCT SPECIFICATIONS -->
                 <div class="aj-details-accordion-item">
@@ -613,14 +534,14 @@ foreach ($relatedProducts ?? [] as $related) {
                                 $specifications = [
                                     'Brand' => $product['brand'] ?? '',
                                     'Sub-brand' => $product['sub_brand'] ?? '',
-                                    'SKU' => $product['sku'] ?? '',
+                                    // 'SKU' => $product['sku'] ?? '',
                                     'Condition' => $product['product_condition'] ?? '',
                                     'Pack of' => $product['pack_of'] ?? '',
                                     'Minimum order quantity' => $moq ?? '',
                                     'Manufacturer' => $product['manufacturer_name'] ?? '',
                                     'Packer' => $product['packer_name'] ?? '',
                                     'Country of origin' => $product['country_of_origin'] ?? '',
-                                    'HSN code' => $product['hsn_code'] ?? '',
+                                    // 'HSN code' => $product['hsn_code'] ?? '',
                                     'Model number' => $product['model_number_general'] ?? '',
                                     'Shipping weight' => !empty($product['shipping_weight'])
                                         ? $formatDimension($product['shipping_weight']) . ' kg'
@@ -728,6 +649,88 @@ foreach ($relatedProducts ?? [] as $related) {
                     </div>
 
                 <?php endif; ?>
+
+                <div class="aj-details-accordion-item">
+
+                    <button
+                        type="button"
+                        class="aj-details-accordion-header"
+                        id="ajDescriptionToggle"
+                        aria-expanded="false"
+                        aria-controls="ajDescriptionPanel">
+
+                        <span class="aj-details-accordion-title">
+                            <i class="bi bi-card-text"></i>
+                            Product Description
+                        </span>
+
+                        <i class="bi bi-chevron-down aj-details-accordion-arrow"></i>
+
+                    </button>
+
+                    <div
+                        class="aj-details-accordion-panel"
+                        id="ajDescriptionPanel"
+                        role="region"
+                        aria-labelledby="ajDescriptionToggle"
+                        hidden>
+
+                        <div class="aj-details-section">
+
+                            <?php if (!empty($product['description'])): ?>
+
+                                <div class="aj-details-description">
+                                    <?= nl2br(esc($product['description'])) ?>
+                                </div>
+
+                            <?php else: ?>
+
+                                <p class="text-muted mb-0">
+                                    No description available.
+                                </p>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                        <?php if (!empty($features)): ?>
+
+                            <div class="aj-details-section">
+
+                                <h2>Key Features</h2>
+
+                                <ul class="aj-details-features">
+
+                                    <?php foreach ($features as $feature): ?>
+
+                                        <?php
+                                        if (is_array($feature)) {
+                                            $feature = $feature['value']
+                                                ?? $feature['label']
+                                                ?? implode(': ', array_map('strval', $feature));
+                                        }
+
+                                        if (trim((string) $feature) === '') {
+                                            continue;
+                                        }
+                                        ?>
+
+                                        <li>
+                                            <i class="bi bi-check2-circle"></i>
+                                            <?= esc((string) $feature) ?>
+                                        </li>
+
+                                    <?php endforeach; ?>
+
+                                </ul>
+
+                            </div>
+
+                        <?php endif; ?>
+
+                    </div>
+
+                </div>
 
             </div>
 
