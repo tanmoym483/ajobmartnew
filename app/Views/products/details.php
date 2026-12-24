@@ -93,7 +93,7 @@ foreach ($relatedProducts ?? [] as $related) {
 
 <div class="container py-4 aj-product-details-page">
 
-    <div class="row g-4 align-items-start">
+    <div class="row align-items-start">
 
         <!-- PRODUCT IMAGE GALLERY -->
         <div class="col-lg-5 col-md-6">
@@ -258,7 +258,7 @@ foreach ($relatedProducts ?? [] as $related) {
 
                 <?php endif; ?>
 
-                <span><?= esc($productName) ?></span>
+                <span><strong><?= esc($productName) ?></strong></span>
 
                 <div class="aj-details-meta">
 
@@ -283,12 +283,13 @@ foreach ($relatedProducts ?? [] as $related) {
 
                 <?php if ($mrp > $price): ?>
 
-                    <del class="aj-details-mrp">
+                    <del class="aj-details-mrp"> 
                         ₹<?= $formatPrice($mrp) ?>
                     </del>
 
-                    <strong><i class="fas fa"></i></strong>
                     <span class="aj-details-discount">
+                    <strong><i class="fas fa-arrow-down"></i></strong>
+
                         <?= (int) $discount ?>% OFF
                     </span>
 
