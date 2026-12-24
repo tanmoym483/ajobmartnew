@@ -246,7 +246,7 @@ foreach ($relatedProducts ?? [] as $related) {
 
                 <?php if (!empty($product['brand'])): ?>
 
-                    <div class="aj-details-brand">
+                    <span class="aj-details-brand">
 
                         <?= esc($product['brand']) ?>
 
@@ -254,11 +254,11 @@ foreach ($relatedProducts ?? [] as $related) {
                             · <?= esc($product['sub_brand']) ?>
                         <?php endif; ?>
 
-                    </div>
+                        </span>
 
                 <?php endif; ?>
 
-                <h1><?= esc($productName) ?></h1>
+                <span><?= esc($productName) ?></span>
 
                 <div class="aj-details-meta">
 

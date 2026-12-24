@@ -168,7 +168,7 @@
 }
 
 .aj-details-heading {
-    padding: 2px 0 16px;
+    padding: 5px;
     border-bottom: 1px solid var(--aj-market-border);
 }
 
@@ -209,7 +209,7 @@
 
 .aj-details-price-block {
     margin-top: 0;
-    padding: 20px 0 18px;
+    padding: 10px;
     border-bottom: 1px solid var(--aj-market-border);
 }
 
@@ -575,15 +575,15 @@
     }
 
     .aj-details-heading h1 {
-        font-size: 23px;
+        font-size: 18px;
     }
 
     .aj-details-price-block {
-        padding: 17px 0;
+        padding: 10px;
     }
 
     .aj-details-price {
-        font-size: 30px;
+        font-size: 19px;
     }
 
     .aj-details-availability {
@@ -2905,13 +2905,13 @@ body {
 }
 
 .aj-details-heading {
-    margin-bottom: 10px;
+    margin-bottom: 3px;
 }
 
 .aj-details-heading h1 {
-    margin-bottom: 6px;
-    font-size: 22px;
-    line-height: 1.3;
+    margin-bottom: 3px;
+    font-size: 15px;
+    line-height: 1;
 }
 
 .aj-details-brand {
@@ -2923,7 +2923,7 @@ body {
 }
 
 .aj-details-price-block {
-    margin-bottom: 10px;
+    margin-bottom: 5px;
 }
 
 .aj-details-price {
