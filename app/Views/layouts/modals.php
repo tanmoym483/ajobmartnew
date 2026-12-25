@@ -145,6 +145,10 @@ if ($isCustomerLoggedIn) {
 
 
 
+                
+
+                <?php if ($isCustomerLoggedIn): ?>
+
                 <a href="<?= site_url('my-orders')?>" class="aj-profile-option">
 
                     <div class="aj-profile-option-icon">
@@ -162,8 +166,6 @@ if ($isCustomerLoggedIn) {
                     <i class="bi bi-chevron-right"></i>
 
                 </a>
-
-                <?php if ($isCustomerLoggedIn): ?>
 
                 <!-- MY PROFILE -->
                 <a
