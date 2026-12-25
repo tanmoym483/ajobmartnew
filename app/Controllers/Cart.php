@@ -37,17 +37,17 @@ class Cart extends BaseController
     }
 
     private function getPurchasableProduct(int $productId): ?array
-    {
-        $product = db_connect()
-            ->table('ajobmart_products')
-            ->where('id', $productId)
-            // ->where('status', 'active')
-            // ->where('approval_status', 'approved')
-            ->get()
-            ->getRowArray();
+{
+    $product = db_connect()
+        ->table('ajobmart_products')
+        ->where('id', $productId)
+        ->where('status', 'active')
+        ->where('approval_status', 'approved')
+        ->get()
+        ->getRowArray();
 
-        return $product ?: null;
-    }
+    return $product ?: null;
+}
 
     
     private function getCartPayload(int $customerId): array

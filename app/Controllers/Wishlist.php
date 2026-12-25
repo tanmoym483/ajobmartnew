@@ -294,14 +294,16 @@ public function guestProducts()
         p.listing_price,
         p.selling_price,
         p.mrp,
+        p.shipping_allowance,
         p.stock_quantity,
+        p.min_order_quantity,
         (
             SELECT pi.image_path
             FROM ajobmart_product_images pi
             WHERE pi.product_id = p.id
             ORDER BY pi.is_primary DESC,
-                     pi.sort_order ASC,
-                     pi.id ASC
+                    pi.sort_order ASC,
+                    pi.id ASC
             LIMIT 1
         ) AS image_path
     ", false);

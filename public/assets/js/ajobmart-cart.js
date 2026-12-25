@@ -489,58 +489,81 @@ function renderCart() {
             ).href;
         }
 
-        html += `
-            <div class="aj-cart-product" data-product-id="${id}">
+        const discountPercent = mrp > 0
+    ? Math.max(0, Math.round(((mrp - price) / mrp) * 100))
+    : 0;
 
-                <div class="aj-cart-product-image">
-                    ${image
-                        ? `<img src="${escapeHtml(image)}"
-                                alt="${escapeHtml(item.product_name)}"
-                                onerror="this.style.display='none'">`
-                        : `<div class="aj-product-image-placeholder">📦</div>`
-                    }
+html += `
+    <div class="aj-cart-product" data-product-id="${id}">
+
+        <!-- PRODUCT IMAGE + QUANTITY -->
+        <div class="aj-cart-product-left">
+
+            <div class="aj-cart-product-image">
+                ${image
+                    ? `<img src="${escapeHtml(image)}"
+                            alt="${escapeHtml(item.product_name || 'Product')}"
+                            onerror="this.style.display='none'">`
+                    : `<div class="aj-product-image-placeholder">📦</div>`
+                }
+            </div>
+
+            <div class="aj-cart-quantity">
+
+                <button type="button"
+                        class="aj-cart-qty-btn"
+                        data-action="decrement"
+                        data-product-id="${id}"
+                        aria-label="Decrease quantity">
+                    −
+                </button>
+
+                <span>${quantity}</span>
+
+                <button type="button"
+                        class="aj-cart-qty-btn"
+                        data-action="increment"
+                        data-product-id="${id}"
+                        aria-label="Increase quantity">
+                    +
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- PRODUCT DETAILS -->
+
+            <div class="aj-cart-product-info">
+
+                <h6>${escapeHtml(item.product_name || 'Product')}</h6>
+
+                <div class="aj-cart-price-line">
+
+                    <!-- <strong class="aj-cart-product-price">
+                        ${money(price)}
+                    </strong> -->
+
+                    ${mrp > price ? `
+                        <del>${money(mrp)}</del>
+                        <span class="aj-cart-discount">
+                            ${discountPercent}% OFF
+                        </span>
+                    ` : ''}
+
                 </div>
 
-                <div class="aj-cart-product-details">
+                <div class="aj-cart-line-total-label">
+                    Item total:
+                    <strong>
+                        ${money(lineTotal)}
+                    </strong>
+                </div>
 
-                    <!-- LEFT: PRODUCT INFORMATION -->
-                    <div class="aj-cart-product-info">
+            </div>
 
-                        <h6>${escapeHtml(item.product_name || 'Product')}</h6>
-
-                        <span class="aj-cart-product-price">
-                            ${money(price)}
-                        </span>
-
-                        <div class="aj-cart-product-bottom">
-
-                            <div class="aj-cart-quantity">
-
-                                <button type="button"
-                                        class="aj-cart-qty-btn"
-                                        data-action="decrement"
-                                        data-product-id="${id}">−</button>
-
-                                <span>${quantity}</span>
-
-                                <button type="button"
-                                        class="aj-cart-qty-btn"
-                                        data-action="increment"
-                                        data-product-id="${id}">+</button>
-
-                            </div>
-                            
-                            
-                            
-                        </div>
-
-                        <strong class="aj-cart-line-total">
-                            ${money(lineTotal)}
-                        </strong>
-
-                    </div>
-
-                    <!-- RIGHT: WOW OFFER -->
+        </div>
+        <!-- RIGHT: WOW OFFER -->
                     <div class="aj-cart-wow-item ${Number(item.wow_offer_applied) === 1 ? 'is-applied' : 'is-available'}"
                         data-wow-product-id="${id}">
 
@@ -555,8 +578,8 @@ function renderCart() {
 
                                 <span>
                                     ${Number(item.wow_offer_applied) === 1
-                                        ? 'WOW APPLIED'
-                                        : 'WOW'}
+                                        ? 'WOW OFFER APPLIED'
+                                        : 'WOW OFFER PENDING'}
                                 </span>
                             </span>
 
@@ -600,19 +623,29 @@ function renderCart() {
                         </div>
 
                     </div>
-                    <div class="d-flex">
-                    <button type="button"
-                                    class="aj-cart-remove"
-                                    data-product-id="${id}"
-                                    aria-label="Remove product">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                    </div>
 
-                </div>
+        <!-- BOTTOM ACTIONS -->
+        <div class="aj-cart-product-actions">
 
-            </div>
-        `;
+            <button type="button"
+                    class="aj-cart-move-wishlist"
+                    data-product-id="${id}">
+                <i class="bi bi-heart"></i>
+                <span>Move to Wishlist</span>
+            </button>
+
+            <button type="button"
+                    class="aj-cart-remove"
+                    data-product-id="${id}"
+                    aria-label="Remove product">
+                <i class="bi bi-trash"></i>
+                <span>Remove</span>
+            </button>
+
+        </div>
+
+    </div>
+`;
     });
 
     container.html(html);

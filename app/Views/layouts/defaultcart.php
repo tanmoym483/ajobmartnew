@@ -277,6 +277,8 @@ console.log('Ajobmart search config:', window.AJ_SEARCH_CONFIG);
 </script>
 
 
+
+
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -285,17 +287,7 @@ console.log('Ajobmart search config:', window.AJ_SEARCH_CONFIG);
 
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
-<script src="<?= base_url('public/assets/js/ajobmart-cart.js') ?>"></script>
-<script src="<?= base_url('public/assets/js/ajobmart.js') ?>"></script>
-<script src="<?= base_url('public/assets/js/aj-shipping.js') ?>"></script>
-<script src="<?= base_url('public/assets/js/mobilenav.js') ?>"></script>
-<script src="<?= base_url('public/assets/js/aj-google-maps.js') ?>"></script>
-<script src="<?= base_url('public/assets/js/headerbackground.js') ?>"></script>
-
-<script src="<?= base_url('public/assets/js/ajobmart-common.js') ?>"></script>
-<script src="<?= base_url('public/assets/js/aj-product-search.js') ?>"></script>
-
- <?php
+<?php
 $isWishlistCustomerLoggedIn = (bool) session()->get(
     'ajobmart_customer_logged_in'
 );
@@ -325,6 +317,18 @@ window.AJ_WISHLIST_CONFIG = {
 </script>
 
 <script src="<?= base_url('public/assets/js/ajobmart-wishlist.js') ?>"></script>
+
+<script src="<?= base_url('public/assets/js/ajobmart-cart.js') ?>"></script>
+<script src="<?= base_url('public/assets/js/ajobmart.js') ?>"></script>
+<script src="<?= base_url('public/assets/js/aj-shipping.js') ?>"></script>
+<script src="<?= base_url('public/assets/js/mobilenav.js') ?>"></script>
+<script src="<?= base_url('public/assets/js/aj-google-maps.js') ?>"></script>
+<script src="<?= base_url('public/assets/js/headerbackground.js') ?>"></script>
+
+<script src="<?= base_url('public/assets/js/ajobmart-common.js') ?>"></script>
+<script src="<?= base_url('public/assets/js/aj-product-search.js') ?>"></script>
+
+ 
 
 <script>window.VAPID_PUBLIC_KEY = '<?= esc(env('vapid.publicKey')) ?>';</script>
  

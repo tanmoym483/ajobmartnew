@@ -161,7 +161,8 @@
             const id = Number(product.product_id);
             const name = escapeHtml(product.product_name);
             const image = escapeHtml(getImageUrl(product));
-            const price = Number(product.selling_price || product.listing_price || 0);
+            const price = Number(product.listing_price || 0);
+            const mrp = Number(product.mrp || 0);
             const imageUrl = escapeHtml(getImageUrl(product));
 
             return `

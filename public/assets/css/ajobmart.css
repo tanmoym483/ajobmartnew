@@ -4958,9 +4958,9 @@ input {
 }
 
 
-.aj-cart-wow-item {
+/* .aj-cart-wow-item {
     margin: 10px 0;
-}
+} */
 
 .aj-cart-wow-applied,
 .aj-cart-wow-available {
@@ -5050,7 +5050,7 @@ input {
 .aj-cart-wow-item {
     position: relative;
     overflow: hidden;
-    margin: 12px 0 5px;
+    /* margin: 12px 0 5px; */
     padding: 12px;
     border-radius: 13px;
     isolation: isolate;
@@ -5311,7 +5311,7 @@ input {
 .aj-cart-wow-item {
     position: relative;
     overflow: hidden;
-    min-width: 0;
+    /* min-width: 0; */
     padding: 4px;
     border-radius: 13px;
     isolation: isolate;
