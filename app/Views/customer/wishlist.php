@@ -319,9 +319,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     updateWishlistPageCount();
 
-    if (window.ajWishlistRefresh) {
-        window.ajWishlistRefresh().then(updateWishlistPageCount);
-    }
+    // if (window.ajWishlistRefresh) {
+    //     window.ajWishlistRefresh().then(updateWishlistPageCount);
+    // }
 
     document.addEventListener('click', function (event) {
         if (

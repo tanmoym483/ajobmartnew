@@ -1213,6 +1213,8 @@ function showCartFloatingMessage(message, type = 'success') {
                 'success'
             );
         }
+
+        return true;
     }
 
     function startBuyNowCheckout(productId) {

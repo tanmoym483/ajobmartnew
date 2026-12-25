@@ -247,13 +247,17 @@ class Wishlist extends BaseController
         );
     }
 
-    public function guestProducts()
+    
+/**
+ * Fetch guest wishlist products.
+ */
+public function guestProducts()
 {
-    $json = $this->request->getJSON(true) ?? [];
-    $productIds = $json['product_ids'] ?? [];
+    // Read form-urlencoded POST data from aj-wishlist.js
+    $productIds = $this->request->getPost('product_ids');
 
     if (is_string($productIds)) {
-        $productIds = json_decode($productIds, true) ?? [];
+        $productIds = json_decode($productIds, true);
     }
 
     if (!is_array($productIds)) {
@@ -265,61 +269,102 @@ class Wishlist extends BaseController
         );
     }
 
-    $productIds = array_unique(array_filter(
+    $productIds = array_values(array_unique(array_filter(
         array_map('intval', $productIds),
         static fn($id) => $id > 0
-    ));
+    )));
 
-    if (!$productIds) {
-        return $this->jsonResponse(true, 'No products found.', [
-            'products' => [],
-            'count' => 0
-        ]);
+    if (empty($productIds)) {
+        return $this->jsonResponse(
+            true,
+            'No products found.',
+            [
+                'products' => [],
+                'count' => 0
+            ]
+        );
     }
 
-    $products = $this->db->table('ajobmart_products p')
-        ->select('
-            p.id AS product_id,
-            p.product_name,
-            p.listing_price,
-            p.selling_price,
-            p.mrp,
-            p.stock_quantity,
-            (
-                SELECT pi.image_path
-                FROM ajobmart_product_images pi
-                WHERE pi.product_id = p.id
-                ORDER BY pi.is_primary DESC, pi.sort_order ASC, pi.id ASC
-                LIMIT 1
-            ) AS image_path
-        ')
-        ->whereIn('p.id', $productIds)
-        ->where('p.status', 'active')
-        ->where('p.approval_status', 'approved')
-        ->get()
-        ->getResultArray();
+    // try {?
+    $builder = $this->db->table('ajobmart_products p');
+
+    $builder->select("
+        p.id AS product_id,
+        p.product_name,
+        p.listing_price,
+        p.selling_price,
+        p.mrp,
+        p.stock_quantity,
+        (
+            SELECT pi.image_path
+            FROM ajobmart_product_images pi
+            WHERE pi.product_id = p.id
+            ORDER BY pi.is_primary DESC,
+                     pi.sort_order ASC,
+                     pi.id ASC
+            LIMIT 1
+        ) AS image_path
+    ", false);
+
+    $builder->whereIn('p.id', $productIds);
+    $builder->where('p.status', 'active');
+    $builder->where('p.approval_status', 'approved');
+
+    $products = $builder->get()->getResultArray();
+
+// } catch (\Throwable $e) {
+
+//     log_message(
+//         'error',
+//         'Guest Wishlist Error: ' . $e->getMessage()
+//     );
+
+//     log_message(
+//         'error',
+//         'Guest Wishlist File: ' . $e->getFile()
+//         . ' Line: ' . $e->getLine()
+//     );
+
+//     return $this->jsonResponse(
+//         false,
+//         'Unable to load wishlist products.',
+//         [],
+//         500
+//     );
+// }
 
     foreach ($products as &$product) {
-        $imagePath = trim((string) ($product['image_path'] ?? ''));
+
+        $imagePath = trim(
+            (string) ($product['image_path'] ?? '')
+        );
 
         $product['image_url'] = $imagePath !== ''
-            ? site_url('shared-images/' . ltrim($imagePath, '/'))
+            ? site_url(
+                'shared-images/' . ltrim($imagePath, '/')
+            )
             : base_url('assets/images/default-product.png');
     }
 
     unset($product);
 
-    // Keep the same ordering as the guest wishlist.
+    // Preserve guest wishlist ordering.
     $order = array_flip($productIds);
 
     usort($products, static function ($a, $b) use ($order) {
         return ($order[(int) $a['product_id']] ?? PHP_INT_MAX)
-            <=> ($order[(int) $b['product_id']] ?? PHP_INT_MAX);
+            <=>
+            ($order[(int) $b['product_id']] ?? PHP_INT_MAX);
     });
 
-    return $this->jsonResponse(true, 'Guest wishlist loaded.', [
-        'products' => $products,
-        'count' => count($products)
-    ]);
+    return $this->jsonResponse(
+        true,
+        'Guest wishlist loaded.',
+        [
+            'products' => $products,
+            'count' => count($products)
+        ]
+    );
 }
+
 }

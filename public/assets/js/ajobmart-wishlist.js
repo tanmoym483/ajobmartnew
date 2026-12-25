@@ -162,8 +162,7 @@
             const name = escapeHtml(product.product_name);
             const image = escapeHtml(getImageUrl(product));
             const price = Number(product.selling_price || product.listing_price || 0);
-            const imageUrl = product.image_url ||
-    config.defaultImage;
+            const imageUrl = escapeHtml(getImageUrl(product));
 
             return `
                 <div class="aj-wishlist-card" data-product-id="${id}">
@@ -390,10 +389,29 @@ async function moveWishlistProduct(productId, button) {
         await window.ajCartMoveFromWishlist(product);
 
         // Now remove the product from the wishlist.
+        // Synchronize the latest CSRF token from the cart request.
+        if (
+            window.AJ_CART_CONFIG &&
+            window.AJ_CART_CONFIG.csrfHash
+        ) {
+            config.csrfHash = window.AJ_CART_CONFIG.csrfHash;
+        }
+
+        // Now remove the product from the wishlist.
         if (config.loggedIn) {
-            await request(config.removeUrl, {
-                product_id: productId
-            }, 'POST');
+            const removeResult = await request(
+                config.removeUrl,
+                {
+                    product_id: productId
+                },
+                'POST'
+            );
+
+            if (!removeResult.success) {
+                throw new Error(
+                    removeResult.message || 'Could not remove product from wishlist.'
+                );
+            }
         } else {
             wishlistIds = wishlistIds.filter(
                 id => id !== productId
