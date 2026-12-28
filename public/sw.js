@@ -1,5 +1,5 @@
 /* AjobMart service worker. Bump VERSION on every release to refresh caches. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const STATIC_CACHE = 'aj-static-' + VERSION;
 const PAGE_CACHE = 'aj-pages-' + VERSION;
 const OFFLINE_URL = '/offline.html';
@@ -7,8 +7,27 @@ const OFFLINE_URL = '/offline.html';
 // Never cache or intercept these (cart, checkout, auth, payments, admin, APIs).
 // Edit the list to match your real routes.
 const BYPASS = [
-  '/cart', '/checkout', '/buy-now', '/login', '/register', '/logout',
-  '/account', '/orders', '/payment', '/pay', '/api', '/admin', '/csrf'
+    '/cart',
+    '/checkout',
+    '/buy-now',
+
+    '/login',
+    '/register',
+    '/logout',
+    '/auth',
+
+    '/account',
+    '/customer',
+    '/orders',
+
+    '/payment',
+    '/pay',
+    '/razorpay',
+
+    '/api',
+    '/admin',
+    '/shipping-admin',
+    '/csrf'
 ];
 
 /* ---------- Background sync config ---------- */
