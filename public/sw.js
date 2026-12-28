@@ -288,7 +288,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;                 // never touch other POSTs (forms, payments)
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;  // ignore gateways, CDNs, analytics
-  if (url.pathname === '/sw.js' || bypass(url)) return;
+  if (url.pathname === '/sw.js') return;
 
   // Pages: network first, offline fallback. Pages are NOT stored (CSRF tokens, carts, prices).
   if (req.mode === 'navigate') {
