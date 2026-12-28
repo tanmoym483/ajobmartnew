@@ -1,5 +1,5 @@
 /* AjobMart service worker. Bump VERSION on every release to refresh caches. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const STATIC_CACHE = 'aj-static-' + VERSION;
 const PAGE_CACHE = 'aj-pages-' + VERSION;
 const OFFLINE_URL = '/offline.html';
