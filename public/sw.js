@@ -1,8 +1,9 @@
 /* AjobMart service worker. Bump VERSION on every release to refresh caches. */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const STATIC_CACHE = 'aj-static-' + VERSION;
 const PAGE_CACHE = 'aj-pages-' + VERSION;
 const OFFLINE_URL = '/offline.html';
+
 
 // Never cache or intercept these (cart, checkout, auth, payments, admin, APIs).
 // Edit the list to match your real routes.
@@ -42,13 +43,58 @@ const SYNC_MAX_ATTEMPTS = 5;              // server-error retries before giving 
 const CSRF_URL = null;                    // e.g. '/csrf'
 const CSRF_HEADER = 'X-CSRF-Token';
 
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(STATIC_CACHE).then((c) =>
-      c.addAll([OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png'])
-    ).then(() => self.skipWaiting())
-  );
+    event.waitUntil(
+        (async () => {
+            const cache = await caches.open(STATIC_CACHE);
+
+            // Offline page is essential.
+            const offlineResponse = await fetch(OFFLINE_URL, {
+                cache: 'no-store'
+            });
+
+            if (!offlineResponse.ok) {
+                throw new Error(
+                    'Offline page failed: HTTP ' + offlineResponse.status
+                );
+            }
+
+            await cache.put(OFFLINE_URL, offlineResponse);
+
+            // Icons are optional. Their failure must not stop installation.
+            const optionalAssets = [
+                '/icons/icon-192.png',
+                '/icons/icon-512.png'
+            ];
+
+            for (const asset of optionalAssets) {
+                try {
+                    const response = await fetch(asset, {
+                        cache: 'no-store'
+                    });
+
+                    if (response.ok) {
+                        await cache.put(asset, response);
+                    } else {
+                        console.warn(
+                            'Optional asset unavailable:',
+                            asset,
+                            response.status
+                        );
+                    }
+                } catch (error) {
+                    console.warn('Asset caching failed:', asset, error);
+                }
+            }
+
+            console.log('AjobMart offline cache installed:', STATIC_CACHE);
+
+            await self.skipWaiting();
+        })()
+    );
 });
+
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
