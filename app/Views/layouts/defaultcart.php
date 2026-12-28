@@ -28,6 +28,28 @@ if ($isCustomerLoggedIn) {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0d6efd">
     <link rel="manifest" href="/manifest.webmanifest">
+
+    <script>
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js', {
+        scope: '/',
+        updateViaCache: 'none'
+    })
+    .then(function (registration) {
+        console.log(
+            'AjobMart Service Worker registered:',
+            registration.scope
+        );
+    })
+    .catch(function (error) {
+        console.error(
+            'AjobMart Service Worker registration failed:',
+            error
+        );
+    });
+}
+</script>
+
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
         <!-- Open Graph / Facebook / WhatsApp -->
@@ -332,41 +354,11 @@ window.AJ_WISHLIST_CONFIG = {
 
 <script>window.VAPID_PUBLIC_KEY = '<?= esc(env('vapid.publicKey')) ?>';</script>
  
-<?php
-$swBase = parse_url(base_url('/'), PHP_URL_PATH) ?: '/';
-$swBase = '/' . trim($swBase, '/') . '/';
-?>
-
 <script>
 window.AJ_PUSH = {
-    base: <?= json_encode($swBase) ?>,
+    base: '/',
     subscribeUrl: <?= json_encode(site_url('api/push/subscribe')) ?>
 };
-
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', async function () {
-        try {
-            const registration = await navigator.serviceWorker.register(
-                window.AJ_PUSH.base + 'sw.js',
-                {
-                    scope: window.AJ_PUSH.base,
-                    updateViaCache: 'none'
-                }
-            );
-
-            console.log(
-                'AjobMart Service Worker registered:',
-                registration.scope
-            );
-
-        } catch (error) {
-            console.error(
-                'AjobMart Service Worker registration failed:',
-                error
-            );
-        }
-    });
-}
 </script>
 
 <script src="<?= base_url('public/assets/js/push.js') ?>"></script>
