@@ -29,7 +29,7 @@ if ($isCustomerLoggedIn) {
     <meta name="theme-color" content="#0d6efd">
     <link rel="manifest" href="/manifest.webmanifest">
 
-    <script>
+    <!-- <script>
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js', {
         scope: '/',
@@ -48,7 +48,7 @@ if ('serviceWorker' in navigator) {
         );
     });
 }
-</script>
+</script> -->
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
         <!-- Open Graph / Facebook / WhatsApp -->

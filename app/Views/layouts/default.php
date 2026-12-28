@@ -31,6 +31,14 @@ if ($isCustomerLoggedIn) {
 
 <script>
 if ('serviceWorker' in navigator) {
+
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+        console.log(
+            'AjobMart page is now controlled by:',
+            navigator.serviceWorker.controller?.scriptURL
+        );
+    });
+
     window.addEventListener('load', async function () {
         try {
             const registration = await navigator.serviceWorker.register('/sw.js', {
@@ -42,13 +50,15 @@ if ('serviceWorker' in navigator) {
 
             await navigator.serviceWorker.ready;
 
+            console.log('AjobMart SW active:', registration.active?.scriptURL);
+
             console.log(
-                'AjobMart SW ready:',
-                navigator.serviceWorker.controller?.scriptURL || 'Waiting for control'
+                'AjobMart SW controller:',
+                navigator.serviceWorker.controller?.scriptURL || 'Not controlling yet'
             );
 
         } catch (error) {
-            console.error('AjobMart SW registration failed:', error);
+            console.error('AjobMart SW registration error:', error);
         }
     });
 }
