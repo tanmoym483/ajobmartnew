@@ -375,21 +375,44 @@ window.AJ_WISHLIST_CONFIG = {
 <script src="<?= base_url('public/assets/js/ajobmart-wishlist.js') ?>"></script>
 
  
-<?php $swBase = parse_url(base_url('/'), PHP_URL_PATH) ?: '/'; ?>
+<?php
+$swBase = parse_url(base_url('/'), PHP_URL_PATH) ?: '/';
+$swBase = '/' . trim($swBase, '/') . '/';
+?>
+
 <script>
 window.AJ_PUSH = {
-  base: <?= json_encode($swBase) ?>,
-  subscribeUrl: <?= json_encode(site_url('api/push/subscribe')) ?>
+    base: <?= json_encode($swBase) ?>,
+    subscribeUrl: <?= json_encode(site_url('api/push/subscribe')) ?>
 };
+
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register(window.AJ_PUSH.base + 'sw.js', { scope: window.AJ_PUSH.base })
-      .catch(function (e) { console.error('SW registration failed:', e); });
-  });
+    window.addEventListener('load', async function () {
+        try {
+            const registration = await navigator.serviceWorker.register(
+                window.AJ_PUSH.base + 'sw.js',
+                {
+                    scope: window.AJ_PUSH.base,
+                    updateViaCache: 'none'
+                }
+            );
+
+            console.log(
+                'AjobMart Service Worker registered:',
+                registration.scope
+            );
+
+        } catch (error) {
+            console.error(
+                'AjobMart Service Worker registration failed:',
+                error
+            );
+        }
+    });
 }
 </script>
+
 <script src="<?= base_url('public/assets/js/push.js') ?>"></script>
-<script src="<?= base_url('public/assets/js/sw.js') ?>"></script>
 
 
 

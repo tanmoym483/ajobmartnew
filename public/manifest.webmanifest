@@ -27,6 +27,7 @@
     { "src": "/screenshots/mega-deals-mobile.png", "sizes": "1080x1920", "type": "image/png", "label": "Mega Deals" }
   ],
 
+
   "launch_handler": {
     "client_mode": ["navigate-existing", "auto"]
   },
