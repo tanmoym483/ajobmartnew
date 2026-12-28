@@ -577,6 +577,8 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <script src="<?= base_url('public/assets/js/push.js') ?>"></script>
+<script src="<?= base_url('public/assets/js/sw.js') ?>"></script>
+
 
 
 
