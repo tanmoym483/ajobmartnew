@@ -1,5 +1,5 @@
 /* AjobMart service worker. Bump VERSION on every release to refresh caches. */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const STATIC_CACHE = 'aj-static-' + VERSION;
 const PAGE_CACHE = 'aj-pages-' + VERSION;
 const OFFLINE_URL = '/offline.html';
@@ -96,16 +96,28 @@ self.addEventListener('install', (event) => {
 });
 
 
+
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((k) => k.startsWith('aj-') && k !== STATIC_CACHE && k !== PAGE_CACHE)
-            .map((k) => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
-  );
+    event.waitUntil(
+        (async () => {
+            const keys = await caches.keys();
+
+            await Promise.all(
+                keys.filter(
+                    key =>
+                        key.startsWith('aj-') &&
+                        key !== STATIC_CACHE &&
+                        key !== PAGE_CACHE
+                ).map(key => caches.delete(key))
+            );
+
+            await self.clients.claim();
+
+            console.log('AjobMart Service Worker claimed clients:', self.registration.scope);
+        })()
+    );
 });
+
 
 function bypass(url) {
   return BYPASS.some((p) => url.pathname === p || url.pathname.startsWith(p + '/') || url.pathname.startsWith(p + '?'));
