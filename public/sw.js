@@ -235,10 +235,23 @@ self.addEventListener('fetch', (event) => {
   // Pages: network first, offline fallback. Pages are NOT stored (CSRF tokens, carts, prices).
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req).catch(() => caches.match(OFFLINE_URL))
+        fetch(req).catch(async () => {
+            const offlinePage = await caches.match(OFFLINE_URL);
+
+            return offlinePage || new Response(
+                'You are currently offline. Please check your internet connection.',
+                {
+                    status: 503,
+                    headers: {
+                        'Content-Type': 'text/plain; charset=utf-8'
+                    }
+                }
+            );
+        })
     );
+
     return;
-  }
+}
 
   // Static files and images: stale-while-revalidate.
   if (['style', 'script', 'image', 'font'].includes(req.destination)) {
