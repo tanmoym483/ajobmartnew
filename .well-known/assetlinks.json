@@ -1,10 +1,8 @@
 [{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.ajobmart.app",
-    "sha256_cert_fingerprints": [
-      "E8:AC:FB:D6:6A:79:34:06:C6:41:AE:53:27:71:74:66:EF:F6:83:22:13:A6:B2:BC:1A:A7:CE:87:96:6F:08:60"
-    ]
-  }
-}]
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.ajobmart.app",
+        "sha256_cert_fingerprints": ["E8:AC:FB:D6:6A:79:34:06:C6:41:AE:53:27:71:74:66:EF:F6:83:22:13:A6:B2:BC:1A:A7:CE:87:96:6F:08:60"]
+      }
+    }]
