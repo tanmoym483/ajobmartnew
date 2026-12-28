@@ -29,24 +29,27 @@ if ($isCustomerLoggedIn) {
     <meta name="theme-color" content="#0d6efd">
     <link rel="manifest" href="/manifest.webmanifest">
 
-
 <script>
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js', {
-        scope: '/',
-        updateViaCache: 'none'
-    })
-    .then(function (registration) {
-        console.log(
-            'AjobMart Service Worker registered:',
-            registration.scope
-        );
-    })
-    .catch(function (error) {
-        console.error(
-            'AjobMart Service Worker registration failed:',
-            error
-        );
+    window.addEventListener('load', async function () {
+        try {
+            const registration = await navigator.serviceWorker.register('/sw.js', {
+                scope: '/',
+                updateViaCache: 'none'
+            });
+
+            console.log('AjobMart SW registered:', registration.scope);
+
+            await navigator.serviceWorker.ready;
+
+            console.log(
+                'AjobMart SW ready:',
+                navigator.serviceWorker.controller?.scriptURL || 'Waiting for control'
+            );
+
+        } catch (error) {
+            console.error('AjobMart SW registration failed:', error);
+        }
     });
 }
 </script>
