@@ -1,5 +1,5 @@
 /* AjobMart service worker. Bump VERSION on every release to refresh caches. */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const STATIC_CACHE = 'aj-static-' + VERSION;
 const PAGE_CACHE = 'aj-pages-' + VERSION;
 const OFFLINE_URL = '/offline.html';
@@ -292,20 +292,41 @@ self.addEventListener('fetch', (event) => {
 
   // Pages: network first, offline fallback. Pages are NOT stored (CSRF tokens, carts, prices).
   if (req.mode === 'navigate') {
-    event.respondWith(
-        fetch(req).catch(async () => {
-            const offlinePage = await caches.match(OFFLINE_URL);
 
-            return offlinePage || new Response(
-                'You are currently offline. Please check your internet connection.',
-                {
-                    status: 503,
-                    headers: {
-                        'Content-Type': 'text/plain; charset=utf-8'
-                    }
+    console.log('[AjobMart SW] Navigation intercepted:', req.url);
+
+    event.respondWith(
+        (async () => {
+            try {
+                return await fetch(req);
+
+            } catch (error) {
+
+                console.warn('[AjobMart SW] Network failed:', error);
+
+                const cache = await caches.open(STATIC_CACHE);
+                const offlinePage = await cache.match(OFFLINE_URL);
+
+                console.log(
+                    '[AjobMart SW] Offline page found:',
+                    !!offlinePage
+                );
+
+                if (offlinePage) {
+                    return offlinePage;
                 }
-            );
-        })
+
+                return new Response(
+                    'AjobMart is offline. Please check your internet connection.',
+                    {
+                        status: 503,
+                        headers: {
+                            'Content-Type': 'text/plain; charset=utf-8'
+                        }
+                    }
+                );
+            }
+        })()
     );
 
     return;
