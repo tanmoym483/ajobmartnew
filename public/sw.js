@@ -1,5 +1,5 @@
 /* AjobMart service worker. Bump VERSION on every release to refresh caches. */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const STATIC_CACHE = 'aj-static-' + VERSION;
 const PAGE_CACHE = 'aj-pages-' + VERSION;
 const OFFLINE_URL = '/offline.html';
@@ -60,7 +60,10 @@ self.addEventListener('install', (event) => {
                 );
             }
 
-            await cache.put(OFFLINE_URL, offlineResponse);
+            await cache.put(OFFLINE_URL, new Response(await offlineResponse.blob(), {
+                status: 200,
+                headers: { 'Content-Type': 'text/html; charset=utf-8' }
+            }));
 
             // Icons are optional. Their failure must not stop installation.
             const optionalAssets = [

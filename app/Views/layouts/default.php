@@ -31,36 +31,10 @@ if ($isCustomerLoggedIn) {
 
 <script>
 if ('serviceWorker' in navigator) {
-
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-        console.log(
-            'AjobMart page is now controlled by:',
-            navigator.serviceWorker.controller?.scriptURL
-        );
-    });
-
-    window.addEventListener('load', async function () {
-        try {
-            const registration = await navigator.serviceWorker.register('/sw.js', {
-                scope: '/',
-                updateViaCache: 'none'
-            });
-
-            console.log('AjobMart SW registered:', registration.scope);
-
-            await navigator.serviceWorker.ready;
-
-            console.log('AjobMart SW active:', registration.active?.scriptURL);
-
-            console.log(
-                'AjobMart SW controller:',
-                navigator.serviceWorker.controller?.scriptURL || 'Not controlling yet'
-            );
-
-        } catch (error) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .catch(function (error) {
             console.error('AjobMart SW registration error:', error);
-        }
-    });
+        });
 }
 </script>
 
