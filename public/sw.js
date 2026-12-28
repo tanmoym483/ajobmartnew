@@ -269,3 +269,4 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
