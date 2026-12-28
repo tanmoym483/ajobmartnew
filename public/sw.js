@@ -1,14 +1,34 @@
 /* AjobMart service worker. Bump VERSION on every release to refresh caches. */
-const VERSION = 'v3';
+const VERSION = 'v7';
 const STATIC_CACHE = 'aj-static-' + VERSION;
 const PAGE_CACHE = 'aj-pages-' + VERSION;
 const OFFLINE_URL = '/offline.html';
 
+
 // Never cache or intercept these (cart, checkout, auth, payments, admin, APIs).
 // Edit the list to match your real routes.
 const BYPASS = [
-  '/cart', '/checkout', '/buy-now', '/login', '/register', '/logout',
-  '/account', '/orders', '/payment', '/pay', '/api', '/admin', '/csrf'
+    '/cart',
+    '/checkout',
+    '/buy-now',
+
+    '/login',
+    '/register',
+    '/logout',
+    '/auth',
+
+    '/account',
+    '/customer',
+    '/orders',
+
+    '/payment',
+    '/pay',
+    '/razorpay',
+
+    '/api',
+    '/admin',
+    '/shipping-admin',
+    '/csrf'
 ];
 
 /* ---------- Background sync config ---------- */
@@ -23,24 +43,81 @@ const SYNC_MAX_ATTEMPTS = 5;              // server-error retries before giving 
 const CSRF_URL = null;                    // e.g. '/csrf'
 const CSRF_HEADER = 'X-CSRF-Token';
 
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(STATIC_CACHE).then((c) =>
-      c.addAll([OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png'])
-    ).then(() => self.skipWaiting())
-  );
+    event.waitUntil(
+        (async () => {
+            const cache = await caches.open(STATIC_CACHE);
+
+            // Offline page is essential.
+            const offlineResponse = await fetch(OFFLINE_URL, {
+                cache: 'no-store'
+            });
+
+            if (!offlineResponse.ok) {
+                throw new Error(
+                    'Offline page failed: HTTP ' + offlineResponse.status
+                );
+            }
+
+            await cache.put(OFFLINE_URL, offlineResponse);
+
+            // Icons are optional. Their failure must not stop installation.
+            const optionalAssets = [
+                '/icons/icon-192.png',
+                '/icons/icon-512.png'
+            ];
+
+            for (const asset of optionalAssets) {
+                try {
+                    const response = await fetch(asset, {
+                        cache: 'no-store'
+                    });
+
+                    if (response.ok) {
+                        await cache.put(asset, response);
+                    } else {
+                        console.warn(
+                            'Optional asset unavailable:',
+                            asset,
+                            response.status
+                        );
+                    }
+                } catch (error) {
+                    console.warn('Asset caching failed:', asset, error);
+                }
+            }
+
+            console.log('AjobMart offline cache installed:', STATIC_CACHE);
+
+            await self.skipWaiting();
+        })()
+    );
 });
 
+
+
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((k) => k.startsWith('aj-') && k !== STATIC_CACHE && k !== PAGE_CACHE)
-            .map((k) => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
-  );
+    event.waitUntil(
+        (async () => {
+            const keys = await caches.keys();
+
+            await Promise.all(
+                keys.filter(
+                    key =>
+                        key.startsWith('aj-') &&
+                        key !== STATIC_CACHE &&
+                        key !== PAGE_CACHE
+                ).map(key => caches.delete(key))
+            );
+
+            await self.clients.claim();
+
+            console.log('AjobMart Service Worker claimed clients:', self.registration.scope);
+        })()
+    );
 });
+
 
 function bypass(url) {
   return BYPASS.some((p) => url.pathname === p || url.pathname.startsWith(p + '/') || url.pathname.startsWith(p + '?'));
@@ -211,15 +288,49 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;                 // never touch other POSTs (forms, payments)
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;  // ignore gateways, CDNs, analytics
-  if (url.pathname === '/sw.js' || bypass(url)) return;
+  if (url.pathname === '/sw.js') return;
 
   // Pages: network first, offline fallback. Pages are NOT stored (CSRF tokens, carts, prices).
   if (req.mode === 'navigate') {
+
+    console.log('[AjobMart SW] Navigation intercepted:', req.url);
+
     event.respondWith(
-      fetch(req).catch(() => caches.match(OFFLINE_URL))
+        (async () => {
+            try {
+                return await fetch(req);
+
+            } catch (error) {
+
+                console.warn('[AjobMart SW] Network failed:', error);
+
+                const cache = await caches.open(STATIC_CACHE);
+                const offlinePage = await cache.match(OFFLINE_URL);
+
+                console.log(
+                    '[AjobMart SW] Offline page found:',
+                    !!offlinePage
+                );
+
+                if (offlinePage) {
+                    return offlinePage;
+                }
+
+                return new Response(
+                    'AjobMart is offline. Please check your internet connection.',
+                    {
+                        status: 503,
+                        headers: {
+                            'Content-Type': 'text/plain; charset=utf-8'
+                        }
+                    }
+                );
+            }
+        })()
     );
+
     return;
-  }
+}
 
   // Static files and images: stale-while-revalidate.
   if (['style', 'script', 'image', 'font'].includes(req.destination)) {
@@ -269,3 +380,4 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
