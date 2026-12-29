@@ -143,7 +143,7 @@ $ajFooterGroups = [
 
 
     <div class="aj-footer-bottom">
-        <span>© <?= date('Y') ?> Ajobmart. All Rights Reserved.</span>
+        <span>© <?= date('Y') ?> Ajobmart. All Rights Reserved by <a href="<?= site_url('pages/about-stox-biniyog') ?>"><strong>Stox Biniyog</strong></a>.</span>
         <span>Made for better shopping.</span>
     </div>
 
