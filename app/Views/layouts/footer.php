@@ -110,8 +110,8 @@ $ajFooterGroups = [
 
         <div class="aj-footer-column">
             <h4>Contact</h4>
-            <p class="aj-contact-item"><i class="bi bi-telephone"></i> +91 00000 00000</p>
-            <p class="aj-contact-item"><i class="bi bi-envelope"></i> support@ajobmart.com</p>
+            <p class="aj-contact-item"><i class="bi bi-telephone"></i> +91 8479911370</p>
+            <p class="aj-contact-item"><i class="bi bi-envelope"></i> info@ajobmart.com</p>
             <p class="aj-contact-item"><i class="bi bi-geo-alt"></i> India</p>
         </div>
 
