@@ -34,7 +34,7 @@
                 Home
             </a>
 
-            <a href="#">
+            <a href="<?= site_url('categories') ?>">
                 Categories
             </a>
 
