@@ -315,7 +315,7 @@ if ($isCustomerLoggedIn) {
                         style="object-fit:contain;flex:0 0 34px;"
                     >
                     <span style="font-size:13px;color:#6b7280;">
-                        Operated by <strong style="color:#111827;">Stox Biniyog</strong>
+                        All Rights Reserved by <strong style="color:#111827;">Stox Biniyog</strong>
                     </span>
                 </div>
 

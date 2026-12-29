@@ -134,7 +134,7 @@ $ajFooterGroups = [
         <div class="aj-footer-operator">
             <img src="<?= base_url('public/assets/images/stox-logo.jpg') ?>" alt="Stox Biniyog logo">
             <span>
-                Operated by
+                
                 <a href="<?= site_url('pages/about-stox-biniyog') ?>"><strong>Stox Biniyog</strong></a>
             </span>
         </div>
