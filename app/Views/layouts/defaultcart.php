@@ -138,6 +138,8 @@ if ('serviceWorker' in navigator) {
 
     <link rel="stylesheet" href="<?= base_url('public/assets/css/header-background.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/assets/css/recentlyview.css') ?>">
+    <link rel="stylesheet"
+      href="<?= base_url('public/assets/css/aj-static-pages.css') ?>">
     <style>
         .aj-delivery-animation {
     display: flex;
