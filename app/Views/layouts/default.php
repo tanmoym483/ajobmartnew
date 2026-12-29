@@ -128,7 +128,8 @@ if ('serviceWorker' in navigator) {
     <link rel="stylesheet" href="<?= base_url('public/assets/css/topoffer.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/assets/css/logo.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/assets/css/logoicons.css') ?>">
-
+    <link rel="stylesheet"
+      href="<?= base_url('public/assets/css/aj-static-pages.css') ?>">
 
 
     <style>

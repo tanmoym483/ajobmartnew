@@ -258,3 +258,9 @@ $routes->group('wishlist', static function ($routes) {
     $routes->post('remove', 'Wishlist::remove');
     $routes->post('guest-products', 'Wishlist::guestProducts');
 });
+
+$routes->get('help-center', static function () {
+    return view('help_center');
+});
+
+$routes->get('pages/(:segment)', 'Pages::show/$1');

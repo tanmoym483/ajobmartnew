@@ -218,6 +218,24 @@ if ($isCustomerLoggedIn) {
 
                 </a>
 
+                                
+                <!-- HELP & INFORMATION (company, support and policy pages) -->
+                <a href="<?= site_url('help-center') ?>" class="aj-profile-option">
+
+                    <div class="aj-profile-option-icon">
+                        <i class="bi bi-info-circle"></i>
+                    </div>
+
+                    <div class="aj-profile-option-content">
+                        <strong>Help &amp; Information</strong>
+                        <span>Company, support and policies</span>
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+
 
                 <!-- <a href="#" class="aj-profile-option">
 
@@ -263,6 +281,7 @@ if ($isCustomerLoggedIn) {
                 </a>
 
             <?php endif; ?>
+
 
                 
                 <?php if ($isCustomerLoggedIn): ?>
