@@ -197,6 +197,8 @@ if ('serviceWorker' in navigator) {
     </div>
     <?= view('layouts/modals') ?>
 
+    <?= view('layouts/footer') ?>
+
 
 <?= view('layouts/mobile_bottom_nav', [
     'isCustomerLoggedIn' => $isCustomerLoggedIn,

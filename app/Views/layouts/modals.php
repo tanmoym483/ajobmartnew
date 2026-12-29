@@ -305,6 +305,20 @@ if ($isCustomerLoggedIn) {
 
                 <?php endif; ?>
 
+                <!-- OPERATED BY -->
+                <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:14px 0 6px;border-top:1px solid #e5e7eb;">
+                    <img
+                        src="<?= base_url('public/assets/images/stox-logo.jpg') ?>"
+                        alt="Stox Biniyog logo"
+                        width="34"
+                        height="34"
+                        style="object-fit:contain;flex:0 0 34px;"
+                    >
+                    <span style="font-size:13px;color:#6b7280;">
+                        Operated by <strong style="color:#111827;">Stox Biniyog</strong>
+                    </span>
+                </div>
+
             </div>
 
         </div>

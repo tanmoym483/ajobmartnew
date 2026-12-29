@@ -16,7 +16,7 @@ class Pages extends BaseController
         '83, Shib Bari, Arabinda Pally, Naihati, North Twenty Four Parganas, West Bengal - 743165, India';
 
     private string $email = 'stoxbiniyog@gmail.com';
-    private string $phone = '+91 8617298291';
+    private string $phone = '+91 8479911370';
     
     private string $gstin = '19AEWFS4531A1ZT';
     private string $pan = 'AEWFS4531A';
