@@ -965,12 +965,12 @@
                         }
                     ).done(function (response) {
 
-                        // if (!response.status) {
-                        //     ajShowError(
-                        //         response.message || 'Unable to send OTP.'
-                        //     );
-                        //     return;
-                        // }
+                        if (!response.status) {
+                            ajShowError(
+                                response.message || 'Unable to send OTP.'
+                            );
+                            return;
+                        }
 
                         $('#ajUnifiedOtpSection').slideDown();
 

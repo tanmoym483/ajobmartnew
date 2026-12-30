@@ -64,17 +64,17 @@ class SMSGatewayHub
             'dlttemplateid'=> $templateId,
         ];
 
-        $ch = curl_init($this->apiUrl);
+        $tmId = trim((string) env('SMSGATEWAYHUB_TELEMARKETER_ID'));
+            if ($tmId !== '') {
+                $params['telemarketerid'] = $tmId;
+            }
+
+        $ch = curl_init($this->apiUrl . '?' . http_build_query($params));
 
         curl_setopt_array($ch, [
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => http_build_query($params),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT        => 30,
-            CURLOPT_HTTPHEADER     => [
-                'Content-Type: application/x-www-form-urlencoded'
-            ],
         ]);
 
         $response = curl_exec($ch);
