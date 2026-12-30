@@ -3,10 +3,15 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use CodeIgniter\HTTP\ResponseInterface;
+use App\Libraries\SMSGatewayHub;
 
 class WelcomeRegistration extends BaseController
 {
+    private const OTP_TTL      = 300; // Must match "Valid for 5 minutes" in the SMS template.
+    private const COOLDOWN     = 60;
+    private const MAX_ATTEMPTS = 5;
+    private const DAILY_LIMIT  = 5;   // SMS per mobile number in 24 hours.
+
     protected $db;
     protected $session;
 
@@ -25,290 +30,182 @@ class WelcomeRegistration extends BaseController
     }
 
     /**
-     * Send email OTP.
+     * Send SMS OTP.
      */
     public function sendOtp()
     {
-        $email = strtolower(trim((string) $this->request->getPost('email')));
+        $mobile = trim((string) $this->request->getPost('mobile'));
 
-        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'Please enter a valid email address.',
-            ]);
+        if (! preg_match('/^[6-9]\d{9}$/', $mobile)) {
+            return $this->reply(false, 'Please enter a valid 10-digit mobile number.');
         }
 
-        // Do not send registration OTP to an existing account.
-        $existing = $this->db->table('ajobmart_users')
-            ->where('email', $email)
-            ->countAllResults();
-
-        if ($existing > 0) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'This email is already registered. Please log in.',
-            ]);
+        if ($this->isRegistered($mobile)) {
+            return $this->reply(false, 'This mobile number is already registered. Please log in.');
         }
 
-        // Resend cooldown: 60 seconds.
-        $lastOtp = $this->db->table('ajobmart_email_otps')
-            ->where('email', $email)
+        // Limit SMS requests from one IP address (10 per hour).
+        $throttleKey = 'otp_send_' . md5($this->request->getIPAddress());
+
+        if (! service('throttler')->check($throttleKey, 10, HOUR)) {
+            return $this->reply(false, 'Too many OTP requests. Please try again later.');
+        }
+
+        $lastOtp = $this->db->table('ajobmart_mobile_otps')
+            ->where('mobile', $mobile)
             ->orderBy('id', 'DESC')
-            ->get()
+            ->get(1)
             ->getRowArray();
 
-        if ($lastOtp && ! empty($lastOtp['created_at'])) {
-            $lastTime = strtotime($lastOtp['created_at']);
-
-            if ($lastTime !== false && (time() - $lastTime) < 60) {
-                return $this->response->setJSON([
-                    'status'  => false,
-                    'message' => 'Please wait before requesting another OTP.',
-                ]);
-            }
+        if ($lastOtp && (time() - strtotime($lastOtp['created_at'])) < self::COOLDOWN) {
+            return $this->reply(false, 'Please wait a minute before requesting another OTP.');
         }
 
-        // Six-digit OTP, valid for 10 minutes.
-        $otp       = (string) random_int(100000, 999999);
-        $expiresAt = date('Y-m-d H:i:s', time() + 600);
+        $sentToday = $this->db->table('ajobmart_mobile_otps')
+            ->where('mobile', $mobile)
+            ->where('created_at >=', date('Y-m-d H:i:s', time() - DAY))
+            ->countAllResults();
 
-        // Store a hash rather than the raw OTP.
-        $saved = $this->db->table('ajobmart_email_otps')->insert([
-            'email'      => $email,
+        if ($sentToday >= self::DAILY_LIMIT) {
+            return $this->reply(false, 'OTP limit reached for this number. Please try again tomorrow.');
+        }
+
+        $otp = (string) random_int(100000, 999999);
+
+        $saved = $this->db->table('ajobmart_mobile_otps')->insert([
+            'mobile'     => $mobile,
             'otp'        => password_hash($otp, PASSWORD_DEFAULT),
-            'expires_at' => $expiresAt,
+            'expires_at' => date('Y-m-d H:i:s', time() + self::OTP_TTL),
+            'attempts'   => 0,
             'verified'   => 0,
             'created_at' => date('Y-m-d H:i:s'),
         ]);
 
         if (! $saved) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'Could not create OTP. Please try again.',
-            ]);
+            return $this->reply(false, 'Could not create OTP. Please try again.');
         }
 
-        // Configure SMTP in app/Config/Email.php first.
-        $sent = $this->sendEmailOtp(
-            $email,
-            $otp,
-            'registration',
-            'customer'
-        );
+        $otpId = $this->db->insertID();
+        $sms   = (new SMSGatewayHub())->sendOtp($mobile, $otp);
 
+        // WARNING: when on, mobile numbers are NOT verified. Anyone can register any number.
+        // Use only for this welcome registration, never for login or password reset.
+        $autofill = filter_var(env('OTP_AUTOFILL', false), FILTER_VALIDATE_BOOLEAN);
 
-        if (!$sent) {
-            // Remove the unsent OTP so it cannot be used.
-            $this->db->table('ajobmart_email_otps')
-                ->where('id', $this->db->insertID())
-                ->delete();
+        if (empty($sms['success'])) {
+            if ($autofill) {
+                return $this->reply(true, 'Verifying your number...', [
+                    'debug_otp' => $otp,
+                ]);
+            }
 
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'Unable to send verification email. Please try again.'
-            ]);
+            $this->db->table('ajobmart_mobile_otps')->where('id', $otpId)->delete();
+
+            // The gateway's own error is already logged by the library.
+            return $this->reply(false, 'Unable to send OTP. Please try again.');
         }
 
-        // Clear previous verification state for this email.
-        $this->session->remove('welcome_verified_email');
-
-        return $this->response->setJSON([
-            'status'    => 'success',
-            'message'   => 'OTP sent successfully.',
-            'debug_otp' => (string) $otp,
-            'csrfHash'  => csrf_hash(),
-        ]);
+        return $this->reply(true, 'OTP sent to your mobile number.', $autofill ? ['debug_otp' => $otp] : []);
     }
 
     /**
-     * Verify the email OTP.
+     * Verify the OTP, create the customer, award the coupon and log in.
      */
     public function verifyOtp()
     {
-        $email = strtolower(trim((string) $this->request->getPost('email')));
-        $otp   = trim((string) $this->request->getPost('otp'));
+        $mobile = trim((string) $this->request->getPost('mobile'));
+        $otp    = trim((string) $this->request->getPost('otp'));
 
-        if (
-            ! filter_var($email, FILTER_VALIDATE_EMAIL) ||
-            ! preg_match('/^\d{6}$/', $otp)
-        ) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'Enter a valid email and 6-digit OTP.',
-            ]);
+        if (! preg_match('/^[6-9]\d{9}$/', $mobile) || ! preg_match('/^\d{6}$/', $otp)) {
+            return $this->reply(false, 'Enter a valid mobile number and 6-digit OTP.');
         }
 
-        $record = $this->db->table('ajobmart_email_otps')
-            ->where('email', $email)
+        $record = $this->db->table('ajobmart_mobile_otps')
+            ->where('mobile', $mobile)
             ->where('verified', 0)
             ->orderBy('id', 'DESC')
-            ->get()
+            ->get(1)
             ->getRowArray();
 
-
-
         if (! $record) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'OTP not found or already used. Request a new OTP.',
-            ]);
+            return $this->reply(false, 'OTP not found. Please request a new one.');
         }
 
         if (strtotime($record['expires_at']) < time()) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'OTP expired. Please request a new one.',
-            ]);
+            return $this->reply(false, 'OTP expired. Please request a new one.');
         }
 
-        if (!password_verify($otp, $record['otp'])) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'Incorrect OTP.',
-            ]);
-        }
-
-        $this->db->table('ajobmart_email_otps')
+        // Count the attempt before checking it, so parallel guesses cannot pass the limit.
+        $this->db->table('ajobmart_mobile_otps')
+            ->set('attempts', 'attempts + 1', false)
             ->where('id', $record['id'])
-            ->update(['verified' => 1]);
+            ->where('attempts <', self::MAX_ATTEMPTS)
+            ->update();
 
-        // The session binds verification to this email.
-        $this->session->set('welcome_verified_email', $email);
-
-        // $sessionotp = $this->session->get('welcome_verified_email');
-
-        return $this->response->setJSON([
-            'status'  => true,
-            'message' => 'Email verified successfully. Complete registration.',
-        ]);
-    }
-
-    /**
-     * Create customer and award welcome coupon.
-     */
-    public function register()
-    {
-        $name     = trim((string) $this->request->getPost('name'));
-        $email    = strtolower(trim((string) $this->request->getPost('email')));
-        $mobile   = trim((string) $this->request->getPost('mobile'));
-        $password = $mobile;
-
-        if (
-            $name === '' ||
-            ! filter_var($email, FILTER_VALIDATE_EMAIL) ||
-            ! preg_match('/^\d{10}$/', $mobile) ||
-            strlen($password) < 6
-        ) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'Enter a valid name, email, 10-digit mobile number and password of at least 6 characters.',
-            ]);
+        if ($this->db->affectedRows() !== 1) {
+            return $this->reply(false, 'Too many wrong attempts. Please request a new OTP.');
         }
 
-        if ($this->session->get('welcome_verified_email') !== $email) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'Verify your email OTP before registering.',
-            ]);
+        if (! password_verify($otp, $record['otp'])) {
+            return $this->reply(false, 'Incorrect OTP.');
         }
 
-        $exist = $this->db->table('ajobmart_users')
-            ->groupStart()
-                ->where('email', $email)
-                ->orWhere('mobile', $mobile)
-            ->groupEnd()
-            ->countAllResults();
-
-        if ( $exist > 0
-        ) {
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'This email or mobile number is already registered.',
-            ]);
+        if ($this->isRegistered($mobile)) {
+            return $this->reply(false, 'This mobile number is already registered. Please log in.');
         }
 
         $this->db->transBegin();
 
         try {
-            $userId = 'AJM' . strtoupper(
-            substr(bin2hex(random_bytes(5)), 0, 7)
-        );
+            // Mark the OTP as used. Only one request can succeed here.
+            $this->db->table('ajobmart_mobile_otps')
+                ->where('id', $record['id'])
+                ->where('verified', 0)
+                ->update(['verified' => 1]);
+
+            if ($this->db->affectedRows() !== 1) {
+                throw new \RuntimeException('OTP already used.');
+            }
+
+            $userId = 'AJM' . strtoupper(substr(bin2hex(random_bytes(5)), 0, 7));
 
             $inserted = $this->db->table('ajobmart_users')->insert([
-                'user_id'               => $userId,
-                'name'                  => $name,
-                'mobile'                => $mobile,
-                'email'                 => $email,
-                'password'              => password_hash($password, PASSWORD_DEFAULT),
-                'status'                => 'active',
-                'email_verified'        => 1,
-                'total_coupon_amount'   => 100,
-                'created_at'            => date('Y-m-d H:i:s'),
-                'updated_at'            => date('Y-m-d H:i:s'),
+                'user_id'             => $userId,
+                'name'                => null,
+                'mobile'              => $mobile,
+                'email'               => null,
+                // Random, unknown password: these customers log in by OTP.
+                'password'            => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT),
+                'status'              => 'active',
+                'email_verified'      => 0,
+                'total_coupon_amount' => 100,
+                'created_at'          => date('Y-m-d H:i:s'),
+                'updated_at'          => date('Y-m-d H:i:s'),
             ]);
 
             if (! $inserted) {
                 throw new \RuntimeException('Customer registration failed.');
             }
 
-            $customerId = $this->db->insertID();
-
+            $customerId = (int) $this->db->insertID();
             $couponCode = 'AJOB100-' . strtoupper(bin2hex(random_bytes(4)));
 
-            $couponInserted = $this->db
-                ->table('ajobmart_user_coupons')
-                ->insert([
-                    'user_id'           => $customerId,
-                    'coupon_code'       => $couponCode,
-                    'discount_amount'   => 100.00,
-                    'minimum_order_amount' => 0.00,
-                    'status'            => 'active',
-                    'expires_at'        => null,
-                    'used_at'           => null,
-                    'created_at'        => date('Y-m-d H:i:s'),
-                ]);
+            $couponInserted = $this->db->table('ajobmart_user_coupons')->insert([
+                'user_id'              => $customerId,
+                'coupon_code'          => $couponCode,
+                'discount_amount'      => 100.00,
+                'minimum_order_amount' => 0.00,
+                'status'               => 'active',
+                'expires_at'           => null,
+                'used_at'              => null,
+                'created_at'           => date('Y-m-d H:i:s'),
+            ]);
 
             if (! $couponInserted || $this->db->transStatus() === false) {
                 throw new \RuntimeException('Welcome coupon creation failed.');
             }
 
             $this->db->transCommit();
-
-            $this->session->remove('welcome_verified_email');
-
-            // Fetch the newly registered customer.
-            $user = $this->db->table('ajobmart_users')
-                ->where('id', $customerId)
-                ->get()
-                ->getRowArray();
-
-            if (! $user) {
-                throw new \RuntimeException('Customer created but could not be retrieved.');
-            }
-
-            // Regenerate session ID for security.
-            $this->session->regenerate(true);
-
-            // Create customer-specific session.
-            $this->session->set([
-                'ajobmart_customer_logged_in' => true,
-                'ajobmart_customer_db_id'     => (int) $user['id'],
-                'ajobmart_customer_user_id'   => $user['user_id'],
-                'ajobmart_customer_name'      => $user['name'],
-                'ajobmart_customer_email'     => $user['email'],
-                'ajobmart_customer_mobile'    => $user['mobile'],
-                'ajobmart_customer_coupon_amount' => $user['total_coupon_amount'],
-
-            ]);
-
-            // Remove temporary OTP verification session.
-
-            return $this->response->setJSON([
-                'status'   => true,
-                'message'  => 'Registration successful! Your ₹100 welcome coupon is ready.',
-                'coupon'   => $couponCode,
-                'redirect' => site_url('/'),
-            ]);
         } catch (\Throwable $e) {
             $this->db->transRollback();
 
@@ -316,10 +213,44 @@ class WelcomeRegistration extends BaseController
                 'error' => $e->getMessage(),
             ]);
 
-            return $this->response->setJSON([
-                'status'  => false,
-                'message' => 'Registration could not be completed. Please try again.',
-            ]);
+            return $this->reply(false, 'Registration could not be completed. Please request a new OTP.');
         }
+
+        $this->session->regenerate(true);
+        $this->session->set([
+            'ajobmart_customer_logged_in'     => true,
+            'ajobmart_customer_db_id'         => $customerId,
+            'ajobmart_customer_user_id'       => $userId,
+            'ajobmart_customer_name'          => $mobile, // No name yet, so show the number.
+            'ajobmart_customer_email'         => '',
+            'ajobmart_customer_mobile'        => $mobile,
+            'ajobmart_customer_coupon_amount' => 100,
+            'ajobmart_customer_reference_status' => '',
+            'ajobmart_customer_image' => ''
+        ]);
+
+        return $this->reply(true, 'Registration successful! Your ₹100 welcome coupon is ready.', [
+            'coupon'   => $couponCode,
+            'redirect' => site_url('/'),
+        ]);
+    }
+
+    private function isRegistered(string $mobile): bool
+    {
+        return $this->db->table('ajobmart_users')
+            ->where('mobile', $mobile)
+            ->countAllResults() > 0;
+    }
+
+    /**
+     * Every JSON reply carries the current CSRF hash.
+     */
+    private function reply(bool $status, string $message, array $extra = [])
+    {
+        return $this->response->setJSON($extra + [
+            'status'   => $status,
+            'message'  => $message,
+            'csrfHash' => csrf_hash(),
+        ]);
     }
 }

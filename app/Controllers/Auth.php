@@ -1534,69 +1534,9 @@ private function verifyAuthOtp(
  */
 private function sendMobileOtp(string $mobile, string $otp): bool
 {
-    $apiKey = (string) env('SMSGATEWAYHUB_API_KEY');
-    $senderId = (string) env('SMSGATEWAYHUB_SENDER_ID');
-    $entityId = (string) env('SMSGATEWAYHUB_ENTITY_ID');
-    $templateId = (string) env('SMSGATEWAYHUB_TEMPLATE_ID');
+    $result = (new \App\Libraries\SMSGatewayHub())->sendOtp($mobile, $otp);
 
-    if (!$apiKey || !$senderId || !$entityId || !$templateId) {
-        log_message('error', 'SMSGatewayHub configuration is incomplete.');
-        return false;
-    }
-
-    $number = preg_replace('/\D+/', '', $mobile);
-
-    if (strlen($number) === 10) {
-        $number = '91' . $number;
-    }
-
-    // Replace this text with the exact approved DLT template.
-    $message = 'Your Ajobmart OTP is ' . $otp .
-        '. Valid for 5 minutes. Do not share it.';
-
-    $params = [
-        'APIKey' => $apiKey,
-        'senderid' => $senderId,
-        'channel' => env('SMSGATEWAYHUB_CHANNEL', '2'),
-        'DCS' => '0',
-        'flashsms' => '0',
-        'number' => $number,
-        'text' => $message,
-        'route' => env('SMSGATEWAYHUB_ROUTE', '1'),
-        'EntityId' => $entityId,
-        'dlttemplateid' => $templateId
-    ];
-
-    $url = 'https://www.smsgatewayhub.com/api/mt/SendSMS?' .
-        http_build_query($params);
-
-    $ch = curl_init($url);
-
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT => 20,
-        CURLOPT_SSL_VERIFYPEER => true,
-        CURLOPT_SSL_VERIFYHOST => 2
-    ]);
-
-    $response = curl_exec($ch);
-    $curlError = curl_error($ch);
-    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-    curl_close($ch);
-
-    if ($response === false || $curlError || $httpCode < 200 || $httpCode >= 300) {
-        log_message('error', 'SMSGatewayHub delivery request failed. HTTP: ' . $httpCode);
-        return false;
-    }
-
-    // Provider responses vary by account/API configuration.
-    // Inspect the response format against your SMSGatewayHub account
-    // before treating every HTTP 200 as a successful SMS delivery.
-    log_message('info', 'SMSGatewayHub returned HTTP ' . $httpCode);
-
-    return true;
+    return $result['success'] === true;
 }
 
 

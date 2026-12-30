@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Ajobmart Welcome Offer</title>
     <link
             href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
             rel="stylesheet"
@@ -1493,7 +1492,7 @@
 
         <p class="splash-footer">
             <i class="bi bi-shield-check"></i>
-            Register and verify your email to receive the offer.
+            Register and verify your mobile number to receive the offer.
         </p>
 
         <button type="button" id="skipSplashBtn" class="skip-splash">
@@ -1600,22 +1599,9 @@
 <form id="welcomeRegistrationForm" method="post" novalidate>
     <?= csrf_field() ?>
 
-    <!-- Registration details: shown before OTP is sent -->
+    <!-- Mobile number: shown before the OTP is sent -->
     <div id="welcomeDetailsSection">
-        <h5 class="section-heading">1. Your details</h5>
-
-        <div class="mb-3">
-            <label for="name" class="form-label">Full name *</label>
-            <input
-                type="text"
-                id="name"
-                name="name"
-                class="form-control"
-                placeholder="Enter your full name"
-                autocomplete="name"
-                required
-            >
-        </div>
+        <h5 class="section-heading">Enter your mobile number</h5>
 
         <div class="mb-3">
             <label for="mobile" class="form-label">Mobile number *</label>
@@ -1627,48 +1613,34 @@
                 placeholder="10-digit mobile number"
                 inputmode="numeric"
                 maxlength="10"
-                pattern="[0-9]{10}"
                 autocomplete="tel-national"
+                value="<?= ENVIRONMENT === 'development' ? esc(env('TEST_MOBILE', ''), 'attr') : '' ?>"
                 required
             >
+            <div id="otpSendStatus" class="otp-status" role="status" aria-live="polite"></div>
         </div>
 
-        <h5 class="section-heading">2. Verify your email</h5>
-
-        <div class="mb-3">
-            <label for="email" class="form-label">Email address *</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                class="form-control"
-                placeholder="Enter your email address"
-                autocomplete="email"
-                required
-            >
-
-            <div id="otpSendStatus" class="otp-status mt-2"></div>
-            <small class="text-white-50">
-                An OTP will be sent automatically when you leave this field.
-            </small>
-        </div>
+        <button type="submit" id="sendOtpBtn"
+                class="btn btn-warning w-100 welcome-submit-btn">
+            Send OTP
+        </button>
     </div>
 
     <!-- Only the OTP section is shown after OTP is sent -->
     <div id="otpSection" hidden>
         <div class="text-center mb-3">
             <i
-                class="bi bi-envelope-check"
+                class="bi bi-phone"
                 style="font-size:42px;color:#ffdf59"
             ></i>
 
-            <h5 class="section-heading mt-2">Verify your email</h5>
+            <h5 class="section-heading mt-2">Verify your mobile number</h5>
 
             <p class="text-white mb-1">
-                Enter the 6-digit OTP sent to your email.
+                Enter the 6-digit OTP sent by SMS.
             </p>
 
-            <p id="otpEmailDisplay" class="small text-white-50"></p>
+            <p id="otpMobileDisplay" class="small text-white-50"></p>
         </div>
 
         <!-- Combined value sent to your existing backend -->
@@ -1696,9 +1668,13 @@
              aria-live="polite"></div>
 
         <div class="text-center mt-3">
-            <button type="button" id="changeEmailBtn"
+            <button type="button" id="resendOtpBtn"
+                    class="btn btn-warning btn-sm me-2" disabled>
+                Resend OTP
+            </button>
+            <button type="button" id="changeMobileBtn"
                     class="btn btn-outline-light btn-sm">
-                Change email
+                Change number
             </button>
         </div>
     </div>
@@ -1712,7 +1688,6 @@
 </div>
 
 
-<?= $this->section('scripts') ?>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -1830,546 +1805,261 @@ $(function () {
     const $form = $('#welcomeRegistrationForm');
     const $details = $('#welcomeDetailsSection');
     const $otpSection = $('#otpSection');
-    const $email = $('#email');
+    const $mobile = $('#mobile');
     const $hiddenOtp = $('#otp');
     const $otpBoxes = $('.otp-digit');
+    const $sendBtn = $('#sendOtpBtn');
+    const $resendBtn = $('#resendOtpBtn');
 
     const sendOtpUrl = <?= json_encode(site_url('welcome-registration/send-otp')) ?>;
     const verifyOtpUrl = <?= json_encode(site_url('welcome-registration/verify-otp')) ?>;
-    const registerUrl = <?= json_encode(site_url('welcome-registration/register')) ?>;
     const homeUrl = <?= json_encode(site_url('/')) ?>;
-
-    let sendingOtp = false;
-    let verifyingOtp = false;
-    let registrationInProgress = false;
-    let otpSent = false;
-    let verifiedEmail = '';
-    let lastRequestedEmail = '';
-
-    // Keep this synchronized with your existing CSRF configuration.
     const csrfName = <?= json_encode(csrf_token()) ?>;
 
-    function getCsrfData() {
-        const data = {};
-        const $csrf = $form.find('input[name="' + csrfName + '"]');
+    let sending = false;
+    let verifying = false;
+    let registered = false;
+    let sentMobile = '';
+    let resendTimer = null;
+    let smsListener = null;
 
-        if ($csrf.length) {
-            data[csrfName] = $csrf.val();
-        }
+    function stopListening() {
+        if (smsListener) smsListener.abort();
+        smsListener = null;
+    }
 
+    // Reads the code from the SMS (Chrome on Android, HTTPS only).
+    function listenForOtp() {
+        stopListening();
+        if (!('OTPCredential' in window)) return;
+
+        smsListener = new AbortController();
+
+        navigator.credentials
+            .get({ otp: { transport: ['sms'] }, signal: smsListener.signal })
+            .then(function (credential) {
+                if (!credential || verifying || registered) return;
+                $otpBoxes.val('').removeClass('filled');
+                fillFrom(0, credential.code); // Fills the boxes and verifies.
+            })
+            .catch(function () {
+                // Declined or cancelled: the customer can still type the code.
+            });
+    }
+
+    function postData(data) {
+        data[csrfName] = $form.find('input[name="' + csrfName + '"]').val();
         return data;
     }
 
     function updateCsrf(response) {
-        if (!response || !response.csrfHash) {
-            return;
+        if (response && response.csrfHash) {
+            $form.find('input[name="' + csrfName + '"]').val(response.csrfHash);
         }
-
-        $form.find('input[name="' + csrfName + '"]')
-            .val(response.csrfHash);
     }
 
     function showMessage(selector, message, className) {
         $(selector)
-            .removeClass('text-danger text-success text-muted text-warning')
-            .addClass(className || 'text-muted')
+            .removeClass('text-danger text-success text-warning text-white')
+            .addClass(className || 'text-white')
             .text(message || '');
     }
 
-    function handleAjaxError(xhr, selector) {
-        const response = xhr.responseJSON || {};
-
-        updateCsrf(response);
-
-        showMessage(
-            selector,
-            response.message ||
-                'Something went wrong. Please try again.',
-            'text-danger'
-        );
-    }
-
-    function resetOtpBoxes(disabled = false) {
-        $otpBoxes.each(function () {
-            $(this)
-                .val('')
-                .removeClass('filled')
-                .prop('disabled', disabled);
-        });
-
+    function resetOtpBoxes(disabled) {
+        $otpBoxes.val('').removeClass('filled').prop('disabled', disabled);
         $hiddenOtp.val('');
     }
 
-    function focusFirstOtpBox() {
-        if (!registrationInProgress && !verifyingOtp) {
-            $otpBoxes.first().trigger('focus');
-        }
-    }
+    function startResendTimer() {
+        let left = 60;
+        clearInterval(resendTimer);
+        $resendBtn.prop('disabled', true).text('Resend in ' + left + 's');
 
-    // Send OTP automatically when the email field loses focus.
-    function sendOtpAutomatically() {
-        if (sendingOtp || otpSent || registrationInProgress) {
-            return;
-        }
-
-        const name = $.trim($('#name').val());
-        const mobile = $.trim($('#mobile').val());
-        const email = $.trim($email.val()).toLowerCase();
-
-        if (!name) {
-            showMessage(
-                '#otpSendStatus',
-                'Please enter your full name first.',
-                'text-danger'
-            );
-            $('#name').trigger('focus');
-            return;
-        }
-
-        if (!/^[0-9]{10}$/.test(mobile)) {
-            showMessage(
-                '#otpSendStatus',
-                'Please enter a valid 10-digit mobile number.',
-                'text-danger'
-            );
-            $('#mobile').trigger('focus');
-            return;
-        }
-
-        if (!email || !$email[0].checkValidity()) {
-            showMessage(
-                '#otpSendStatus',
-                'Please enter a valid email address.',
-                'text-danger'
-            );
-            return;
-        }
-
-        if (email === lastRequestedEmail && !otpSent) {
-            return;
-        }
-
-        sendingOtp = true;
-        lastRequestedEmail = email;
-
-        showMessage(
-            '#otpSendStatus',
-            'Sending OTP to your email...',
-            'text-muted'
-        );
-
-        $.ajax({
-            url: sendOtpUrl,
-            type: 'POST',
-            dataType: 'json',
-            data: Object.assign({
-                name: name,
-                mobile: mobile,
-                email: email
-            }, getCsrfData())
-        })
-        
-.done(function (response) {
-    updateCsrf(response);
-
-    if (
-        response.status !== true &&
-        response.status !== 'success'
-    ) {
-        lastRequestedEmail = '';
-
-        showMessage(
-            '#otpSendStatus',
-            response.message || 'Unable to send OTP.',
-            'text-danger'
-        );
-        return;
-    }
-
-    otpSent = true;
-    verifiedEmail = '';
-    $('#otpEmailDisplay').text(email);
-
-    // Show only the OTP section.
-    $details.hide();
-    $otpSection.prop('hidden', false);
-
-    // Clear old OTP values first.
-    resetOtpBoxes(false);
-
-    // Autofill OTP received from the controller.
-    // This is intended for development/testing only.
-    if (response.debug_otp) {
-        const otp = String(response.debug_otp)
-            .replace(/\D/g, '')
-            .slice(0, 6);
-
-        if (/^[0-9]{6}$/.test(otp)) {
-            $otpBoxes.each(function (index) {
-                $(this)
-                    .val(otp[index])
-                    .toggleClass('filled', true);
-            });
-
-            updateCombinedOtp();
-        }
-    }
-
-    showMessage(
-        '#otpVerifyStatus',
-        response.debug_otp
-            ? 'OTP autofilled. Verifying your email...'
-            : response.message || 'OTP sent. Enter the 6-digit code.',
-        'text-muted'
-    );
-
-    // Focus the first box only if it is still empty.
-    setTimeout(function () {
-        if (!$hiddenOtp.val()) {
-            focusFirstOtpBox();
-        }
-    }, 100);
-})
-
-        .fail(function (xhr) {
-            lastRequestedEmail = '';
-            handleAjaxError(xhr, '#otpSendStatus');
-        })
-        .always(function () {
-            sendingOtp = false;
-        });
-    }
-
-    let emailOtpTimer = null;
-
-    // Automatically send OTP after email input stops changing.
-    $email.on('input', function () {
-        const currentEmail = $.trim($(this).val()).toLowerCase();
-
-        clearTimeout(emailOtpTimer);
-
-        // Reset OTP if email changes.
-        if (otpSent && currentEmail !== lastRequestedEmail) {
-            otpSent = false;
-            verifiedEmail = '';
-
-            resetOtpBoxes(true);
-            $otpSection.prop('hidden', true);
-            $details.show();
-
-            showMessage('#otpVerifyStatus', '', '');
-            showMessage('#otpSendStatus', '', '');
-        }
-
-        // Wait until user finishes typing.
-        emailOtpTimer = setTimeout(function () {
-
-            if (
-                !currentEmail ||
-                !$email[0].checkValidity() ||
-                sendingOtp ||
-                otpSent ||
-                registrationInProgress ||
-                currentEmail === lastRequestedEmail
-            ) {
-                return;
-            }
-
-            sendOtpAutomatically();
-
-        }, 800);
-    });
-
-    $email.on('keydown', function (event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            sendOtpAutomatically();
-        }
-    });
-
-    // If the email changes, the user must request a new OTP.
-    $email.on('input', function () {
-        const currentEmail = $.trim($(this).val()).toLowerCase();
-
-        if (otpSent && currentEmail !== lastRequestedEmail) {
-            otpSent = false;
-            verifiedEmail = '';
-            lastRequestedEmail = '';
-
-            resetOtpBoxes(true);
-            $otpSection.prop('hidden', true);
-            $details.show();
-        }
-    });
-
-    // Six-box input: typing, backspace, arrows and paste.
-    $otpBoxes.each(function (index) {
-        const $box = $(this);
-
-        
-$box.on('input', function () {
-    if (verifyingOtp || registrationInProgress) {
-        return;
-    }
-
-    const raw = String($(this).val()).replace(/\D/g, '');
-
-    // Browser autofill or insertion of the entire OTP.
-    if (raw.length > 1) {
-        const startIndex = index;
-        const digits = raw.slice(0, 6 - startIndex);
-
-        digits.split('').forEach(function (digit, offset) {
-            const target = $otpBoxes.eq(startIndex + offset);
-
-            target.val(digit).addClass('filled');
-        });
-
-        const nextIndex = Math.min(
-            startIndex + digits.length,
-            $otpBoxes.length - 1
-        );
-
-        $otpBoxes.eq(nextIndex).trigger('focus');
-        updateCombinedOtp();
-        return;
-    }
-
-    // Normal one-digit input.
-    $(this).val(raw.slice(0, 1));
-    $(this).toggleClass('filled', !!$(this).val());
-
-    if ($(this).val() && index < $otpBoxes.length - 1) {
-        $otpBoxes.eq(index + 1).trigger('focus');
-    }
-
-    updateCombinedOtp();
-});
-
-
-        $box.on('keydown', function (event) {
-            if (
-                event.key === 'Backspace' &&
-                !$(this).val() &&
-                index > 0
-            ) {
-                $otpBoxes.eq(index - 1).trigger('focus');
-            }
-
-            if (event.key === 'ArrowLeft' && index > 0) {
-                event.preventDefault();
-                $otpBoxes.eq(index - 1).trigger('focus');
-            }
-
-            if (
-                event.key === 'ArrowRight' &&
-                index < $otpBoxes.length - 1
-            ) {
-                event.preventDefault();
-                $otpBoxes.eq(index + 1).trigger('focus');
-            }
-
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                updateCombinedOtp();
-            }
-        });
-
-        $box.on('paste', function (event) {
-            event.preventDefault();
-
-            if (verifyingOtp || registrationInProgress) {
-                return;
-            }
-
-            const clipboard = event.originalEvent.clipboardData;
-            const pasted = clipboard
-                ? clipboard.getData('text')
-                : '';
-
-            const digits = pasted.replace(/\D/g, '').slice(0, 6);
-
-            $otpBoxes.val('').removeClass('filled');
-
-            digits.split('').forEach(function (digit, i) {
-                $otpBoxes.eq(i)
-                    .val(digit)
-                    .toggleClass('filled', !!digit);
-            });
-
-            if (digits.length < 6) {
-                $otpBoxes.eq(digits.length).trigger('focus');
+        resendTimer = setInterval(function () {
+            left--;
+            if (left <= 0) {
+                clearInterval(resendTimer);
+                $resendBtn.prop('disabled', false).text('Resend OTP');
             } else {
-                $otpBoxes.last().trigger('focus');
+                $resendBtn.text('Resend in ' + left + 's');
             }
-
-            updateCombinedOtp();
-        });
-    });
-
-    function updateCombinedOtp() {
-        const otp = $otpBoxes.map(function () {
-            return $(this).val();
-        }).get().join('');
-
-        $hiddenOtp.val(otp);
-
-        if (otp.length === 6 && /^[0-9]{6}$/.test(otp)) {
-            verifyOtpAndRegister(otp);
-        }
+        }, 1000);
     }
 
-    // Verify OTP, then automatically register the customer.
-    function verifyOtpAndRegister(otp) {
-        if (
-            verifyingOtp ||
-            registrationInProgress ||
-            !otpSent ||
-            !/^[0-9]{6}$/.test(otp)
-        ) {
+    function sendOtp(statusSelector) {
+        const mobile = $.trim($mobile.val());
+
+        if (sending || verifying || registered) return;
+
+        if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+            showMessage(statusSelector, 'Please enter a valid 10-digit mobile number.', 'text-warning');
+            $mobile.trigger('focus');
             return;
         }
 
-        const email = $.trim($email.val()).toLowerCase();
-        const name = $.trim($('#name').val());
-        const mobile = $.trim($('#mobile').val());
+        sending = true;
+        $sendBtn.prop('disabled', true);
+        $resendBtn.prop('disabled', true);
+        showMessage(statusSelector, 'Sending OTP...');
 
-        if (
-            !name ||
-            !/^[0-9]{10}$/.test(mobile) ||
-            !email ||
-            email !== lastRequestedEmail
-        ) {
-            showMessage(
-                '#otpVerifyStatus',
-                'Please check your registration details.',
-                'text-danger'
-            );
-            return;
-        }
+        $.ajax({ url: sendOtpUrl, type: 'POST', dataType: 'json', data: postData({ mobile: mobile }) })
+            .done(function (response) {
+                updateCsrf(response);
 
-        verifyingOtp = true;
-        $otpBoxes.prop('disabled', true);
-
-        showMessage(
-            '#otpVerifyStatus',
-            'Verifying OTP...',
-            'text-muted'
-        );
-
-        $.ajax({
-            url: verifyOtpUrl,
-            type: 'POST',
-            dataType: 'json',
-            data: Object.assign({
-                email: email,
-                otp: otp
-            }, getCsrfData())
-        })
-        .done(function (response) {
-            updateCsrf(response);
-
-            if (!response.status) {
-                showMessage(
-                    '#otpVerifyStatus',
-                    response.message || 'Invalid or expired OTP.',
-                    'text-danger'
-                );
-
-                resetOtpBoxes(false);
-                focusFirstOtpBox();
-                return;
-            }
-
-            verifiedEmail = email;
-
-            showMessage(
-                '#otpVerifyStatus',
-                'Email verified! Creating your account...',
-                'text-success'
-            );
-
-            registrationInProgress = true;
-
-            $.ajax({
-                url: registerUrl,
-                type: 'POST',
-                dataType: 'json',
-                data: Object.assign({
-                    name: name,
-                    mobile: mobile,
-                    email: email,
-                    otp: otp
-                }, getCsrfData())
-            })
-            .done(function (result) {
-                updateCsrf(result);
-
-                if (!result.status) {
-                    registrationInProgress = false;
-
-                    showMessage(
-                        '#otpVerifyStatus',
-                        result.message || 'Registration failed.',
-                        'text-danger'
-                    );
-
-                    resetOtpBoxes(false);
-                    focusFirstOtpBox();
+                if (!response.status) {
+                    showMessage(statusSelector, response.message, 'text-warning');
+                    if (sentMobile) $resendBtn.prop('disabled', false);
                     return;
                 }
 
-                // Run your existing WIN BLAST success function.
+                sentMobile = mobile;
+                $('#otpMobileDisplay').text('+91 ' + mobile);
+                $details.hide();
+                $otpSection.prop('hidden', false);
+                resetOtpBoxes(false);
+                showMessage('#otpVerifyStatus', response.message);
+                startResendTimer();
+
+                if (response.debug_otp) {
+                    fillFrom(0, String(response.debug_otp)); // Only when OTP_AUTOFILL is on.
+                } else {
+                    listenForOtp();
+                }
+                $otpBoxes.first().trigger('focus');
+            })
+            .fail(function () {
+                showMessage(statusSelector, 'Something went wrong. Please refresh and try again.', 'text-warning');
+                if (sentMobile) $resendBtn.prop('disabled', false);
+            })
+            .always(function () {
+                sending = false;
+                $sendBtn.prop('disabled', false);
+            });
+    }
+
+    function fillFrom(start, digits) {
+        digits.slice(0, 6 - start).split('').forEach(function (digit, i) {
+            $otpBoxes.eq(start + i).val(digit).addClass('filled');
+        });
+        $otpBoxes.eq(Math.min(start + digits.length, 5)).trigger('focus');
+        updateCombinedOtp();
+    }
+
+    function updateCombinedOtp() {
+        const otp = $otpBoxes.map(function () { return this.value; }).get().join('');
+        $hiddenOtp.val(otp);
+
+        if (/^[0-9]{6}$/.test(otp)) verifyOtp(otp);
+    }
+
+    function verifyOtp(otp) {
+        if (verifying || registered || !sentMobile) return;
+
+        verifying = true;
+        $otpBoxes.prop('disabled', true);
+        showMessage('#otpVerifyStatus', 'Verifying OTP...');
+
+        function retry(message) {
+            showMessage('#otpVerifyStatus', message, 'text-warning');
+            resetOtpBoxes(false);
+            $otpBoxes.first().trigger('focus');
+        }
+
+        $.ajax({ url: verifyOtpUrl, type: 'POST', dataType: 'json', data: postData({ mobile: sentMobile, otp: otp }) })
+            .done(function (response) {
+                updateCsrf(response);
+
+                if (!response.status) {
+                    retry(response.message);
+                    return;
+                }
+
+                registered = true;
+                stopListening();
+                showMessage('#otpVerifyStatus', response.message, 'text-white');
+
                 if (typeof window.showSuccessCelebration === 'function') {
                     window.showSuccessCelebration();
                 } else {
-                    window.location.replace(result.redirect || homeUrl);
+                    window.location.replace(response.redirect || homeUrl);
                 }
             })
-            .fail(function (xhr) {
-                registrationInProgress = false;
-                handleAjaxError(xhr, '#otpVerifyStatus');
-                resetOtpBoxes(false);
-                focusFirstOtpBox();
+            .fail(function () {
+                retry('Something went wrong. Please refresh and try again.');
+            })
+            .always(function () {
+                verifying = false;
             });
-        })
-        .fail(function (xhr) {
-            handleAjaxError(xhr, '#otpVerifyStatus');
-            resetOtpBoxes(false);
-            focusFirstOtpBox();
-        })
-        .always(function () {
-            verifyingOtp = false;
-        });
     }
 
-    // Allow the existing change-email button to restart the flow.
-    $('#changeEmailBtn').on('click', function () {
-        if (sendingOtp || verifyingOtp || registrationInProgress) {
-            return;
-        }
+    $otpBoxes.each(function (index) {
+        $(this)
+            .on('input', function () {
+                const raw = this.value.replace(/\D/g, '');
 
-        otpSent = false;
-        verifiedEmail = '';
-        lastRequestedEmail = '';
+                // SMS autofill can put the whole code in one box.
+                if (raw.length > 1) {
+                    fillFrom(index, raw);
+                    return;
+                }
 
+                this.value = raw;
+                $(this).toggleClass('filled', !!raw);
+                if (raw && index < 5) $otpBoxes.eq(index + 1).trigger('focus');
+                updateCombinedOtp();
+            })
+            .on('keydown', function (event) {
+                if (event.key === 'Backspace' && !this.value && index > 0) {
+                    $otpBoxes.eq(index - 1).trigger('focus');
+                }
+                if (event.key === 'ArrowLeft' && index > 0) {
+                    event.preventDefault();
+                    $otpBoxes.eq(index - 1).trigger('focus');
+                }
+                if (event.key === 'ArrowRight' && index < 5) {
+                    event.preventDefault();
+                    $otpBoxes.eq(index + 1).trigger('focus');
+                }
+            })
+            .on('paste', function (event) {
+                event.preventDefault();
+                const digits = event.originalEvent.clipboardData.getData('text').replace(/\D/g, '');
+                if (digits) {
+                    $otpBoxes.val('').removeClass('filled');
+                    fillFrom(0, digits);
+                }
+            });
+    });
+
+    // maxlength="1" would cut an autofilled code to one digit.
+    $otpBoxes.first().attr('maxlength', 6);
+
+    $mobile.on('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 10);
+    });
+
+    // Send OTP button and the Enter key both submit the form.
+    $form.on('submit', function (event) {
+        event.preventDefault();
+        if (!$details.is(':hidden')) sendOtp('#otpSendStatus');
+    });
+
+    $resendBtn.on('click', function () {
+        sendOtp('#otpVerifyStatus');
+    });
+
+    $('#changeMobileBtn').on('click', function () {
+        if (sending || verifying || registered) return;
+
+        sentMobile = '';
+        stopListening();
+        clearInterval(resendTimer);
         resetOtpBoxes(true);
         $otpSection.prop('hidden', true);
         $details.show();
-
-        showMessage('#otpSendStatus', '', '');
-        showMessage('#otpVerifyStatus', '', '');
-
-        $email.prop('readonly', false).trigger('focus');
+        showMessage('#otpSendStatus', '');
+        $mobile.trigger('focus');
     });
-
-    // Prevent accidental full-page form submission.
-    $form.on('submit', function (event) {
-        event.preventDefault();
-    });
-
-    // Start with the OTP section hidden.
-    $otpSection.prop('hidden', true);
 });
 
 
@@ -2388,13 +2078,14 @@ window.showSuccessCelebration = function () {
     $confetti.empty();
 
     for (let i = 0; i < 70; i++) {
-        const $piece = $('<span class="win-confetti"></span>');
+        const $piece = $('<span class="confetti-piece"></span>');
 
         $piece.css({
             left: Math.random() * 100 + '%',
+            backgroundColor: ['#ffdf59', '#ffffff', '#ff83c8', '#65e6b4'][i % 4],
             animationDelay: Math.random() * 1.5 + 's',
             animationDuration: (2 + Math.random() * 2) + 's',
-            transform: 'rotate(' + Math.random() * 360 + 'deg)'
+            '--drift': (Math.random() * 180 - 90) + 'px'
         });
 
         $confetti.append($piece);
