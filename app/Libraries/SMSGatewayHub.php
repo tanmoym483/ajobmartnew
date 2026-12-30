@@ -49,7 +49,7 @@ class SMSGatewayHub
         }
 
         // This text must match your approved DLT template.
-        $message = "Your Ajobmart OTP is {$otp}. Valid for 5 minutes. Do not share it.";
+        $message = "Your Ajobmart verification OTP is {$otp}. It is valid for 10 minutes. Do not share this OTP with anyone. Visit https://ajobmart.com - Ajobmart";
 
         $params = [
             'APIKey'       => $apiKey,
