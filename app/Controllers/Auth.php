@@ -1453,7 +1453,7 @@ private function createAndSendAuthOtp(
 
         return [
             'status' => false,
-            'message' => 'Unable to send OTP. Please try again.'
+            'message' => 'Unable to send OTP. ' . $this->smsError // temporary, for testing
         ];
     }
 
@@ -1532,9 +1532,16 @@ private function verifyAuthOtp(
  * Configure credentials in .env.
  * The message must match your approved DLT template.
  */
+private string $smsError = '';
+
 private function sendMobileOtp(string $mobile, string $otp): bool
 {
     $result = (new \App\Libraries\SMSGatewayHub())->sendOtp($mobile, $otp);
+
+    if ($result['success'] !== true) {
+        $this->smsError = ($result['error_code'] ?? '-') . ': ' . $result['message'];
+        log_message('error', 'OTP SMS failed - ' . $this->smsError);
+    }
 
     return $result['success'] === true;
 }
