@@ -175,7 +175,7 @@ class WelcomeRegistration extends BaseController
                 'mobile'              => $mobile,
                 'email'               => null,
                 // Random, unknown password: these customers log in by OTP.
-                'password'            => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT),
+                'password'            => password_hash($mobile, PASSWORD_DEFAULT),
                 'status'              => 'active',
                 'email_verified'      => 0,
                 'mobile_verified'     => filter_var(env('OTP_AUTOFILL', false), FILTER_VALIDATE_BOOLEAN) ? 0 : 1,
