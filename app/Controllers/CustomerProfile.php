@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\SMSGatewayHub;
 
 class CustomerProfile extends BaseController
 {
@@ -354,7 +355,7 @@ public function sendProfileVerificationOtp()
         'identifier_type' => $type,
         'otp_hash'        => password_hash($otp, PASSWORD_DEFAULT),
         'purpose'         => $purpose,
-        'expires_at'      => date('Y-m-d H:i:s', $now + 300),
+        'expires_at'      => date('Y-m-d H:i:s', $now + ($type === 'mobile' ? 600 : 300)),
         'verified_at'     => null,
         'attempts'        => 0,
         'created_at'      => date('Y-m-d H:i:s', $now)
@@ -370,6 +371,7 @@ public function sendProfileVerificationOtp()
     }
 
     // Send OTP through existing Ajobmart services.
+        // Send OTP through existing Ajobmart services.
     if ($type === 'email') {
         $sent = $this->sendEmailOtp(
             $identifier,
@@ -378,10 +380,8 @@ public function sendProfileVerificationOtp()
             'customer'
         );
     } else {
-        $sent = $this->sendProfileMobileOtp(
-            $identifier,
-            $otp
-        );
+        $result = (new SMSGatewayHub())->sendOtp($identifier, $otp);
+        $sent   = $result['success'];
     }
 
     if (!$sent) {
