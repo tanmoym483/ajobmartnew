@@ -1622,7 +1622,7 @@
 
         <button type="submit" id="sendOtpBtn"
                 class="btn btn-warning w-100 welcome-submit-btn">
-            Send OTP
+            Continue
         </button>
     </div>
 
