@@ -2034,8 +2034,29 @@ $(function () {
     // maxlength="1" would cut an autofilled code to one digit.
     $otpBoxes.first().attr('maxlength', 6);
 
+    let autoSentMobile = '';
+
     $mobile.on('input', function () {
         this.value = this.value.replace(/\D/g, '').slice(0, 10);
+
+        // Number is incomplete: allow auto-send again.
+        if (this.value.length < 10) {
+            autoSentMobile = '';
+            return;
+        }
+
+        // Send only once for the same complete number.
+        if (this.value !== autoSentMobile) {
+            autoSentMobile = this.value;
+            sendOtp('#otpSendStatus');
+        }
+    });
+
+    // Handles pasted numbers such as +91 98765 43210 or 09876543210.
+    $mobile.on('paste', function (event) {
+        event.preventDefault();
+        const digits = event.originalEvent.clipboardData.getData('text').replace(/\D/g, '');
+        $mobile.val(digits.slice(-10)).trigger('input');
     });
 
     // Send OTP button and the Enter key both submit the form.
