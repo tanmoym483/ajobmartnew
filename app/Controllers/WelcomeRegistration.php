@@ -86,7 +86,7 @@ class WelcomeRegistration extends BaseController
         }
 
         $otpId = $this->db->insertID();
-        // $sms   = (new SMSGatewayHub())->sendOtp($mobile, $otp);
+        $sms   = (new SMSGatewayHub())->sendOtp($mobile, $otp);
 
         // WARNING: when on, mobile numbers are NOT verified. Anyone can register any number.
         // Use only for this welcome registration, never for login or password reset.
