@@ -86,7 +86,7 @@ class WelcomeRegistration extends BaseController
         }
 
         $otpId = $this->db->insertID();
-        $sms   = (new SMSGatewayHub())->sendOtp($mobile, $otp);
+        // $sms   = (new SMSGatewayHub())->sendOtp($mobile, $otp);
 
         // WARNING: when on, mobile numbers are NOT verified. Anyone can register any number.
         // Use only for this welcome registration, never for login or password reset.
@@ -207,14 +207,21 @@ class WelcomeRegistration extends BaseController
             }
 
             $this->db->transCommit();
-        } catch (\Throwable $e) {
+                } catch (\Throwable $e) {
+            $dbError = $this->db->error();
             $this->db->transRollback();
 
-            log_message('error', 'Ajobmart welcome registration failed: {error}', [
-                'error' => $e->getMessage(),
-            ]);
+            $detail = $e->getMessage()
+                . ' | DB ' . ($dbError['code'] ?? '')
+                . ': ' . ($dbError['message'] ?? '');
 
-            return $this->reply(false, 'Registration could not be completed. Please request a new OTP.');
+            log_message('error', 'Ajobmart welcome registration failed: ' . $detail);
+
+            $message = $mobile === '9XXXXXXXXX' // put your test number here
+                ? 'DEBUG: ' . $detail
+                : 'Registration could not be completed. Please request a new OTP.';
+
+            return $this->reply(false, $message);
         }
 
         $this->session->regenerate(true);
