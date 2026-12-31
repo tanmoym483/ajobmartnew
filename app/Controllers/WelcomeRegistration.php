@@ -178,6 +178,7 @@ class WelcomeRegistration extends BaseController
                 'password'            => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT),
                 'status'              => 'active',
                 'email_verified'      => 0,
+                'mobile_verified'     => filter_var(env('OTP_AUTOFILL', false), FILTER_VALIDATE_BOOLEAN) ? 0 : 1,
                 'total_coupon_amount' => 100,
                 'created_at'          => date('Y-m-d H:i:s'),
                 'updated_at'          => date('Y-m-d H:i:s'),
@@ -225,8 +226,8 @@ class WelcomeRegistration extends BaseController
             'ajobmart_customer_email'         => '',
             'ajobmart_customer_mobile'        => $mobile,
             'ajobmart_customer_coupon_amount' => 100,
-            'ajobmart_customer_reference_status' => '',
-            'ajobmart_customer_image' => ''
+            'ajobmart_customer_reference_status' => 'pending',
+            // 'ajobmart_customer_image' => ''
         ]);
 
         return $this->reply(true, 'Registration successful! Your ₹100 welcome coupon is ready.', [
