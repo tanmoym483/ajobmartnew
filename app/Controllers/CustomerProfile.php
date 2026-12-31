@@ -668,4 +668,50 @@ private function profileOtpJson(array $data)
     return $this->response->setJSON($data);
 }
 
+public function changePassword()
+{
+    $reply = fn (bool $status, string $message) => $this->response->setJSON([
+        'status'   => $status,
+        'message'  => $message,
+        'csrfHash' => csrf_hash(),
+    ]);
+
+    $id = (int) session()->get('ajobmart_customer_db_id');
+
+    if (! session()->get('ajobmart_customer_logged_in') || $id < 1) {
+        return $reply(false, 'Please log in again.');
+    }
+
+    $new     = (string) $this->request->getPost('new_password');
+    $confirm = (string) $this->request->getPost('confirm_password');
+
+    if (strlen($new) < 8 || strlen($new) > 72) {
+        return $reply(false, 'Password must be 8 to 72 characters.');
+    }
+
+    if ($new !== $confirm) {
+        return $reply(false, 'Passwords do not match.');
+    }
+
+    $db   = db_connect();
+    $user = $db->table('ajobmart_users')->select('mobile')->where('id', $id)->get()->getRowArray();
+
+    if (! $user) {
+        return $reply(false, 'Account not found.');
+    }
+
+    if ($new === $user['mobile']) {
+        return $reply(false, 'Do not use your mobile number as the password.');
+    }
+
+    $saved = $db->table('ajobmart_users')->where('id', $id)->update([
+        'password'   => password_hash($new, PASSWORD_DEFAULT),
+        'updated_at' => date('Y-m-d H:i:s'),
+    ]);
+
+    return $saved
+        ? $reply(true, 'Password changed successfully.')
+        : $reply(false, 'Could not change the password.');
+}
+
 }

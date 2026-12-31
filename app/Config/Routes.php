@@ -263,4 +263,5 @@ $routes->get('help-center', static function () {
     return view('help_center');
 });
 
+$routes->post('customer-profile/change-password', 'CustomerProfile::changePassword');
 $routes->get('pages/(:segment)', 'Pages::show/$1');

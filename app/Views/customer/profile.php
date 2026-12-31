@@ -7,6 +7,13 @@ $userId = $customer['user_id'] ?? '';
 $mobile = $customer['mobile'] ?? '';
 $email = $customer['email'] ?? '';
 $referenceStatus = strtolower($customer['reference_status'] ?? 'pending');
+
+$pwRow = db_connect()->table('ajobmart_users')
+    ->select('password')
+    ->where('id', (int) session()->get('ajobmart_customer_db_id'))
+    ->get()->getRowArray();
+
+$usesMobilePassword = $pwRow && $mobile !== '' && password_verify($mobile, $pwRow['password']);
 ?>
 
 <style>
@@ -245,6 +252,323 @@ $referenceStatus = strtolower($customer['reference_status'] ?? 'pending');
     margin-top: 12px;
 }
 
+
+
+/* =====================================
+   AJOBMART PASSWORD SECURITY CARD
+===================================== */
+
+.aj-security-card {
+    background: #fff;
+    border: 1px solid #ededed;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 3px 14px rgba(0,0,0,.035);
+    transition: box-shadow .2s ease;
+}
+
+.aj-security-card:hover {
+    box-shadow: 0 5px 18px rgba(0,0,0,.06);
+}
+
+/* HEADER */
+
+.aj-security-card-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 17px 20px;
+    background: #fffaf5;
+    border-bottom: 1px solid #f4eee7;
+}
+
+.aj-security-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #fff0df;
+    color: #ed831e;
+    font-size: 21px;
+}
+
+.aj-security-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.aj-security-heading h6 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #292929;
+    margin: 0 0 3px;
+}
+
+.aj-security-heading small {
+    font-size: 12px;
+    color: #777;
+}
+
+.aj-security-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #198754;
+    background: #eaf7ef;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* MAIN PASSWORD ROW */
+
+.aj-security-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 20px;
+}
+
+.aj-security-password-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #f5f5f5;
+    color: #555;
+    font-size: 19px;
+}
+
+.aj-security-password-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.aj-security-password-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+}
+
+.aj-security-password-subtitle {
+    font-size: 12px;
+    color: #888;
+    margin-top: 3px;
+}
+
+.aj-security-expand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid #f1d7bb;
+    background: #fff8f0;
+    color: #e77e1c;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.aj-security-expand-btn:hover {
+    background: #fff0df;
+}
+
+.aj-security-expand-btn i {
+    transition: transform .2s ease;
+}
+
+.aj-security-expand-btn[aria-expanded="true"] i {
+    transform: rotate(180deg);
+}
+
+/* EXPANDED OPTIONS */
+
+.aj-security-options {
+    padding: 5px 20px 15px;
+    background: #fff;
+}
+
+.aj-security-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+}
+
+.aj-security-option-icon {
+    width: 37px;
+    height: 37px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #f3f4f6;
+    color: #666;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.aj-security-orange-icon {
+    background: #fff0df;
+    color: #e98222;
+}
+
+.aj-security-option-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.aj-security-option-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+}
+
+.aj-security-option-description {
+    font-size: 11px;
+    color: #888;
+    margin-top: 3px;
+}
+
+.aj-security-action-btn,
+.aj-security-change-btn {
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.aj-security-action-btn {
+    color: #666;
+}
+
+.aj-security-change-btn {
+    color: #e98222;
+}
+
+.aj-security-action-btn i {
+    transition: transform .2s ease;
+}
+
+.aj-security-action-btn[aria-expanded="true"] i {
+    transform: rotate(180deg);
+}
+
+.aj-security-change-btn:hover {
+    color: #c9680d;
+}
+
+.aj-security-divider {
+    border-top: 1px solid #f0f0f0;
+}
+
+/* PASSWORD DETAILS */
+
+.aj-security-password-details {
+    padding: 5px 0 12px 49px;
+}
+
+.aj-security-warning,
+.aj-security-encrypted {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.aj-security-warning {
+    background: #fff8eb;
+    color: #8a5b12;
+}
+
+.aj-security-encrypted {
+    background: #eef8f2;
+    color: #267348;
+}
+
+.aj-security-warning > i,
+.aj-security-encrypted > i {
+    font-size: 17px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.aj-security-warning p,
+.aj-security-encrypted p {
+    margin: 4px 0 0;
+    color: #666;
+}
+
+/* MOBILE */
+
+@media (max-width: 576px) {
+
+    .aj-security-card {
+        border-radius: 12px;
+    }
+
+    .aj-security-card-header {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .aj-security-heading h6 {
+        font-size: 14px;
+    }
+
+    .aj-security-heading small {
+        font-size: 10px;
+    }
+
+    .aj-security-status {
+        font-size: 10px;
+        padding: 5px 7px;
+    }
+
+    .aj-security-main {
+        padding: 14px;
+        gap: 9px;
+    }
+
+    .aj-security-options {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .aj-security-option {
+        gap: 9px;
+    }
+
+    .aj-security-option-description {
+        font-size: 10px;
+    }
+
+    .aj-security-password-details {
+        padding-left: 0;
+    }
+
+    .aj-security-expand-btn {
+        padding: 7px 9px;
+    }
+}
 
 </style>
 
@@ -623,7 +947,192 @@ $emailVerified = (int) ($customer['email_verified'] ?? 0) === 1;
                 </div>
             </div>
 
+          
+<!-- SETUP PASSWORD -->
+<div class="col-12">
+    <div class="aj-security-card">
+
+        <div class="aj-security-card-header">
+
+            <div class="aj-security-icon">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+
+            <div class="aj-security-heading">
+                <h6>Password & Security</h6>
+                <small>Manage your account password securely</small>
+            </div>
+
+            <span class="aj-security-status">
+                <i class="bi bi-check-circle-fill"></i>
+                Protected
+            </span>
+
         </div>
+
+        <div class="aj-security-main">
+
+            <div class="aj-security-password-icon">
+                <i class="bi bi-key-fill"></i>
+            </div>
+
+            <div class="aj-security-password-info">
+                <div class="aj-security-password-title">
+                    Account Password
+                </div>
+
+                <div class="aj-security-password-subtitle">
+                    Your password is securely managed
+                </div>
+            </div>
+
+            <button
+                type="button"
+                class="aj-security-expand-btn"
+                data-bs-toggle="collapse"
+                data-bs-target="#ajPasswordOptions"
+                aria-expanded="false"
+                aria-controls="ajPasswordOptions">
+
+                <span class="aj-security-expand-text">
+                    Manage
+                </span>
+
+                <i class="bi bi-chevron-down"></i>
+
+            </button>
+
+        </div>
+
+        <div class="collapse" id="ajPasswordOptions">
+
+            <div class="aj-security-options">
+
+                <!-- PASSWORD INFORMATION -->
+                <div class="aj-security-option">
+
+                    <div class="aj-security-option-icon">
+                        <i class="bi bi-eye"></i>
+                    </div>
+
+                    <div class="aj-security-option-content">
+
+                        <div class="aj-security-option-title">
+                            Password Information
+                        </div>
+
+                        <div class="aj-security-option-description">
+                            Check your current password status
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        class="aj-security-action-btn"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#ajPasswordView"
+                        aria-expanded="false"
+                        aria-controls="ajPasswordView">
+
+                        View
+                        <i class="bi bi-chevron-down"></i>
+
+                    </button>
+
+                </div>
+
+                <div class="collapse" id="ajPasswordView">
+
+                    <div class="aj-security-password-details">
+
+                        <?php if ($usesMobilePassword): ?>
+
+                            <div class="aj-security-warning">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+
+                                <div>
+                                    <strong>Default password detected</strong>
+
+                                    <p>
+                                        Your password is currently your mobile
+                                        number:
+                                        <strong><?= esc($mobile) ?></strong>.
+                                    </p>
+
+                                    <p class="mb-0">
+                                        Please change it to keep your account safe.
+                                    </p>
+                                </div>
+                            </div>
+
+                        <?php else: ?>
+
+                            <div class="aj-security-encrypted">
+                                <i class="bi bi-shield-check"></i>
+
+                                <div>
+                                    <strong>Password is protected</strong>
+
+                                    <p class="mb-0">
+                                        Your password is encrypted and cannot
+                                        be displayed. You can set a new password
+                                        whenever needed.
+                                    </p>
+                                </div>
+                            </div>
+
+                        <?php endif; ?>
+
+                    </div>
+
+                </div>
+
+                <div class="aj-security-divider"></div>
+
+                <!-- CHANGE PASSWORD -->
+                <div class="aj-security-option">
+
+                    <div class="aj-security-option-icon aj-security-orange-icon">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+
+                    <div class="aj-security-option-content">
+
+                        <div class="aj-security-option-title">
+                            Change Password
+                        </div>
+
+                        <div class="aj-security-option-description">
+                            Update your password for better security
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        class="aj-security-change-btn"
+                        data-bs-toggle="modal"
+                        data-bs-target="#ajPasswordModal">
+
+                        Change
+                        <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+        </div>
+
+        
 
     </div>
 
@@ -1282,4 +1791,112 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
+</script>
+
+
+
+<div class="modal fade" id="ajPasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="ajPasswordForm">
+                    <?= csrf_field() ?>
+
+                    <label class="aj-profile-label" for="ajNewPassword">Enter New Password</label>
+                    <div class="input-group mb-3">
+                        <input type="password" name="new_password" id="ajNewPassword"
+                               class="form-control aj-profile-input"
+                               minlength="8" maxlength="72" autocomplete="new-password" required>
+                        <button type="button" class="btn btn-outline-secondary aj-eye" aria-label="Show password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <label class="aj-profile-label" for="ajConfirmPassword">Confirm Password</label>
+                    <div class="input-group mb-3">
+                        <input type="password" name="confirm_password" id="ajConfirmPassword"
+                               class="form-control aj-profile-input"
+                               minlength="8" maxlength="72" autocomplete="new-password" required>
+                        <button type="button" class="btn btn-outline-secondary aj-eye" aria-label="Show password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn aj-contact-modal-btn w-100">Update Password</button>
+                    <div id="ajPasswordMessage" class="aj-contact-message" role="status"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('ajPasswordModal');
+    const form = document.getElementById('ajPasswordForm');
+    const box = document.getElementById('ajPasswordMessage');
+    const button = form.querySelector('[type="submit"]');
+
+    function show(text, ok) {
+        box.textContent = text;
+        box.className = 'aj-contact-message ' + (ok ? 'text-success' : 'text-danger');
+    }
+
+    form.querySelectorAll('.aj-eye').forEach(function (eye) {
+        eye.addEventListener('click', function () {
+            const input = eye.previousElementSibling;
+            const reveal = input.type === 'password';
+            input.type = reveal ? 'text' : 'password';
+            eye.querySelector('i').className = reveal ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    });
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (form.new_password.value !== form.confirm_password.value) {
+            show('Passwords do not match.');
+            return;
+        }
+
+        button.disabled = true;
+
+        try {
+            const response = await fetch('<?= site_url('customer-profile/change-password') ?>', {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const result = await response.json();
+
+            if (result.csrfHash) {
+                document.querySelectorAll('input[name="<?= csrf_token() ?>"]')
+                    .forEach(function (i) { i.value = result.csrfHash; });
+            }
+
+            show(result.message || 'Request failed.', result.status);
+
+            if (result.status) {
+                setTimeout(function () { window.location.reload(); }, 1200);
+                return;
+            }
+        } catch (error) {
+            show('Something went wrong. Please refresh and try again.');
+        }
+
+        button.disabled = false;
+    });
+
+    modal.addEventListener('hidden.bs.modal', function () {
+        form.reset();
+        box.textContent = '';
+        button.disabled = false;
+        form.querySelectorAll('.input-group input').forEach(function (i) { i.type = 'password'; });
+        form.querySelectorAll('.aj-eye i').forEach(function (i) { i.className = 'bi bi-eye'; });
+    });
+});
 </script>
