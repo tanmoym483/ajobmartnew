@@ -10,108 +10,95 @@ if (str_starts_with($link, '/')) {
 }
 ?>
 <style>
-    /* Bottom sheet: sits at the bottom of the screen and slides up */
-    #ajPopupModal .modal-dialog { display: flex; align-items: flex-end; min-height: 100%;
-        max-width: 500px; margin: 0 auto; }
-    #ajPopupModal.fade .modal-dialog { transform: translateY(100%); transition: transform .45s ease-out; }
-    #ajPopupModal.show .modal-dialog { transform: none; }
-    #ajPopupModal .modal-content { border: 0; border-radius: 18px 18px 0 0;
-        padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
-    #ajPopupModal .btn-close { position: absolute; top: 18px; right: 18px; z-index: 2; }
+    #ajSplash { display: none; position: fixed; inset: 0; z-index: 2147483647; background: #000;
+        align-items: center; justify-content: center; transition: opacity .35s; }
+    #ajSplash.open { display: flex; }
+    #ajSplash.closing { opacity: 0; }
+    #ajSplash img, #ajSplash video { width: 100%; height: 100%; object-fit: contain; }
+    #ajSplash > a.aj-media { display: block; width: 100%; height: 100%; }
+    #ajSplashSkip { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; border: 0;
+        border-radius: 20px; padding: 8px 16px; background: rgba(255, 255, 255, .92); color: #111;
+        font-weight: 600; cursor: pointer; }
+    #ajSplashOffer { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px;
+        border-radius: 20px; padding: 8px 16px; background: #fff; font-weight: 600; text-decoration: none; }
 </style>
 
-<div class="modal fade" id="ajPopupModal" tabindex="-1"
-     aria-label="<?= esc($popup['title'], 'attr') ?>" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
+<div id="ajSplash" role="dialog" aria-modal="true" aria-label="<?= esc($popup['title'], 'attr') ?>">
+    <?php if ($isVideo): ?>
+        <video src="<?= $src ?>" muted loop playsinline controls preload="auto"></video>
+        <?php if ($link): ?>
+            <a id="ajSplashOffer" href="<?= esc($link, 'attr') ?>">View offer</a>
+        <?php endif; ?>
+    <?php elseif ($link): ?>
+        <a class="aj-media" href="<?= esc($link, 'attr') ?>"><img src="<?= $src ?>" alt="<?= esc($popup['title'], 'attr') ?>"></a>
+    <?php else: ?>
+        <img src="<?= $src ?>" alt="<?= esc($popup['title'], 'attr') ?>">
+    <?php endif; ?>
 
-            <button type="button" class="btn-close bg-white rounded-circle p-2 opacity-100 shadow"
-                    data-bs-dismiss="modal" aria-label="Close"></button>
-
-            <?php if ($isVideo): ?>
-                <video src="<?= $src ?>" class="w-100 rounded" style="max-height:75vh"
-                       muted loop playsinline controls preload="metadata"></video>
-                <?php if ($link): ?>
-                    <a href="<?= esc($link, 'attr') ?>" class="btn btn-light w-100 mt-2">View offer</a>
-                <?php endif; ?>
-            <?php else: ?>
-                <?php if ($link): ?><a href="<?= esc($link, 'attr') ?>"><?php endif; ?>
-                <img src="<?= $src ?>" alt="<?= esc($popup['title'], 'attr') ?>"
-                     class="d-block mx-auto rounded" style="max-width:100%;max-height:75vh">
-                <?php if ($link): ?></a><?php endif; ?>
-            <?php endif; ?>
-
-        </div>
-    </div>
+    <button type="button" id="ajSplashSkip">Skip</button>
 </div>
 
 <script>
-// Wait for "load" so Bootstrap is ready even if its script comes later in the page
-window.addEventListener('load', function () {
-    var OPEN_AFTER = 3;   // seconds after the page loads
-    var CLOSE_AFTER = 10; // seconds it stays open (0 = until the customer closes it)
+// Runs straight away, so the splash covers the page before it is seen
+(function () {
+    var CLOSE_AFTER = 5; // seconds it stays on screen (0 = until the customer taps Skip)
 
-    var el = document.getElementById('ajPopupModal');
+    var el = document.getElementById('ajSplash');
+    var media = el.querySelector('img, video');
     var video = el.querySelector('video');
+    var skip = document.getElementById('ajSplashSkip');
     var frequency = <?= json_encode($popup['frequency']) ?>;
     // The key changes when the admin edits the popup, so the new version shows again
-    var key = <?= json_encode('aj_popup_modal_' . $popup['id'] . '_' . $popup['updated_at']) ?>;
+    var key = <?= json_encode('aj_splash_' . $popup['id'] . '_' . $popup['updated_at']) ?>;
     var today = new Date().toDateString();
+    var left = CLOSE_AFTER;
     var timer;
-
-    if (!window.bootstrap) {
-        console.warn('Popup banner: Bootstrap JavaScript is not loaded on this page.');
-        return;
-    }
 
     try {
         if ((frequency === 'session' && sessionStorage.getItem(key)) ||
             (frequency === 'day' && localStorage.getItem(key) === today)) {
-            console.info('Popup banner: already shown, skipping.');
+            el.remove();
             return;
         }
+        sessionStorage.setItem(key, '1');
+        localStorage.setItem(key, today);
     } catch (e) {}
 
-    // Keeps the modal above any hidden or positioned page sections
     document.body.appendChild(el);
-    var modal = new bootstrap.Modal(el);
+    document.documentElement.style.overflow = 'hidden';
+    el.classList.add('open');
 
-    function stopTimer() { clearTimeout(timer); }
-
-    function show() {
-        // Wait if the customer has another modal open (login, address, search...)
-        if (document.querySelector('.modal.show')) {
-            setTimeout(show, 1000);
-            return;
-        }
-        modal.show();
-    }
-
-    el.addEventListener('shown.bs.modal', function () {
-        try {
-            sessionStorage.setItem(key, '1');
-            localStorage.setItem(key, today);
-        } catch (e) {}
-
-        if (video) video.play().catch(function () {});
-        if (CLOSE_AFTER > 0) timer = setTimeout(function () { modal.hide(); }, CLOSE_AFTER * 1000);
-    });
-
-    el.addEventListener('hidden.bs.modal', function () {
-        stopTimer();
+    function close() {
+        clearInterval(timer);
         if (video) video.pause();
+        el.classList.add('closing');
+        document.documentElement.style.overflow = '';
+        setTimeout(function () { el.remove(); }, 350);
+    }
+
+    skip.addEventListener('click', close);
+    // Never leave the customer on a blank screen if the file is missing
+    media.addEventListener('error', function () {
+        console.warn('Popup banner: file did not load: ' + media.src);
+        close();
     });
 
-    if (video) {
+    if (CLOSE_AFTER > 0) {
+        skip.textContent = 'Skip (' + left + ')';
+        timer = setInterval(function () {
+            left -= 1;
+            if (left <= 0) close();
+            else skip.textContent = 'Skip (' + left + ')';
+        }, 1000);
+
         // Stay open if the customer taps the video or its controls
-        video.addEventListener('pointerdown', stopTimer);
-        setTimeout(show, OPEN_AFTER * 1000);
-    } else {
-        var image = new Image();
-        image.onload = function () { setTimeout(show, OPEN_AFTER * 1000); };
-        image.onerror = function () { console.warn('Popup banner: image did not load: ' + image.src); };
-        image.src = el.querySelector('img').src;
+        if (video) video.addEventListener('pointerdown', function () {
+            clearInterval(timer);
+            skip.textContent = 'Skip';
+        });
     }
-});
+
+    if (video) video.play().catch(function () {});
+})();
 </script>
 <?php endif; ?>

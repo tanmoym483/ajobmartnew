@@ -151,6 +151,12 @@ if ('serviceWorker' in navigator) {
 
 <body>
 
+<?php if (trim(uri_string(), '/') === ''): // home page only ?>
+        <?= view('partials/popup_banner', [
+            'popup' => (new \App\Models\PopupBannerModel())->getPopup(),
+        ]) ?>
+    <?php endif; ?>
+
 
     <div class="aj-site-layout">
 
