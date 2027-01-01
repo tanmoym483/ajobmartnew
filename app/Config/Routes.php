@@ -265,3 +265,4 @@ $routes->get('help-center', static function () {
 
 $routes->post('customer-profile/change-password', 'CustomerProfile::changePassword');
 $routes->get('pages/(:segment)', 'Pages::show/$1');
+$routes->get('popup-image/(:segment)', 'PopupImage::show/$1');

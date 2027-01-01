@@ -668,9 +668,13 @@
 
     </div>
 
+    
+
 </div>
 
-
+<?= view('partials/popup_banner', [
+    'popup' => (new \App\Models\PopupBannerModel())->getPopup(),
+]) ?>
 
 <!-- =========================================
      WHY AJOBMART
