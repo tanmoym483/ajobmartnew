@@ -41,7 +41,7 @@ if (str_starts_with($link, '/')) {
 <script>
 // Runs straight away, so the splash covers the page before it is seen
 (function () {
-    var CLOSE_AFTER = 5; // seconds it stays on screen (0 = until the customer taps Skip)
+    var CLOSE_AFTER = 15;// seconds it stays on screen (0 = until the customer taps Skip)
 
     var el = document.getElementById('ajSplash');
     var media = el.querySelector('img, video');
