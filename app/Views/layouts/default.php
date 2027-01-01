@@ -133,20 +133,61 @@ if ('serviceWorker' in navigator) {
 
 
     <style>
-        .aj-delivery-animation {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    .aj-delivery-animation {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .aj-delivery-gif {
+        width: 110px;
+        height: 75px;
+        object-fit: contain;
+        display: block;
+    }
+
+    /* Celebration background for the top header */
+    .aj-header-top {
+        background: url('<?= base_url('public/assets/images/header-bg-dark.gif') ?>') center / cover no-repeat !important;
+    }
+
+    .aj-header-top > *,
+    .aj-header-top > * > * {
+        background: transparent !important;
+    }
+
+    .aj-header-top,
+    .aj-header-top > * > span,
+    .aj-header-top > * > a,
+    .aj-header-top > * > a > i {
+        color: #fff !important;
+    }
+
+    /* Same celebration background for the sticky header */
+.aj-sticky-header {
+    background: url('<?= base_url('public/assets/images/header-bg-dark.gif') ?>') center / cover no-repeat !important;
 }
 
-.aj-delivery-gif {
-    width: 110px;
-    height: 75px;
-    object-fit: contain;
-    display: block;
+.aj-sticky-header > *,
+.aj-sticky-header > * > * {
+    background: transparent !important;
 }
-    </style>
+
+/* Keep the search box white so typed text is readable */
+/* .aj-sticky-header input,
+.aj-sticky-header .input-group {
+    background: #fff !important;
+    color: #111 !important;
+} */
+
+/* White category names and icons */
+.aj-sticky-header > :last-child a,
+.aj-sticky-header > :last-child span,
+.aj-sticky-header > :last-child i {
+    color: #fff !important;
+}
+</style>
 </head>
 
 <body>
@@ -245,7 +286,47 @@ if ('serviceWorker' in navigator) {
 
 
 
+<script>
+(function () {
+    var top = document.querySelector('.aj-header-top');
+    var sticky = document.getElementById('ajStickyHeader');
+    if (!top || !sticky) return;
 
+    // The GIF's own size
+    var IMG_W = 1050, IMG_H = 350;
+
+    function place(el, size, position) {
+        el.style.setProperty('background-size', size, 'important');
+        el.style.setProperty('background-position', position, 'important');
+    }
+
+    // Stretch one picture over both sections, then show each its own part
+    function align() {
+        var width = top.offsetWidth;
+        var topHeight = top.offsetHeight;
+        var height = topHeight + sticky.offsetHeight;
+        var scale = Math.max(width / IMG_W, height / IMG_H);
+        var w = IMG_W * scale, h = IMG_H * scale;
+        var x = (width - w) / 2, y = (height - h) / 2;
+        var size = w + 'px ' + h + 'px';
+
+        place(top, size, x + 'px ' + y + 'px');
+        place(sticky, size, x + 'px ' + (y - topHeight) + 'px');
+    }
+
+    window.addEventListener('load', align);
+    window.addEventListener('resize', align);
+
+    // Realign if the header's height changes, for example when the delivery bar loads
+    if (window.ResizeObserver) {
+        var observer = new ResizeObserver(align);
+        observer.observe(top);
+        observer.observe(sticky);
+    }
+
+    align();
+})();
+</script>
 <script>
 const site_url = <?= json_encode(rtrim(site_url(), '/') . '/') ?>;
 
