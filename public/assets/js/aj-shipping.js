@@ -630,7 +630,7 @@ function updateCartTotals(actualShippingAmount) {
     );
 
     const couponDiscount = sellingTotal >= 100
-        ? Math.min(availableCashback, sellingTotal / 6)
+        ? Math.round(Math.min(availableCashback, sellingTotal * 0.10) * 100) / 100
         : 0;
 
     // Remaining cashback balance after cart deduction.

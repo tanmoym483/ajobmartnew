@@ -203,7 +203,7 @@ private function getCheckoutItems(int $customerId, string $mode, int $productId)
         // 4. CALCULATE CASHBACK DISCOUNT
 
         $couponDiscount = $totalSelling >= 100
-            ? min($availableCashback, $totalSelling / 6)
+            ? round(min($availableCashback, $totalSelling * 0.10), 2)
             : 0;
 
         $remainingCashback = max(
