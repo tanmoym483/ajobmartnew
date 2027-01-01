@@ -14,12 +14,17 @@ if (str_starts_with($link, '/')) {
         align-items: center; justify-content: center; transition: opacity .35s; }
     #ajSplash.open { display: flex; }
     #ajSplash.closing { opacity: 0; }
-    #ajSplash img, #ajSplash video { width: 100%; height: 100%; object-fit: contain; }
-    #ajSplash > a.aj-media { display: block; width: 100%; height: 100%; }
-    #ajSplashSkip { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; border: 0;
+    /* Space around the banner and rounded corners: change these two values */
+    #ajSplash { --gap: 20px; --radius: 18px; }
+    #ajSplash img, #ajSplash video { display: block; width: auto; height: auto;
+        max-width: calc(100vw - 2 * var(--gap));
+        max-height: calc(100vh - 2 * var(--gap));
+        max-height: calc(100dvh - 2 * var(--gap)); /* phones: excludes the address bar */
+        border-radius: var(--radius); }
+    #ajSplashSkip { position: absolute; top: calc(30px + env(safe-area-inset-top)); right: 30px; border: 0;
         border-radius: 20px; padding: 8px 16px; background: rgba(255, 255, 255, .92); color: #111;
         font-weight: 600; cursor: pointer; }
-    #ajSplashOffer { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px;
+    #ajSplashOffer { position: absolute; top: calc(30px + env(safe-area-inset-top)); left: 30px;
         border-radius: 20px; padding: 8px 16px; background: #fff; font-weight: 600; text-decoration: none; }
 </style>
 
@@ -41,7 +46,7 @@ if (str_starts_with($link, '/')) {
 <script>
 // Runs straight away, so the splash covers the page before it is seen
 (function () {
-    var CLOSE_AFTER = 15;// seconds it stays on screen (0 = until the customer taps Skip)
+    var CLOSE_AFTER = 15; // seconds it stays on screen (0 = until the customer taps Skip)
 
     var el = document.getElementById('ajSplash');
     var media = el.querySelector('img, video');
